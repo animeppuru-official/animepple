@@ -96,6 +96,51 @@
     .plan-creators-lock-note { font-size:10.5px; color:#ddd; margin:8px 0 0; max-width:220px; }
     body.admin-fullpage .page { padding-bottom:0; }
     .page.active { display:block; }
+    /* ── SHARE（好きなアニメ TOP3 のシェアカード）[2026-10-27追加] ── */
+    .share-wrap { max-width:640px; margin:0 auto; padding:1.2rem 1rem 2rem; }
+    .share-h1 { font-size:1.35rem; font-weight:900; margin:.2rem 0 .4rem; }
+    .share-lead { color:var(--muted); font-size:.86rem; margin:0 0 1rem; }
+    .share-board { background:linear-gradient(160deg,#1d4a30,#143024 62%,#0b1a11); border:1px solid rgba(255,255,255,.1); border-radius:18px; padding:14px 14px 12px; }
+    .share-board-head { font-weight:800; font-size:.95rem; margin:0 0 10px; color:#e8f0ea; }
+    .share-slots { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    .share-slot { position:relative; aspect-ratio:1/1; border-radius:12px; overflow:hidden; border:2px dashed rgba(255,255,255,.25); background:rgba(255,255,255,.04); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:var(--muted); cursor:pointer; }
+    .share-slot:hover, .share-slot:focus-visible { border-color:var(--brand); outline:none; }
+    .share-slot.is-filled { border-style:solid; border-color:rgba(255,255,255,.14); }
+    .share-slot img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .share-slot-noimg { font-size:2.2rem; font-weight:900; color:#cfe6d6; }
+    .share-slot-plus { font-size:1.9rem; line-height:1; color:var(--brand); }
+    .share-slot-add { font-size:.72rem; }
+    .share-slot-rank { position:absolute; top:6px; left:6px; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; font-size:.78rem; font-weight:900; color:#2a2006; z-index:2; }
+    .share-slot-rank.r1 { background:#f3d786; }
+    .share-slot-rank.r2 { background:#d5dbe0; }
+    .share-slot-rank.r3 { background:#d99a6c; }
+    .share-slot-title { position:absolute; left:0; right:0; bottom:0; padding:18px 7px 6px; font-size:.72rem; font-weight:700; line-height:1.25; color:#fff; background:linear-gradient(to top, rgba(0,0,0,.85), rgba(0,0,0,0)); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; text-align:start; }
+    .share-slot-clear { position:absolute; top:5px; right:5px; width:24px; height:24px; border-radius:50%; border:none; background:rgba(0,0,0,.65); color:#fff; font-size:.7rem; z-index:2; }
+    .share-board-foot { margin:10px 0 0; font-size:.72rem; color:var(--muted); text-align:end; }
+    .share-actions { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 10px; }
+    .share-btn { flex:1 1 140px; min-height:44px; padding:.6rem 1rem; border-radius:12px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-size:.9rem; font-weight:800; }
+    .share-btn.primary { background:var(--brand); border-color:var(--brand); color:#07200f; }
+    .share-btn:disabled { opacity:.55; }
+    .share-icons-row { display:flex; flex-wrap:wrap; gap:8px; }
+    .share-pick-overlay { display:none; position:fixed; inset:0; z-index:450; background:rgba(2,8,5,.82); align-items:flex-end; justify-content:center; }
+    .share-pick-overlay.open { display:flex; }
+    .share-pick-sheet { width:100%; max-width:560px; max-height:84vh; display:flex; flex-direction:column; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:18px 18px 0 0; padding:14px; }
+    @media (min-width:768px) { .share-pick-overlay { align-items:center; } .share-pick-sheet { border-radius:18px; } }
+    .share-pick-head { display:flex; align-items:center; justify-content:space-between; }
+    .share-pick-title { margin:0; font-weight:900; font-size:1rem; }
+    .share-pick-close { width:34px; height:34px; border-radius:50%; border:none; background:rgba(255,255,255,.08); color:var(--text); }
+    .share-pick-tabs { display:flex; gap:6px; }
+    .share-pick-tab { flex:1; padding:.5rem; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--muted); font-weight:700; font-size:.85rem; }
+    .share-pick-tab.active { background:var(--brand); border-color:var(--brand); color:#07200f; }
+    .share-pick-input { width:100%; padding:.65rem .8rem; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--text); font-size:.95rem; }
+    .share-pick-results { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; overflow-y:auto; min-height:120px; align-content:start; }
+    .share-pick-msg { grid-column:1/-1; color:var(--muted); font-size:.85rem; padding:.6rem .2rem; }
+    .share-pick-item { position:relative; display:flex; flex-direction:column; gap:4px; padding:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card2); color:var(--text); text-align:start; }
+    .share-pick-item:disabled { opacity:.45; }
+    .share-pick-thumb { display:block; aspect-ratio:3/4; background:#0b1a11; }
+    .share-pick-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .share-pick-name { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; padding:0 6px 6px; font-size:.72rem; font-weight:700; line-height:1.25; }
+    .share-pick-used { position:absolute; top:4px; left:4px; padding:1px 6px; border-radius:6px; background:rgba(0,0,0,.75); font-size:.62rem; }
 
     /* ── HEADER ── */
     .hdr { position:sticky; top:0; z-index:100; background:var(--hdr-bg, rgba(7,21,13,.9)); backdrop-filter:blur(12px); border-bottom:1px solid rgba(255,255,255,.06); }
@@ -5330,6 +5375,50 @@ document.addEventListener('DOMContentLoaded', () => {
   </div>
 </div>
 
+<!-- ═══ SHARE（好きなアニメ TOP3 のシェアカード）[2026-10-27追加] ═══ -->
+<div class="page" id="page-share">
+  <header class="hdr">
+    <div class="hdr-inner">
+      <button class="back-btn" data-i18n="btnBack" onclick="navBack()">← 戻る</button>
+      <div class="hdr-right">
+        <span class="logo" onclick="nav('home')">アニメ<em>ップル</em></span>
+        <button class="lang-current-btn" onclick="openLang()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18"/></svg>
+          <span class="lang-code-label">JP</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="share-wrap">
+    <h1 class="share-h1" data-i18n="shareTop3Title">私の好きなアニメ TOP3</h1>
+    <p class="share-lead" data-i18n="shareTop3Lead">枠をタップして、好きなアニメを3つ選ぼう。画像にしてSNSでシェアできます。</p>
+    <div class="share-board" id="shareBoard">
+      <p class="share-board-head" data-i18n="shareTop3Title">私の好きなアニメ TOP3</p>
+      <div class="share-slots" id="shareSlots"></div>
+      <p class="share-board-foot">animepple.com</p>
+    </div>
+    <div class="share-actions">
+      <button type="button" class="share-btn primary" id="shareTop3ShareBtn" data-i18n="shareTop3ShareBtn">シェアする</button>
+      <button type="button" class="share-btn" id="shareTop3SaveBtn" data-i18n="shareTop3Save">画像を保存</button>
+    </div>
+    <div class="share-icons-row" id="shareIconsRow"></div>
+  </main>
+  <div class="share-pick-overlay" id="sharePickOverlay" role="dialog" aria-modal="true" aria-labelledby="sharePickTitle">
+    <div class="share-pick-sheet">
+      <div class="share-pick-head">
+        <p class="share-pick-title" id="sharePickTitle" data-i18n="shareTop3PickTitle">アニメを選ぶ</p>
+        <button type="button" class="share-pick-close" id="sharePickClose" data-i18n-aria="shareTop3Close" aria-label="閉じる">✕</button>
+      </div>
+      <div class="share-pick-tabs">
+        <button type="button" class="share-pick-tab active" data-tab="search" data-i18n="shareTop3TabSearch">検索</button>
+        <button type="button" class="share-pick-tab" data-tab="saved" data-i18n="shareTop3TabSaved">保存済み</button>
+      </div>
+      <input type="text" class="share-pick-input" id="sharePickQuery" maxlength="60" autocomplete="off" data-i18n="shareTop3PickSearchPh" placeholder="作品名で検索">
+      <div class="share-pick-results" id="sharePickResults"></div>
+    </div>
+  </div>
+</div>
+
 <div class="page" id="page-popular">
   <header class="hdr">
     <div class="hdr-inner">
@@ -7994,6 +8083,10 @@ document.addEventListener('DOMContentLoaded', () => {
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
     <span data-i18n="navGacha">ガチャガチャ</span>
   </button>
+  <button class="bnav-item" id="bnav-share" onclick="nav('share')">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+    <span data-i18n="navShare">シェア</span>
+  </button>
   <button class="bnav-item" id="bnav-board" onclick="nav('board')">
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
     <span data-i18n="navBoard">掲示板</span>
@@ -8058,6 +8151,10 @@ document.addEventListener('DOMContentLoaded', () => {
       <button class="bnav-carousel-item" id="bnavc-gacha" onclick="nav('gacha')">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
         <span data-i18n="navGacha">ガチャガチャ</span>
+      </button>
+      <button class="bnav-carousel-item" id="bnavc-share" onclick="nav('share')">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+        <span data-i18n="navShare">シェア</span>
       </button>
       <button class="bnav-carousel-item" id="bnavc-articles" onclick="nav('articles')">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>
@@ -10692,6 +10789,7 @@ document.addEventListener('DOMContentLoaded', () => {
     popular: '/popular',
     gacha: '/gacha',
     articles: '/articles',
+    share: '/share',
     board: '/board',
     mypage: '/mypage',
     'my-reviews': '/mypage/reviews',
@@ -10986,6 +11084,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (page==='image-submit'&&animeId) { initImageSubmitPage(animeId); }
     if (page==='search') renderSearch().catch(console.error);
     if (page==='popular') renderPopular().catch(console.error);
+    if (page==='share') initSharePage();
     if (page==='board') renderBoardHub().catch(console.error);
     if (page==='tip') renderTipPage();
     if (page==='settings-plan') renderPlanPage();
@@ -16476,6 +16575,331 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.textAlign = 'right';
     ctx.fillText('animepple.com', x + w, baseline);
     ctx.textAlign = 'left';
+  }
+
+  /* ════════════════════════════
+     SHARE：好きなアニメ TOP3 のシェアカード [2026-10-27追加]
+     3つの四角い枠に、検索か保存済み(お気に入り)から選んだアニメを入れ、画像にしてSNSで共有する。
+     選んだ内容は端末のlocalStorageに残す。ログイン無しで使える(「保存済み」タブだけログインが必要)。
+  ════════════════════════════ */
+  const SHARE_TOP3_KEY = 'animepple-share-top3-v1';
+  const SHARE_TOP3_URL = 'https://animepple.com/share';
+  const SHARE_TOP3_NO_IMAGE = '/no-image/card.jpg'; // 画像の無い作品は、「画像未設定」と同じりんごキャラの画像を使う(自サイトの画像なのでcanvasにも描ける)
+  const shareTop3 = [null, null, null]; // 各枠: { id, title, titleEn, titleRomaji, image } か null
+  let _shareTop3Ready = false;
+  let _sharePickSlot = -1;
+  let _sharePickTab = 'search';
+  let _sharePickSeq = 0;
+  let _sharePickRows = [];
+  let _sharePickTimer = null;
+
+  // 端末に残した値・DBの値は、そのまま信用しない。文字列と、https の画像URLだけを通す
+  function shareTop3Sanitize(v) {
+    if(!v || typeof v !== 'object' || typeof v.id !== 'string' || !v.id || v.id.length > 80) return null;
+    const s = (x, n) => (typeof x === 'string' ? x.slice(0, n) : '');
+    const image = typeof v.image === 'string' && /^https:\/\//i.test(v.image) ? v.image.slice(0, 600) : '';
+    return { id: v.id, title: s(v.title, 200), titleEn: s(v.titleEn, 200), titleRomaji: s(v.titleRomaji, 200), image };
+  }
+  function shareTop3FromRow(r) {
+    if(!r) return null;
+    return shareTop3Sanitize({ id: r.id != null ? String(r.id) : '', title: r.title, titleEn: r.title_en, titleRomaji: r.title_romaji, image: r.image_url });
+  }
+  // 画面の言語に合わせたタイトル(日本語=日本語タイトル、それ以外=ローマ字)
+  function shareTop3TitleOf(item) {
+    return (item && (getTitle(item) || item.title || item.titleEn)) || '';
+  }
+  function shareTop3Load() {
+    try {
+      const a = JSON.parse(localStorage.getItem(SHARE_TOP3_KEY) || 'null');
+      if(Array.isArray(a)) for(let i = 0; i < 3; i++) shareTop3[i] = shareTop3Sanitize(a[i]);
+    } catch(_) {}
+  }
+  function shareTop3Save() {
+    try { localStorage.setItem(SHARE_TOP3_KEY, JSON.stringify(shareTop3)); } catch(_) {}
+  }
+  // 枠にアニメを入れる。同じ作品を2つの枠に入れることはできない(false を返す)
+  function shareTop3Assign(slot, item) {
+    if(!(slot >= 0 && slot <= 2) || !item) return false;
+    if(shareTop3.some((x, i) => i !== slot && x && x.id === item.id)) return false;
+    shareTop3[slot] = item;
+    shareTop3Save();
+    return true;
+  }
+  function shareTop3ClearSlot(slot) {
+    if(!(slot >= 0 && slot <= 2)) return;
+    shareTop3[slot] = null;
+    shareTop3Save();
+  }
+
+  function renderShareTop3Slots() {
+    const el = document.getElementById('shareSlots');
+    if(!el) return;
+    el.innerHTML = shareTop3.map((item, i) => {
+      const n = i + 1;
+      const aria = escapeHtml(t('shareTop3SlotAria').replace('{n}', n));
+      if(!item) {
+        return `<div class="share-slot" role="button" tabindex="0" data-i="${i}" aria-label="${aria}"><span class="share-slot-rank r${n}">${n}</span><span class="share-slot-plus" aria-hidden="true">＋</span><span class="share-slot-add">${escapeHtml(t('shareTop3SlotAdd'))}</span></div>`;
+      }
+      const title = shareTop3TitleOf(item);
+      const media = `<img src="${escapeHtml(item.image || SHARE_TOP3_NO_IMAGE)}" alt="" loading="lazy" draggable="false">`;
+      return `<div class="share-slot is-filled" role="button" tabindex="0" data-i="${i}" aria-label="${aria}">${media}<span class="share-slot-rank r${n}">${n}</span><span class="share-slot-title">${escapeHtml(title)}</span><button type="button" class="share-slot-clear" data-clear="${i}" aria-label="${escapeHtml(t('shareTop3Clear'))}">✕</button></div>`;
+    }).join('');
+  }
+
+  // ── アニメを選ぶ画面 ──
+  function openSharePicker(slot) {
+    const ov = document.getElementById('sharePickOverlay');
+    if(!ov) return;
+    _sharePickSlot = slot;
+    const q = document.getElementById('sharePickQuery');
+    if(q) q.value = '';
+    setSharePickTab('search');
+    ov.classList.add('open');
+    if(q) setTimeout(() => q.focus(), 50);
+  }
+  function closeSharePicker() {
+    const ov = document.getElementById('sharePickOverlay');
+    if(ov) ov.classList.remove('open');
+    _sharePickSlot = -1;
+    _sharePickSeq++; // 取得中の検索結果は捨てる
+  }
+  function setSharePickTab(tab) {
+    _sharePickTab = tab === 'saved' ? 'saved' : 'search';
+    document.querySelectorAll('#sharePickOverlay .share-pick-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === _sharePickTab));
+    refreshSharePick();
+  }
+  function sharePickMsg(text) { return `<p class="share-pick-msg">${escapeHtml(text)}</p>`; }
+  function renderSharePickRows(rows, emptyText) {
+    const box = document.getElementById('sharePickResults');
+    if(!box) return;
+    _sharePickRows = (rows || []).map(shareTop3FromRow).filter(Boolean);
+    if(!_sharePickRows.length) { box.innerHTML = sharePickMsg(emptyText); return; }
+    box.innerHTML = _sharePickRows.map((it, k) => {
+      const used = shareTop3.some((x, i) => i !== _sharePickSlot && x && x.id === it.id);
+      const img = `<img src="${escapeHtml(it.image || SHARE_TOP3_NO_IMAGE)}" alt="" loading="lazy" draggable="false">`;
+      return `<button type="button" class="share-pick-item" data-k="${k}"${used ? ' disabled' : ''}><span class="share-pick-thumb">${img}</span><span class="share-pick-name">${escapeHtml(shareTop3TitleOf(it))}</span>${used ? `<span class="share-pick-used">${escapeHtml(t('shareTop3Used'))}</span>` : ''}</button>`;
+    }).join('');
+  }
+  async function refreshSharePick() {
+    const box = document.getElementById('sharePickResults');
+    const input = document.getElementById('sharePickQuery');
+    if(!box) return;
+    const seq = ++_sharePickSeq;
+    const q = (input && input.value || '').trim();
+    if(_sharePickTab === 'saved') {
+      if(!_currentUser || !sb) { box.innerHTML = sharePickMsg(t('shareTop3SavedLogin')); return; }
+      box.innerHTML = sharePickMsg(t('loadingLabel'));
+      let rows = [];
+      try {
+        const favs = await db.favorites.getByUser(_currentUser.id);
+        const ids = (favs || []).map(f => f.anime_id).slice(0, 300);
+        const got = ids.length ? await db.animePages.getByIdsLight(ids) : [];
+        const byId = {};
+        (got || []).forEach(r => { byId[r.id] = r; });
+        rows = ids.map(id => byId[id]).filter(Boolean); // お気に入りに入れた新しい順を保つ
+      } catch(e) { console.warn('share picker favorites failed:', e); }
+      if(seq !== _sharePickSeq) return;
+      const total = rows.length;
+      const ql = q.toLowerCase();
+      if(ql) rows = rows.filter(r => [r.title, r.title_en, r.title_romaji].some(x => x && String(x).toLowerCase().includes(ql)));
+      renderSharePickRows(rows, total ? t('shareTop3NoResult') : t('shareTop3NoSaved'));
+      return;
+    }
+    if(!q) { box.innerHTML = ''; _sharePickRows = []; return; }
+    box.innerHTML = sharePickMsg(t('loadingLabel'));
+    let rows = [];
+    try { rows = await db.animePages.search(q, 24); } catch(e) { console.warn('share picker search failed:', e); }
+    if(seq !== _sharePickSeq) return;
+    renderSharePickRows(rows, t('shareTop3NoResult'));
+  }
+
+  // ── 画像(1200×675)。三つの四角い枠に、順位バッジ・ポスター・タイトルを並べる ──
+  async function generateShareTop3Image(items) {
+    const W = 1200, H = 675;
+    const canvas = document.createElement('canvas');
+    canvas.width = W * 2; canvas.height = H * 2;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(2, 2);
+
+    const grad = ctx.createLinearGradient(W * 0.34, 0, W * 0.66, H);
+    grad.addColorStop(0, '#1d4a30'); grad.addColorStop(0.62, '#143024'); grad.addColorStop(1, '#0b1a11');
+    shareRoundRect(ctx, 1, 1, W - 2, H - 2, 24);
+    ctx.fillStyle = grad; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.stroke();
+    ctx.save();
+    shareRoundRect(ctx, 1, 1, W - 2, H - 2, 24); ctx.clip();
+
+    ctx.fillStyle = '#e8f0ea';
+    ctx.font = "800 38px 'Zen Kaku Gothic New', sans-serif";
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(t('shareTop3Title') || '', 60, 82);
+
+    const SIZE = 340, GAP = 30, X0 = (W - (3 * SIZE + 2 * GAP)) / 2, Y = 118;
+    const RANK_COL = ['#f3d786', '#d5dbe0', '#d99a6c'];
+    for(let i = 0; i < 3; i++) {
+      const x = X0 + i * (SIZE + GAP);
+      const item = items && items[i];
+      if(!item) {
+        shareRoundRect(ctx, x, Y, SIZE, SIZE, 18);
+        ctx.fillStyle = 'rgba(255,255,255,.04)'; ctx.fill();
+        ctx.save();
+        ctx.setLineDash([10, 8]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.25)';
+        shareRoundRect(ctx, x + 1, Y + 1, SIZE - 2, SIZE - 2, 18); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = 'rgba(255,255,255,.28)';
+        ctx.font = "300 96px 'Zen Kaku Gothic New', sans-serif";
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('+', x + SIZE / 2, Y + SIZE / 2);
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      } else {
+        // 作品の画像が読めない(CORS等)・無い時は、りんごキャラの画像。それも読めなければ頭文字
+        const img = (await shareLoadImage(item.image)) || (await shareLoadImage(SHARE_TOP3_NO_IMAGE));
+        ctx.save();
+        shareRoundRect(ctx, x, Y, SIZE, SIZE, 18); ctx.clip();
+        if(img) {
+          shareDrawCover(ctx, img, x, Y, SIZE, SIZE);
+        } else {
+          const g = ctx.createLinearGradient(x, Y, x + SIZE, Y + SIZE);
+          g.addColorStop(0, '#2a3f33'); g.addColorStop(1, '#16261d');
+          ctx.fillStyle = g; ctx.fillRect(x, Y, SIZE, SIZE);
+          ctx.fillStyle = '#cfe6d6';
+          ctx.font = "900 120px 'Zen Kaku Gothic New', sans-serif";
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(Array.from(shareTop3TitleOf(item))[0] || '?', x + SIZE / 2, Y + SIZE / 2);
+          ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        }
+        ctx.restore();
+        shareRoundRect(ctx, x, Y, SIZE, SIZE, 18);
+        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.stroke();
+      }
+      // 順位バッジ
+      ctx.beginPath(); ctx.arc(x + 36, Y + 36, 26, 0, Math.PI * 2);
+      ctx.fillStyle = RANK_COL[i]; ctx.fill();
+      ctx.fillStyle = '#2a2006';
+      ctx.font = "900 30px 'Zen Kaku Gothic New', sans-serif";
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(i + 1), x + 36, Y + 37);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      // タイトル(最大2行)
+      if(item) {
+        ctx.fillStyle = '#e8f0ea';
+        ctx.font = "700 24px 'Zen Kaku Gothic New', sans-serif";
+        shareWrapLines(ctx, shareTop3TitleOf(item), SIZE, 2)
+          .forEach((line, k) => ctx.fillText(line, x, Y + SIZE + 36 + k * 30));
+      }
+    }
+
+    shareDrawFooter(ctx, {
+      x: 60, w: 1080, lineY: 588, logoY: 604, baseline: 632,
+      logoSize: 34, brandSize: 26, subSize: 17,
+      logoBg: '#5ec97a', logoFg: '#07200f',
+      lineColor: 'rgba(255,255,255,.09)', subColor: '#8db5a0',
+    });
+    ctx.restore();
+    return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  }
+
+  async function shareTop3Blob() {
+    if(!shareTop3.some(Boolean)) { alert(t('shareTop3EmptyAlert')); return null; }
+    try { return await generateShareTop3Image(shareTop3); }
+    catch(e) { console.warn('share top3 image failed:', e); alert(t('shareCardFailedAlert')); return null; }
+  }
+  async function shareTop3Download(btn) {
+    if(btn) btn.disabled = true;
+    try {
+      const blob = await shareTop3Blob();
+      if(!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'animepple-top3.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    } finally { if(btn) btn.disabled = false; }
+  }
+  // 各SNSのアイコン：画像を共有用に保存してリンクにし(できなければクリップボード/ダウンロード)、そのSNSの投稿画面を開く
+  async function shareTop3Via(key, blobIn) {
+    const target = SHARE_TARGETS.find(s => s.key === key);
+    if(!target) return;
+    adClick('share_top3_' + key);
+    const blob = blobIn || await shareTop3Blob();
+    if(!blob) return;
+    let urlToUse = SHARE_TOP3_URL;
+    const cardUrl = await uploadShareCard(blob, t('shareTop3Title'), SHARE_TOP3_URL);
+    if(cardUrl) {
+      urlToUse = cardUrl;
+    } else {
+      const result = await copyImageToClipboardOrDownload(blob, 'animepple-top3.png');
+      alert(result === 'copied' ? t('shareIconCopiedNote') : t('shareIconDownloadedNote'));
+    }
+    window.open(target.url(urlToUse, t('shareTop3Text')), '_blank', 'noopener,noreferrer');
+  }
+  // 「シェアする」：スマホなど、画像つきで共有できる端末ではOSの共有画面。できない端末ではXの投稿画面
+  async function shareTop3Native(btn) {
+    if(btn) btn.disabled = true;
+    try {
+      const blob = await shareTop3Blob();
+      if(!blob) return;
+      const file = new File([blob], 'animepple-top3.png', { type: 'image/png' });
+      if(navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: 'アニメップル', text: t('shareTop3Text') + ' ' + SHARE_TOP3_URL }); }
+        catch(e) { if(e && e.name !== 'AbortError') { console.warn('share top3 failed:', e); alert(t('shareCardFailedAlert')); } }
+        return;
+      }
+      await shareTop3Via('x', blob);
+    } finally { if(btn) btn.disabled = false; }
+  }
+
+  function wireSharePage() {
+    const slots = document.getElementById('shareSlots');
+    if(slots) {
+      slots.addEventListener('click', e => {
+        const clr = e.target.closest('[data-clear]');
+        if(clr) { e.stopPropagation(); shareTop3ClearSlot(Number(clr.dataset.clear)); renderShareTop3Slots(); return; }
+        const slot = e.target.closest('.share-slot');
+        if(slot) openSharePicker(Number(slot.dataset.i));
+      });
+      slots.addEventListener('keydown', e => {
+        if(e.key !== 'Enter' && e.key !== ' ') return;
+        const slot = e.target.closest && e.target.closest('.share-slot');
+        if(slot && e.target === slot) { e.preventDefault(); openSharePicker(Number(slot.dataset.i)); }
+      });
+    }
+    const ov = document.getElementById('sharePickOverlay');
+    if(ov) {
+      ov.addEventListener('click', e => { if(e.target === ov) closeSharePicker(); });
+      ov.querySelectorAll('.share-pick-tab').forEach(b => b.addEventListener('click', () => setSharePickTab(b.dataset.tab)));
+    }
+    const close = document.getElementById('sharePickClose');
+    if(close) close.addEventListener('click', closeSharePicker);
+    document.addEventListener('keydown', e => { if(e.key === 'Escape' && ov && ov.classList.contains('open')) closeSharePicker(); });
+    const q = document.getElementById('sharePickQuery');
+    if(q) q.addEventListener('input', () => {
+      clearTimeout(_sharePickTimer);
+      _sharePickTimer = setTimeout(refreshSharePick, 300);
+    });
+    const results = document.getElementById('sharePickResults');
+    if(results) results.addEventListener('click', e => {
+      const b = e.target.closest('.share-pick-item');
+      if(!b || b.disabled) return;
+      const item = _sharePickRows[Number(b.dataset.k)];
+      if(item && shareTop3Assign(_sharePickSlot, item)) { closeSharePicker(); renderShareTop3Slots(); }
+    });
+    const saveBtn = document.getElementById('shareTop3SaveBtn');
+    if(saveBtn) saveBtn.addEventListener('click', () => shareTop3Download(saveBtn));
+    const shareBtn = document.getElementById('shareTop3ShareBtn');
+    if(shareBtn) shareBtn.addEventListener('click', () => shareTop3Native(shareBtn));
+    const icons = document.getElementById('shareIconsRow');
+    if(icons) {
+      icons.innerHTML = buildShareIconsHtmlGeneric();
+      icons.addEventListener('click', e => {
+        const b = e.target.closest('.share-target-btn');
+        if(b) shareTop3Via(b.dataset.key);
+      });
+    }
+  }
+  function initSharePage() {
+    if(!_shareTop3Ready) { _shareTop3Ready = true; shareTop3Load(); wireSharePage(); }
+    renderShareTop3Slots();
   }
 
   // ══ マイカードのスキン設定 ══════════════════════════
@@ -22538,6 +22962,26 @@ document.addEventListener('DOMContentLoaded', () => {
     navHome:{ ja:'ホーム', en:'Home', ko:'홈', 'zh-tw':'首頁', 'zh-cn':'首页', es:'Inicio', fr:'Accueil', pt:'Início', de:'Start', ar:'الرئيسية', th:'หน้าแรก', id:'Beranda', ru:'Главная', it:'Home', vi:'Trang chủ' },
     navSearch:{ ja:'検索', en:'Search', ko:'검색', 'zh-tw':'搜尋', 'zh-cn':'搜索', es:'Buscar', fr:'Rechercher', pt:'Buscar', de:'Suche', ar:'بحث', th:'ค้นหา', id:'Cari', ru:'Поиск', it:'Cerca', vi:'Tìm kiếm' },
     navRanking:{ ja:'人気', en:'Popular', ko:'인기', 'zh-tw':'熱門', 'zh-cn':'热门', es:'Populares', fr:'Populaire', pt:'Populares', de:'Beliebt', ar:'الأكثر شعبية', th:'ยอดนิยม', id:'Populer', ru:'Популярное', it:'Popolari', vi:'Phổ biến' },
+    // [2026-10-27追加] シェアページ（好きなアニメ TOP3）
+    navShare: { ja:'シェア', en:'Share', ko:'공유', 'zh-tw':'分享', 'zh-cn':'分享', es:'Compartir', fr:'Partager', pt:'Compartilhar', de:'Teilen', ar:'مشاركة', th:'แชร์', id:'Bagikan', ru:'Поделиться', it:'Condividi', vi:'Chia sẻ' },
+    shareTop3Title: { ja:'私の好きなアニメ TOP3', en:'My Top 3 Anime', ko:'내가 좋아하는 애니 TOP3', 'zh-tw':'我最愛的動畫 TOP3', 'zh-cn':'我最爱的动画 TOP3', es:'Mis 3 animes favoritos', fr:'Mon top 3 des animes', pt:'Meus 3 animes favoritos', de:'Meine Top 3 Anime', ar:'أفضل 3 أنميات لدي', th:'อนิเมะที่ฉันชอบ 3 อันดับ', id:'3 Anime Favoritku', ru:'Мои топ-3 аниме', it:'I miei 3 anime preferiti', vi:'Top 3 anime yêu thích của tôi' },
+    shareTop3Lead: { ja:'枠をタップして、好きなアニメを3つ選ぼう。画像にしてSNSでシェアできます。', en:'Tap a frame to pick your three favorite anime, then share the image on social media.', ko:'칸을 눌러 좋아하는 애니 3개를 고르세요. 이미지로 만들어 SNS에 공유할 수 있어요.', 'zh-tw':'點選方框，選出最喜歡的 3 部動畫，做成圖片就能分享到社群媒體。', 'zh-cn':'点击方框，选出最喜欢的 3 部动画，做成图片即可分享到社交媒体。', es:'Toca un recuadro para elegir tus tres animes favoritos y comparte la imagen en redes sociales.', fr:"Touchez un cadre pour choisir vos trois animes préférés, puis partagez l'image sur les réseaux sociaux.", pt:'Toque em uma moldura para escolher seus três animes favoritos e compartilhe a imagem nas redes sociais.', de:'Tippe auf einen Rahmen, um deine drei Lieblingsanime zu wählen, und teile das Bild in sozialen Netzwerken.', ar:'اضغط على إطار لاختيار أنمياتك الثلاثة المفضلة، ثم شارك الصورة على وسائل التواصل الاجتماعي.', th:'แตะที่กรอบเพื่อเลือกอนิเมะที่ชอบ 3 เรื่อง แล้วแชร์เป็นภาพไปยังโซเชียลมีเดียได้เลย', id:'Ketuk bingkai untuk memilih tiga anime favoritmu, lalu bagikan gambarnya ke media sosial.', ru:'Нажмите на рамку, чтобы выбрать три любимых аниме, и поделитесь картинкой в соцсетях.', it:"Tocca una cornice per scegliere i tuoi tre anime preferiti e condividi l'immagine sui social.", vi:'Chạm vào khung để chọn 3 anime yêu thích, rồi chia sẻ hình ảnh lên mạng xã hội.' },
+    shareTop3SlotAdd: { ja:'追加', en:'Add', ko:'추가', 'zh-tw':'新增', 'zh-cn':'添加', es:'Añadir', fr:'Ajouter', pt:'Adicionar', de:'Hinzufügen', ar:'إضافة', th:'เพิ่ม', id:'Tambah', ru:'Добавить', it:'Aggiungi', vi:'Thêm' },
+    shareTop3SlotAria: { ja:'{n}位のアニメを選ぶ', en:'Pick anime #{n}', ko:'{n}위 애니 선택', 'zh-tw':'選擇第 {n} 名的動畫', 'zh-cn':'选择第 {n} 名的动画', es:'Elegir el anime n.º {n}', fr:"Choisir l'anime n°{n}", pt:'Escolher o anime nº {n}', de:'Anime Nr. {n} wählen', ar:'اختر الأنمي رقم {n}', th:'เลือกอนิเมะอันดับ {n}', id:'Pilih anime peringkat {n}', ru:'Выбрать аниме №{n}', it:"Scegli l'anime n. {n}", vi:'Chọn anime hạng {n}' },
+    shareTop3Clear: { ja:'外す', en:'Remove', ko:'빼기', 'zh-tw':'移除', 'zh-cn':'移除', es:'Quitar', fr:'Retirer', pt:'Remover', de:'Entfernen', ar:'إزالة', th:'เอาออก', id:'Hapus', ru:'Убрать', it:'Rimuovi', vi:'Bỏ' },
+    shareTop3Save: { ja:'画像を保存', en:'Save image', ko:'이미지 저장', 'zh-tw':'儲存圖片', 'zh-cn':'保存图片', es:'Guardar imagen', fr:"Enregistrer l'image", pt:'Salvar imagem', de:'Bild speichern', ar:'حفظ الصورة', th:'บันทึกภาพ', id:'Simpan gambar', ru:'Сохранить картинку', it:'Salva immagine', vi:'Lưu hình ảnh' },
+    shareTop3ShareBtn: { ja:'シェアする', en:'Share', ko:'공유하기', 'zh-tw':'分享', 'zh-cn':'分享', es:'Compartir', fr:'Partager', pt:'Compartilhar', de:'Teilen', ar:'مشاركة', th:'แชร์', id:'Bagikan', ru:'Поделиться', it:'Condividi', vi:'Chia sẻ' },
+    shareTop3PickTitle: { ja:'アニメを選ぶ', en:'Choose an anime', ko:'애니 선택', 'zh-tw':'選擇動畫', 'zh-cn':'选择动画', es:'Elige un anime', fr:'Choisir un anime', pt:'Escolha um anime', de:'Anime auswählen', ar:'اختر أنمي', th:'เลือกอนิเมะ', id:'Pilih anime', ru:'Выберите аниме', it:'Scegli un anime', vi:'Chọn anime' },
+    shareTop3PickSearchPh: { ja:'作品名で検索', en:'Search by title', ko:'제목으로 검색', 'zh-tw':'以作品名稱搜尋', 'zh-cn':'按作品名称搜索', es:'Buscar por título', fr:'Rechercher par titre', pt:'Buscar por título', de:'Nach Titel suchen', ar:'ابحث بالعنوان', th:'ค้นหาตามชื่อเรื่อง', id:'Cari berdasarkan judul', ru:'Поиск по названию', it:'Cerca per titolo', vi:'Tìm theo tên phim' },
+    shareTop3TabSearch: { ja:'検索', en:'Search', ko:'검색', 'zh-tw':'搜尋', 'zh-cn':'搜索', es:'Buscar', fr:'Recherche', pt:'Buscar', de:'Suche', ar:'بحث', th:'ค้นหา', id:'Cari', ru:'Поиск', it:'Cerca', vi:'Tìm kiếm' },
+    shareTop3TabSaved: { ja:'保存済み', en:'Saved', ko:'저장함', 'zh-tw':'已儲存', 'zh-cn':'已保存', es:'Guardados', fr:'Enregistrés', pt:'Salvos', de:'Gespeichert', ar:'المحفوظة', th:'ที่บันทึกไว้', id:'Tersimpan', ru:'Сохранённые', it:'Salvati', vi:'Đã lưu' },
+    shareTop3SavedLogin: { ja:'ログインすると、保存したアニメから選べます', en:'Log in to choose from your saved anime', ko:'로그인하면 저장한 애니에서 고를 수 있어요', 'zh-tw':'登入後即可從已儲存的動畫中選擇', 'zh-cn':'登录后即可从已保存的动画中选择', es:'Inicia sesión para elegir entre tus animes guardados', fr:'Connectez-vous pour choisir parmi vos animes enregistrés', pt:'Faça login para escolher entre seus animes salvos', de:'Melde dich an, um aus deinen gespeicherten Anime zu wählen', ar:'سجّل الدخول لتختار من أنمياتك المحفوظة', th:'เข้าสู่ระบบเพื่อเลือกจากอนิเมะที่บันทึกไว้', id:'Masuk untuk memilih dari anime yang tersimpan', ru:'Войдите, чтобы выбирать из сохранённых аниме', it:'Accedi per scegliere tra i tuoi anime salvati', vi:'Đăng nhập để chọn từ các anime đã lưu' },
+    shareTop3NoSaved: { ja:'保存したアニメがありません', en:'No saved anime yet', ko:'저장한 애니가 없어요', 'zh-tw':'尚無已儲存的動畫', 'zh-cn':'还没有已保存的动画', es:'Aún no tienes animes guardados', fr:'Aucun anime enregistré', pt:'Nenhum anime salvo ainda', de:'Noch keine gespeicherten Anime', ar:'لا توجد أنميات محفوظة بعد', th:'ยังไม่มีอนิเมะที่บันทึกไว้', id:'Belum ada anime tersimpan', ru:'Пока нет сохранённых аниме', it:'Nessun anime salvato', vi:'Chưa có anime nào được lưu' },
+    shareTop3NoResult: { ja:'見つかりませんでした', en:'No results found', ko:'검색 결과가 없어요', 'zh-tw':'找不到結果', 'zh-cn':'找不到结果', es:'Sin resultados', fr:'Aucun résultat', pt:'Nenhum resultado', de:'Keine Ergebnisse', ar:'لا توجد نتائج', th:'ไม่พบผลลัพธ์', id:'Tidak ditemukan', ru:'Ничего не найдено', it:'Nessun risultato', vi:'Không tìm thấy kết quả' },
+    shareTop3Used: { ja:'選択済み', en:'Picked', ko:'선택됨', 'zh-tw':'已選擇', 'zh-cn':'已选择', es:'Elegido', fr:'Choisi', pt:'Escolhido', de:'Gewählt', ar:'تم اختياره', th:'เลือกแล้ว', id:'Dipilih', ru:'Выбрано', it:'Scelto', vi:'Đã chọn' },
+    shareTop3Close: { ja:'閉じる', en:'Close', ko:'닫기', 'zh-tw':'關閉', 'zh-cn':'关闭', es:'Cerrar', fr:'Fermer', pt:'Fechar', de:'Schließen', ar:'إغلاق', th:'ปิด', id:'Tutup', ru:'Закрыть', it:'Chiudi', vi:'Đóng' },
+    shareTop3EmptyAlert: { ja:'先にアニメを1つ以上選んでください', en:'Please pick at least one anime first', ko:'먼저 애니를 1개 이상 선택해 주세요', 'zh-tw':'請先選擇至少 1 部動畫', 'zh-cn':'请先选择至少 1 部动画', es:'Elige al menos un anime primero', fr:"Choisissez d'abord au moins un anime", pt:'Escolha pelo menos um anime primeiro', de:'Bitte wähle zuerst mindestens einen Anime', ar:'يرجى اختيار أنمي واحد على الأقل أولاً', th:'กรุณาเลือกอนิเมะอย่างน้อย 1 เรื่องก่อน', id:'Pilih setidaknya satu anime terlebih dahulu', ru:'Сначала выберите хотя бы одно аниме', it:'Scegli prima almeno un anime', vi:'Vui lòng chọn ít nhất một anime trước' },
+    shareTop3Text: { ja:'私の好きなアニメTOP3 #アニメップル', en:'My top 3 anime #animepple', ko:'내가 좋아하는 애니 TOP3 #animepple', 'zh-tw':'我最愛的動畫 TOP3 #animepple', 'zh-cn':'我最爱的动画 TOP3 #animepple', es:'Mis 3 animes favoritos #animepple', fr:'Mon top 3 des animes #animepple', pt:'Meus 3 animes favoritos #animepple', de:'Meine Top 3 Anime #animepple', ar:'أفضل 3 أنميات لدي #animepple', th:'อนิเมะที่ชอบ 3 อันดับของฉัน #animepple', id:'3 anime favoritku #animepple', ru:'Мои топ-3 аниме #animepple', it:'I miei 3 anime preferiti #animepple', vi:'Top 3 anime yêu thích của tôi #animepple' },
     navGacha:{ ja:'ガチャガチャ', en:'Gacha', ko:'가챠', 'zh-tw':'扭蛋', 'zh-cn':'扭蛋', es:'Gacha', fr:'Gacha', pt:'Gacha', de:'Gacha', ar:'غاتشا', th:'กาชา', id:'Gacha', ru:'Гача', it:'Gacha', vi:'Gacha' },
     navBoard:{ ja:'掲示板', en:'Board', ko:'게시판', 'zh-tw':'掲示板', 'zh-cn':'板块', es:'Foro', fr:'Forum', pt:'Quadro', de:'Board', ar:'اللوحة', th:'บอร์ด', id:'Papan', ru:'Доска', it:'Bacheca', vi:'Bảng' },
     navArticles:{ ja:'記事の広場', en:'Article Plaza', ko:'게시판 광장', 'zh-tw':'文章廣場', 'zh-cn':'文章广场', es:'Plaza de artículos', fr:'Place des articles', pt:'Praça de artigos', de:'Artikel-Forum', ar:'ساحة المقالات', th:'ลานบทความ', id:'Plaza Artikel', ru:'Площадка статей', it:'Piazza degli articoli', vi:'Quảng trường bài viết' },
@@ -27870,6 +28314,8 @@ document.addEventListener('DOMContentLoaded', () => {
       icon:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="12" width="4" height="7" rx="1"/><rect x="10" y="8" width="4" height="11" rx="1"/><rect x="16" y="5" width="4" height="14" rx="1"/></svg>' },
     { id:'gacha', label:t('navGacha'), onclick:"nav('gacha')",
       icon:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>' },
+    { id:'share', label:t('navShare'), onclick:"nav('share')",
+      icon:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>' },
     { id:'articles', label:t('navArticles'), onclick:"nav('articles')",
       icon:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>' },
     { id:'settings', label:t('navSettings'), onclick:"nav('settings')",
@@ -27877,7 +28323,7 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
   // ページごとの項目数（合計9個を5個＋4個に分ける）。並び替えなどで項目が増えた場合は
   // 余った分を4個ずつのページに追加する
-  const BNAV_PAGE_SIZES = [5, 4];
+  const BNAV_PAGE_SIZES = [5, 5];
   function getBnavOrder() {
     try {
       const saved = JSON.parse(localStorage.getItem(BNAV_ORDER_KEY) || 'null');
