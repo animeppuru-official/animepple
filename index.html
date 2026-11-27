@@ -100,7 +100,8 @@
        それ以外の入口は、グレーアウトせず、そもそも出さない。ボタンは onclick の行き先でまとめて隠し、その他は data-beta-hide を付ける */
     html.beta-slim :is([data-beta-hide], [onclick="nav('gacha')"], [onclick="nav('coin-shop')"], [onclick="nav('daily-quest')"], [onclick="nav('settings-plan')"], [onclick="nav('settings-history')"], [onclick="nav('tip')"], [onclick="nav('notifications')"], [onclick="nav('my-icons')"], [onclick="nav('customize')"], [onclick="nav('friend-requests')"], [onclick="nav('board')"], [onclick="nav('my-boards')"], [onclick="nav('dm-list')"],
       [onclick="nav('articles')"]:not(.art-link-btn), [onclick="showPlusUpsellPrompt()"],
-      #statFollowingCard, #statFollowerCard, #statFriendsCard, #mypageFollowBtn, #mypageFriendBtn, #mypageDmBtn) { display:none !important; }
+      #statFollowingCard, #statFollowerCard, #statFriendsCard, #mypageFollowBtn, #mypageFriendBtn, #mypageDmBtn,
+      .lang-current-btn, #mypageAdminPlanPanel) { display:none !important; }
     /* スマホの下部ナビは、6項目を1ページに並べる */
     html.beta-slim .bnav-carousel-item { flex:1 1 0; min-width:0; padding-left:.1rem; padding-right:.1rem; }
     html.beta-slim .bnav-carousel-item span:not(.bnav-badge) { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -8229,8 +8230,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if(!sb) return;
     try {
       const { data, error } = await sb.from('app_settings').select('value').eq('key', 'release_stage').single();
-      if(!error && data && ['beta','released','creators_open'].includes(data.value)) RELEASE_STAGE = data.value;
+      const known = !error && data && ['beta','released','creators_open'].includes(data.value);
+      if(known) RELEASE_STAGE = data.value;
       if(typeof applyBetaSlim === 'function') applyBetaSlim(); // 出す機能を、公開段階に合わせる
+      if(known) syncStageLanguage(); // 言語を公開段階に合わせる(取得できなかった時は何も覚えない)
     } catch(e) {
       console.warn('公開段階の取得に失敗、既定値のままにします:', e);
     }
@@ -8303,6 +8306,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Paddleのチェックアウトを開く共通処理。
   // customDataにuser_idを必ず入れる（Webhook側で「誰が買ったか」を特定するために使う）
   function openPaddleCheckout(priceId, extraCustomData) {
+    if(isBetaSlim()) return; // ベータ版は決済を停止中
     if(!_currentUser) { showAuthModal('login'); return; }
     initPaddle();
     if(typeof Paddle === 'undefined') { alert(t('paymentComingSoonAlert')); return; }
@@ -10805,6 +10809,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 公開段階が決まった/切り替わった時に呼ぶ。入口の表示と、スマホの下部ナビの組み直しをする
   function applyBetaSlim() {
     document.documentElement.classList.toggle('beta-slim', isBetaSlim());
+    try { if(_currentUser) loadMyPlan(); } catch(_) {} // 完成版に切り替わったら、プランを読み直す(ベータ版なら free に戻す)
     if(typeof rebuildBnavCarousel === 'function') { try { rebuildBnavCarousel(); } catch(_) {} }
   }
   document.documentElement.classList.toggle('beta-slim', isBetaSlim()); // 公開段階を読み込むまでは、安全側(ベータ版)で隠しておく
@@ -23297,7 +23302,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ── 言語状態管理 ──────────────────────────────
   const LANG_KEY = 'animepple-lang';
-  let currentLang = localStorage.getItem(LANG_KEY) || (() => {
+  // [2026-11-27] ベータ版(小さな構成)は日本語だけで、言語切り替えボタンは出さない。多言語のコードと翻訳は残してあり、
+  // 保存済みの言語の選択も消さない(完成版に戻れば、その言語に戻る)。公開段階は読み込みに時間がかかるので、前回の値を覚えておく
+  const STAGE_CACHE_KEY = 'animepple-stage';
+  function cachedStage() { try { return localStorage.getItem(STAGE_CACHE_KEY); } catch(_) { return null; } }
+  // 公開段階を読み込んだ後に呼ぶ。表示中の言語が段階に合わなければ、1回だけ読み込み直す
+  function syncStageLanguage() {
+    let prev = null;
+    try { prev = localStorage.getItem(STAGE_CACHE_KEY); localStorage.setItem(STAGE_CACHE_KEY, RELEASE_STAGE); }
+    catch(_) { return; } // 覚えておけない端末では読み込み直さない(繰り返しを防ぐ)
+    if(isBetaSlim()) { if(currentLang !== 'ja') location.reload(); }
+    else if(prev === 'beta') { const saved = localStorage.getItem(LANG_KEY); if(saved && saved !== currentLang) location.reload(); }
+  }
+  let currentLang = (BETA_SLIM && cachedStage() === 'beta') ? 'ja' : localStorage.getItem(LANG_KEY) || (() => {
     const bl = navigator.language || 'en';
     if (bl.startsWith('ja')) return 'ja';
     if (bl.startsWith('ko')) return 'ko';
@@ -23330,6 +23347,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ── 言語選択モーダル ──────────────────────────
   function openLang() {
+    if(isBetaSlim()) return; // ベータ版は言語を切り替えない
     const overlay = document.getElementById('langOverlay');
     document.getElementById('lt-title').textContent = t('langSelectTitle');
     const grid = document.getElementById('langGrid');
@@ -27719,6 +27737,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // 無料プランの機能制限判定に使う、現在のプランのキャッシュ本体は
   // スクリプト先頭(IIFE冒頭)で宣言している(TDZ回避のため)。ここでは読み込み関数だけ定義する。
   async function loadMyPlan() {
+    // [2026-11-27] ベータ版(小さな構成)はサブスクを停止中。プランのフラグ(profiles.plan)は消さずに残すが、アプリは切り替えない
+    if(isBetaSlim()) { _currentPlan = 'free'; updateBoardSidebarAd(); return; }
     if(!_currentUser) { _currentPlan = 'free'; updateBoardSidebarAd(); return; }
     try {
       const profile = await db.profiles.get(_currentUser.id);
@@ -29254,6 +29274,7 @@ document.addEventListener('DOMContentLoaded', () => {
               if(!res.ok || !resJson.ok) throw new Error(resJson.error || 'failed');
               RELEASE_STAGE = btnStage;
               applyBetaSlim();
+              syncStageLanguage();
               renderMypage();
             } catch(e) {
               console.error('公開段階の切り替えに失敗:', e);
