@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" class="beta-slim">
 <head>
   <meta charset="UTF-8" />
   <!-- Google AdSense サイト所有権確認用 -->
@@ -98,7 +98,7 @@
     .page.active { display:block; }
     /* [2026-11-27] ベータ版(release_stage=beta)は小さな構成にする(isBetaSlim)。出すのはホーム・検索・人気・シェア・マイページ・設定。
        それ以外の入口は、グレーアウトせず、そもそも出さない。ボタンは onclick の行き先でまとめて隠し、その他は data-beta-hide を付ける */
-    html.beta-slim :is([data-beta-hide], [onclick="nav('gacha')"], [onclick="nav('coin-shop')"], [onclick="nav('daily-quest')"], [onclick="nav('settings-plan')"], [onclick="nav('settings-history')"], [onclick="nav('tip')"], [onclick="nav('notifications')"], [onclick="nav('my-icons')"], [onclick="nav('customize')"], [onclick="nav('friend-requests')"], [onclick="nav('board')"], [onclick="nav('my-boards')"], [onclick="nav('dm-list')"],
+    html.beta-slim :is([data-beta-hide], [onclick="nav('gacha')"], [onclick="nav('coin-shop')"], [onclick="nav('daily-quest')"], [onclick="nav('settings-plan')"], [onclick="nav('settings-history')"], [onclick="nav('tip')"], [onclick="nav('my-icons')"], [onclick="nav('customize')"], [onclick="nav('friend-requests')"], [onclick="nav('board')"], [onclick="nav('my-boards')"], [onclick="nav('dm-list')"],
       [onclick="nav('articles')"]:not(.art-link-btn), [onclick="showPlusUpsellPrompt()"],
       #statFollowingCard, #statFollowerCard, #statFriendsCard, #mypageFollowBtn, #mypageFriendBtn, #mypageDmBtn,
       .lang-current-btn, #mypageAdminPlanPanel) { display:none !important; }
@@ -9133,7 +9133,7 @@ document.addEventListener('DOMContentLoaded', () => {
       async getEquipped(userId) {
         if(!sb || !userId) return { card_skin: 'default', frame_id: 'default', badge_skin: 'default', badge_color_skin: 'default', board_skin: 'default', mypage_skin: 'default' };
         const { data } = await sb.from('user_equipped_skins').select('*').eq('user_id', userId).maybeSingle();
-        return data || { card_skin: 'default', frame_id: 'default', badge_skin: 'default', badge_color_skin: 'default', board_skin: 'default', mypage_skin: 'default' };
+        return (data && safeSkinRow(data)) || { card_skin: 'default', frame_id: 'default', badge_skin: 'default', badge_color_skin: 'default', board_skin: 'default', mypage_skin: 'default' };
       },
       async equip(userId, category, skinId) {
         if(!sb || !userId) return { error: 'invalid' };
@@ -9158,7 +9158,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if(!sb || !userIds || !userIds.length) return {};
         const { data } = await sb.from('user_equipped_skins').select('*').in('user_id', userIds);
         const map = {};
-        (data || []).forEach(row => { map[row.user_id] = row; });
+        (data || []).forEach(row => { map[row.user_id] = safeSkinRow(row); });
         return map;
       },
     },
@@ -10420,6 +10420,16 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch(e) {}
     return { flag, name };
   }
+  // 着せ替えのID(フレーム・吹き出し・称号の色など)は、class名にそのまま入れる。利用者が自分の行に何でも保存できるので、
+  // 英数字・ハイフン・アンダーバー以外が含まれる値は 'default' にする(画面にHTMLを差し込めないように)
+  function safeSkinRow(row) {
+    const out = {};
+    Object.keys(row || {}).forEach(k => {
+      const v = row[k];
+      out[k] = (/_skin$|^frame_id$/.test(k) && !(typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(v))) ? 'default' : v;
+    });
+    return out;
+  }
   function countryBadgeHtml(code) {
     const info = countryFlagAndName(code);
     if(!info) return '';
@@ -10804,7 +10814,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // BETA_SLIM は「この仕組み自体」のスイッチ(false にすると、ベータ版でも全部出る)。
   const BETA_SLIM = true;
   const BETA_HIDDEN_PAGES = ['board', 'board-general', 'board-value', 'my-boards', 'dm', 'dm-list', 'gacha', 'coin-shop', 'daily-quest',
-    'settings-plan', 'settings-history', 'tip', 'notifications', 'my-icons', 'customize', 'friend-requests', 'follow-list'];
+    'settings-plan', 'settings-history', 'tip', 'my-icons', 'customize', 'friend-requests', 'follow-list'];
   function isBetaSlim() { return BETA_SLIM && isBetaStage(); }
   // 公開段階が決まった/切り替わった時に呼ぶ。入口の表示と、スマホの下部ナビの組み直しをする
   function applyBetaSlim() {
@@ -15737,7 +15747,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="rc-head" style="padding-top:50px;">
             <div style="display:flex;align-items:center;gap:.5rem;flex:1;min-width:0;">
               <div${userOnclick} style="width:48px;height:48px;border-radius:50%;overflow:hidden;background:${avatarUrl?'transparent':(()=>{const colors=['#5ec97a','#7cb9e8','#f4a261','#e76f51','#a8dadc','#e9c46a'];const name=displayName;if(name==='ゲスト')return 'rgba(140,198,160,0.2)';return colors[name.charCodeAt(0)%colors.length];})()};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;color:#0c2015;flex-shrink:0;">
-                ${avatarUrl?`<img src="${escapeHtml(avatarUrl)}" alt="" style="object-fit:cover;display:block;">`:(()=>{const name=displayName;if(name==='ゲスト')return '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="8" r="5" fill="rgba(140,198,160,0.5)"/><ellipse cx="12" cy="20" rx="8" ry="5" fill="rgba(140,198,160,0.5)"/></svg>';return name.slice(0,1);})()}
+                ${avatarUrl?`<img src="${escapeHtml(avatarUrl)}" alt="" style="object-fit:cover;display:block;">`:(()=>{const name=displayName;if(name==='ゲスト')return '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="8" r="5" fill="rgba(140,198,160,0.5)"/><ellipse cx="12" cy="20" rx="8" ry="5" fill="rgba(140,198,160,0.5)"/></svg>';return escapeHtml(name.slice(0,1));})()}
               </div>
               <div style="display:flex;flex-direction:column;gap:.1rem;min-width:0;">
                 <span class="rc-name"${userOnclick} style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;">${escapeHtml(displayName)}${rev.userId && adminMap[rev.userId] ? ` <span style="padding:1px 5px;border-radius:4px;background:rgba(201,167,230,.16);font-size:9.5px;color:#d9c2ef;">${escapeHtml(t('officialBadge'))}</span>` : ''}${rev.isAiGenerated?` <span style="background:rgba(94,201,122,.18);color:#8ee26f;font-size:.62rem;padding:.05rem .4rem;border-radius:5px;font-weight:800;">${t('aiGeneratedBadge')}</span>`:''}${rev._isTroll?` <span style="background:#ff4d4d;color:#fff;font-size:.62rem;padding:.05rem .35rem;border-radius:5px;font-weight:800;">🚩荒らし:${escapeHtml(rev._trollType||'')}</span>`:''}${countryBadgeHtml(rev.countryCode||rev.country_code)}</span>
@@ -24922,7 +24932,7 @@ document.addEventListener('DOMContentLoaded', () => {
     el.innerHTML = items.map((it,i)=>{
       const pct = Math.max(4, Math.round(it.value/max*100));
       return `<div class="bar-row">
-        <span class="b-label">${opts.rank?(i+1)+'. ':''}${it.label}</span>
+        <span class="b-label">${opts.rank?(i+1)+'. ':''}${escapeHtml(it.label)}</span>
         <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${it.color||opts.color||'var(--brand)'}"></div></div>
         <span class="b-val">${it.value}${opts.suffix||''}</span>
       </div>`;
@@ -25904,7 +25914,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ${significantAxes.length
         ? significantAxes.map(r => `
           <div class="admin-row">
-            <span>${r.label}</span>
+            <span>${escapeHtml(r.label)}</span>
             <span class="admin-badge" style="background:rgba(94,201,122,.15);color:#5ec97a;">有意差あり（${r.mean1} vs ${r.mean2}, t=${r.t}）</span>
           </div>
         `).join('')
@@ -27013,7 +27023,7 @@ document.addEventListener('DOMContentLoaded', () => {
         (animePages||[]).forEach(a=>{ animeMap[a.id]=a.title||a.title_en||a.id; });
         document.getElementById('adminAnimeRanking').innerHTML = ranking.map(([id,n],i)=>`
           <div class="admin-row">
-            <span>${i+1}. ${animeMap[id]||id}</span>
+            <span>${i+1}. ${escapeHtml(animeMap[id]||id)}</span>
             <span class="admin-badge">${n}件</span>
           </div>
         `).join('');
@@ -27056,7 +27066,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return `
                 <div class="admin-row" style="flex-direction:column;align-items:flex-start;gap:.25rem;">
                   <div style="display:flex;justify-content:space-between;width:100%;">
-                    <span>${animeMap2[s.animeId]||s.animeId}</span>
+                    <span>${escapeHtml(animeMap2[s.animeId]||s.animeId)}</span>
                     <span class="admin-badge" style="background:rgba(255,107,107,.15);color:#ff6b6b;">${label}</span>
                   </div>
                   ${axesLabel ? `<span style="font-size:.7rem;color:var(--muted);">分裂軸: ${axesLabel}</span>` : ''}
@@ -27372,7 +27382,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ? `<img src="${escapeHtml(avatarUrl)}" alt="" style="object-fit:cover;display:block;">`
         : (name==='ゲスト'
           ?'<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="8" r="5" fill="rgba(140,198,160,0.5)"/><ellipse cx="12" cy="20" rx="8" ry="5" fill="rgba(140,198,160,0.5)"/></svg>'
-          :name.slice(0,1));
+          :escapeHtml(name.slice(0,1)));
       const tags = (rev.tags||[]).map(tg=>{const ci=tg.indexOf(':');const text=ci>0?tg.slice(ci+1):tg;return `<span class="tag-chip-user">#${escapeHtml(text)}</span>`;}).join('');
       const dateStr = rev.createdAt||rev.created_at?new Date(rev.createdAt||rev.created_at).toLocaleDateString('ja-JP',{year:'numeric',month:'short',day:'numeric'}):'';
       const flag = countryBadgeHtml(rev.country_code||rev.countryCode);
@@ -27421,7 +27431,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div style="display:flex;align-items:flex-start;gap:.6rem;flex:1;min-width:0;">
             <div${userOnclick} class="user-avatar-circle avatar-frame-${cardFrameId}" style="border-radius:50%;overflow:hidden;background:${iconBg};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;color:#0c2015;flex-shrink:0;">${iconContent}</div>
             <div style="display:flex;flex-direction:column;gap:.1rem;min-width:0;">
-              <span class="rc-name"${userOnclick} style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;">${name}${userId && adminMap[userId] ? ` <span style="padding:1px 5px;border-radius:4px;background:rgba(201,167,230,.16);font-size:9.5px;color:#d9c2ef;">${escapeHtml(t('officialBadge'))}</span>` : ''}${rev.isAiGenerated?` <span style="background:rgba(94,201,122,.18);color:#8ee26f;font-size:.62rem;padding:.05rem .4rem;border-radius:5px;font-weight:800;">${t('aiGeneratedBadge')}</span>`:''}${rev._isTroll?` <span style="background:#ff4d4d;color:#fff;font-size:.62rem;padding:.05rem .35rem;border-radius:5px;font-weight:800;">🚩荒らし:${rev._trollType||''}</span>`:''}${flag}</span>
+              <span class="rc-name"${userOnclick} style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;">${escapeHtml(name)}${userId && adminMap[userId] ? ` <span style="padding:1px 5px;border-radius:4px;background:rgba(201,167,230,.16);font-size:9.5px;color:#d9c2ef;">${escapeHtml(t('officialBadge'))}</span>` : ''}${rev.isAiGenerated?` <span style="background:rgba(94,201,122,.18);color:#8ee26f;font-size:.62rem;padding:.05rem .4rem;border-radius:5px;font-weight:800;">${t('aiGeneratedBadge')}</span>`:''}${rev._isTroll?` <span style="background:#ff4d4d;color:#fff;font-size:.62rem;padding:.05rem .35rem;border-radius:5px;font-weight:800;">🚩荒らし:${rev._trollType||''}</span>`:''}${flag}</span>
               <span style="font-size:.68rem;color:var(--muted);">${dateStr}</span>
             </div>
             ${deleteBtnHtml}
@@ -27442,7 +27452,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div style="display:flex;align-items:center;gap:.6rem;flex:1;min-width:0;">
               <div${userOnclick} class="user-avatar-circle avatar-frame-${cardFrameId}" style="border-radius:50%;overflow:hidden;background:${iconBg};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;color:#0c2015;flex-shrink:0;">${iconContent}</div>
               <div style="display:flex;flex-direction:column;gap:.1rem;min-width:0;">
-                <span class="rc-name"${userOnclick} style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;">${name}${userId && adminMap[userId] ? ` <span style="padding:1px 5px;border-radius:4px;background:rgba(201,167,230,.16);font-size:9.5px;color:#d9c2ef;">${escapeHtml(t('officialBadge'))}</span>` : ''}${flag}</span>
+                <span class="rc-name"${userOnclick} style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;">${escapeHtml(name)}${userId && adminMap[userId] ? ` <span style="padding:1px 5px;border-radius:4px;background:rgba(201,167,230,.16);font-size:9.5px;color:#d9c2ef;">${escapeHtml(t('officialBadge'))}</span>` : ''}${flag}</span>
                 <span style="font-size:.68rem;color:var(--muted);">${dateStr}</span>
               </div>
             </div>
@@ -28373,8 +28383,8 @@ document.addEventListener('DOMContentLoaded', () => {
     { id:'settings', label:t('navSettings'), onclick:"nav('settings')",
       icon:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.17V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 8 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.6 15a1.65 1.65 0 0 0-1.51-1H2a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 3.6 8.6a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 8 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.31.22.65.22 1a1.65 1.65 0 0 0 1.51 1H22a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>' },
   ];
-  // ベータ版は、ホーム・検索・人気・シェア・マイページ・設定の6項目だけ(1ページ)。完成版は全部
-  const BETA_BNAV_ORDER = ['home', 'search', 'ranking', 'share', 'mypage', 'settings'];
+  // ベータ版は、ホーム・検索・人気・シェア・マイページ・お知らせ・設定の7項目だけ(1ページ)。完成版は全部
+  const BETA_BNAV_ORDER = ['home', 'search', 'ranking', 'share', 'mypage', 'notifications', 'settings'];
   function visibleBnavItems() {
     if(!isBetaSlim()) return BNAV_ITEMS;
     return BETA_BNAV_ORDER.map(id => BNAV_ITEMS.find(i => i.id === id)).filter(Boolean);
@@ -28769,7 +28779,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function checkFriendRequestBadge() {
     if(!_currentUser || !sb) { _friendReqBadgeCount = 0; _unreadNoticeCount = 0; renderNotifBadges(); return; }
     try {
-      _friendReqBadgeCount = await db.friendRequests.getIncomingCount(_currentUser.id);
+      _friendReqBadgeCount = isBetaSlim() ? 0 : await db.friendRequests.getIncomingCount(_currentUser.id);
     } catch(e) { console.warn('checkFriendRequestBadge:', e); }
     // [追加] 運営からのお知らせ未読数も、同じバッジ更新のタイミングで一緒に見に行く
     try {
@@ -28863,7 +28873,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if(!match) return;
       const pageMap = await resolveAnimeTitleMap([row.anime_id]);
       const title = getTitle(pageMap[row.anime_id]) || pageMap[row.anime_id]?.title || row.anime_id;
-      showTopToast(`${title} ${boardTypeLabel(row.board_type)}`, row.body || '', () => openBoardFromHub(row.anime_id, row.board_type));
+      if(!isBetaSlim()) showTopToast(`${title} ${boardTypeLabel(row.board_type)}`, row.body || '', () => openBoardFromHub(row.anime_id, row.board_type));
       checkUnreadBoards();
       if(document.getElementById('page-board')?.classList.contains('active')) renderBoardHub();
     };
@@ -29836,7 +29846,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     const [incoming, notices] = await Promise.all([
-      db.friendRequests.listIncoming(_currentUser.id).catch(()=>[]),
+      // ベータ版は友達機能を出さない(承認もデータベース側で断る)ので、友達申請は一覧に出さない
+      isBetaSlim() ? Promise.resolve([]) : db.friendRequests.listIncoming(_currentUser.id).catch(()=>[]),
       db.notices.listForUser(_currentUser.id).catch(()=>[]),
     ]);
     if(!incoming.length && !notices.length) {
