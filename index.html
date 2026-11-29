@@ -21794,6 +21794,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch(e) { statusEl.textContent = '公式記事のデータを読み込めませんでした: ' + e.message; return; }
     // ベータ版は掲示板を出さないので、「掲示板の使い方」は取り込まない(下書きのまま残す)
     if(isBetaSlim()) list = list.filter(a => !String(a.slug).startsWith('how-to-use-board'));
+    // ベータ版は日本語だけ(他の言語の公式記事は下書きにしてある。取り込むと再び公開されるため除く)
+    if(isBetaSlim()) list = list.filter(a => a.lang === 'ja');
     if(!confirm(`公式記事 ${list.length} 本を取り込みます。同じ記事(同じslug)は上書きされます。よろしいですか？`)) return;
     btn.disabled = true;
     let done = 0, failed = 0, firstError = '';
