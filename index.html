@@ -106,6 +106,8 @@
     /* スマホの下部ナビは、6項目を1ページに並べる */
     html.beta-slim .bnav-carousel-item { flex:1 1 0; min-width:0; padding-left:.1rem; padding-right:.1rem; }
     html.beta-slim .bnav-carousel-item span:not(.bnav-badge) { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    /* [2026-11-29] PCのサイドバーには「シェア」を出さない(ユーザー指示)。ボタンのコードは残し、ページ(/share)とスマホの下部ナビはそのまま */
+    #bnav-share { display:none !important; }
     /* ── SHARE（好きなアニメ TOP3 のシェアカード）[2026-10-27追加] ── */
     .share-wrap { max-width:640px; margin:0 auto; padding:1.2rem 1rem 2rem; }
     .share-h1 { font-size:1.35rem; font-weight:900; margin:.2rem 0 .4rem; }
@@ -4364,11 +4366,13 @@ document.addEventListener('DOMContentLoaded', () => {
       <button class="legal-link" onclick="nav('privacy')" data-i18n="footerPrivacy">プライバシーポリシー</button>
       <span style="margin:0 .4rem;">·</span>
       <button class="legal-link" onclick="nav('refund-policy')" data-i18n="footerRefundPolicy">返金ポリシー</button>
-      <span style="margin:0 .4rem;">·</span>
+      <span data-beta-hide style="margin:0 .4rem;">·</span>
       <button class="legal-link" onclick="openLegal('tokushoho')" data-i18n="legalTokushoho">特定商取引法に基づく表記</button>
-      <span style="margin:0 .4rem;">·</span>
+      <span data-beta-hide style="margin:0 .4rem;">·</span>
       <!-- [2026-09-28削除] 旧フッターの法定表示リンクを削除(資金決済法の下書きは2026-10-10に削除済み。docs/legal-drafts/ に保管) -->
       <button class="legal-link" onclick="nav('contact')" data-i18n="footerContact">お問い合わせ</button>
+      <span style="margin:0 .4rem;">·</span>
+      <a class="legal-link" id="footerGuideLink" href="/guide/" data-i18n="footerGuide">読み物</a>
     </div>
     <div data-i18n="footerCopyright">© アニメップル · All rights reserved.</div>
   </footer>
@@ -21788,6 +21792,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if(!res.ok) throw new Error('HTTP ' + res.status);
       list = await res.json();
     } catch(e) { statusEl.textContent = '公式記事のデータを読み込めませんでした: ' + e.message; return; }
+    // ベータ版は掲示板を出さないので、「掲示板の使い方」は取り込まない(下書きのまま残す)
+    if(isBetaSlim()) list = list.filter(a => !String(a.slug).startsWith('how-to-use-board'));
     if(!confirm(`公式記事 ${list.length} 本を取り込みます。同じ記事(同じslug)は上書きされます。よろしいですか？`)) return;
     btn.disabled = true;
     let done = 0, failed = 0, firstError = '';
@@ -22449,6 +22455,8 @@ document.addEventListener('DOMContentLoaded', () => {
     questClaimBtn:{ ja:'チケット{n}枚を受け取る', en:'Claim {n} tickets', ko:'코인 {n}개 받기', 'zh-tw':'領取{n}枚硬幣', 'zh-cn':'领取{n}枚硬币', es:'Reclamar {n} monedas', fr:'Récupérer {n} pièces', pt:'Resgatar {n} moedas', de:'{n} Münzen abholen', ar:'استلام {n} عملة', th:'รับเหรียญ {n} เหรียญ', id:'Klaim {n} koin', ru:'Получить {n} монет', it:'Riscuoti {n} monete', vi:'Nhận {n} xu' },
     questClaimedLabel:{ ja:'受け取り済み', en:'Claimed', ko:'수령 완료', 'zh-tw':'已領取', 'zh-cn':'已领取', es:'Reclamado', fr:'Récupéré', pt:'Resgatado', de:'Abgeholt', ar:'تم الاستلام', th:'รับแล้ว', id:'Sudah diklaim', ru:'Получено', it:'Riscosso', vi:'Đã nhận' },
     questResetInLabel:{ ja:'あと{h}時間{m}分で更新', en:'Resets in {h}h {m}m', ko:'{h}시간 {m}분 후 갱신', 'zh-tw':'{h}小時{m}分後更新', 'zh-cn':'{h}小时{m}分后更新', es:'Se actualiza en {h}h {m}m', fr:'Mise à jour dans {h}h {m}m', pt:'Atualiza em {h}h {m}m', de:'Aktualisierung in {h}Std. {m}Min.', ar:'التحديث خلال {h} ساعة {m} دقيقة', th:'อัปเดตในอีก {h} ชม. {m} นาที', id:'Diperbarui dalam {h}j {m}m', ru:'Обновление через {h} ч {m} мин', it:'Aggiornamento tra {h}h {m}m', vi:'Cập nhật sau {h} giờ {m} phút' },
+    valuePollHintBeta:{ ja:'この作品で一番大事だと思う項目を選んでください', en:'Pick the aspect you care about most in this title', ko:'이 작품에서 가장 중요하다고 생각하는 항목을 골라 주세요', 'zh-tw':'請選擇你認為這部作品中最重要的項目', 'zh-cn':'请选择你认为这部作品中最重要的项目', es:'Elige el aspecto que más te importa de este título', fr:'Choisissez ce qui compte le plus pour vous dans ce titre', pt:'Escolha o aspecto que mais importa para você neste título', de:'Wähle den Aspekt, der dir bei diesem Titel am wichtigsten ist', ar:'اختر الجانب الأهم بالنسبة إليك في هذا العمل', th:'เลือกด้านที่คุณคิดว่าสำคัญที่สุดในผลงานนี้', id:'Pilih aspek yang menurutmu paling penting di judul ini', ru:'Выберите то, что для вас важнее всего в этом тайтле', it:'Scegli l\'aspetto che per te conta di più in questo titolo', vi:'Hãy chọn khía cạnh bạn cho là quan trọng nhất ở tựa phim này' },
+    deleteReviewConfirmBeta:{ ja:'このレビューを削除しますか？削除すると、作品の評価グラフへの反映が取り消される場合があります。', en:'Delete this review? Its contribution to the title\'s graph may be removed.', ko:'이 리뷰를 삭제할까요? 삭제하면 작품의 평가 그래프 반영이 취소될 수 있습니다.', 'zh-tw':'要刪除這則評論嗎？刪除後，它在作品評分圖中的反映可能會被取消。', 'zh-cn':'要删除这条评论吗？删除后，它在作品评分图中的体现可能会被取消。', es:'¿Eliminar esta reseña? Puede que deje de contar en el gráfico del título.', fr:'Supprimer cet avis ? Il pourrait ne plus compter dans le graphique du titre.', pt:'Excluir esta avaliação? Ela pode deixar de contar no gráfico do título.', de:'Diese Bewertung löschen? Sie zählt dann eventuell nicht mehr für die Grafik des Titels.', ar:'هل تريد حذف هذه المراجعة؟ قد يُلغى احتسابها في رسم العمل.', th:'ลบรีวิวนี้หรือไม่? หากลบ อาจไม่ถูกนับในกราฟของผลงาน', id:'Hapus ulasan ini? Kontribusinya pada grafik judul bisa dibatalkan.', ru:'Удалить этот отзыв? Он может перестать учитываться в графике тайтла.', it:'Eliminare questa recensione? Potrebbe non contare più nel grafico del titolo.', vi:'Xóa đánh giá này? Phần đóng góp vào biểu đồ của tác phẩm có thể bị hủy.' },
     heroEyebrowBeta:{ ja:'可視化特化型アニメ発見サービス', en:'Anime discovery through charts', ko:'시각화 특화 애니메이션 발견 서비스', 'zh-tw':'以視覺化找出喜歡的動畫', 'zh-cn':'用可视化找到喜欢的动漫', es:'Descubre anime con gráficos', fr:'Découvrez des animes par les graphiques', pt:'Descubra animes por gráficos', de:'Anime entdecken mit Diagrammen', ar:'اكتشف الأنمي عبر الرسوم البيانية', th:'ค้นหาอนิเมะด้วยกราฟ', id:'Temukan anime lewat grafik', ru:'Поиск аниме по графикам', it:'Scopri anime con i grafici', vi:'Khám phá anime bằng biểu đồ' },
     cardBrandDescBeta:{ ja:'可視化特化型アニメ発見サービス', en:'Anime discovery through charts', ko:'시각화 특화 애니메이션 발견 서비스', 'zh-tw':'以視覺化找出喜歡的動畫', 'zh-cn':'用可视化找到喜欢的动漫', es:'Descubre anime con gráficos', fr:'Découvrez des animes par les graphiques', pt:'Descubra animes por gráficos', de:'Anime entdecken mit Diagrammen', ar:'اكتشف الأنمي عبر الرسوم البيانية', th:'ค้นหาอนิเมะด้วยกราฟ', id:'Temukan anime lewat grafik', ru:'Поиск аниме по графикам', it:'Scopri anime con i grafici', vi:'Khám phá anime bằng biểu đồ' },
     writeGoodReviewBeta:{ ja:'しっかりとしたレビューを書くと、りんごのアイコンが解放されるよ！', en:'Write solid reviews to unlock apple icons!', ko:'제대로 된 리뷰를 쓰면 사과 아이콘이 열려요!', 'zh-tw':'寫出紮實的評論就能解鎖蘋果頭像！', 'zh-cn':'写出扎实的评论就能解锁苹果头像！', es:'¡Escribe buenas reseñas y desbloquea iconos de manzana!', fr:'Écrivez de bons avis pour débloquer des icônes pomme !', pt:'Escreva boas avaliações e desbloqueie ícones de maçã!', de:'Schreibe gute Rezensionen und schalte Apfel-Icons frei!', ar:'اكتب مراجعات جيدة لفتح أيقونات التفاح!', th:'เขียนรีวิวดี ๆ เพื่อปลดล็อกไอคอนแอปเปิล!', id:'Tulis ulasan bagus untuk membuka ikon apel!', ru:'Пишите хорошие отзывы и открывайте яблочные значки!', it:'Scrivi buone recensioni e sblocca le icone mela!', vi:'Viết đánh giá chất lượng để mở khóa biểu tượng táo!' },
@@ -22458,6 +22466,7 @@ document.addEventListener('DOMContentLoaded', () => {
     todaySelectionSectionTitle:{ ja:'今日のセレクション', en:'Today\'s selection', ko:'오늘의 셀렉션', 'zh-tw':'今日精選', 'zh-cn':'今日精选', es:'Selección de hoy', fr:'Sélection du jour', pt:'Seleção de hoje', de:'Heutige Auswahl', ar:'مختارات اليوم', th:'ตัวเลือกวันนี้', id:'Pilihan hari ini', ru:'Подборка дня', it:'Selezione di oggi', vi:'Lựa chọn hôm nay' },
     footerTerms:{ ja:'利用規約', en:'Terms of Service', ko:'이용약관', 'zh-tw':'服務條款', 'zh-cn':'服务条款', es:'Términos de servicio', fr:'Conditions d\'utilisation', pt:'Termos de serviço', de:'Nutzungsbedingungen', ar:'شروط الخدمة', th:'ข้อกำหนดการใช้งาน', id:'Ketentuan Layanan', ru:'Условия использования', it:'Termini di servizio', vi:'Điều khoản dịch vụ' },
     footerPrivacy:{ ja:'プライバシーポリシー', en:'Privacy Policy', ko:'개인정보처리방침', 'zh-tw':'隱私權政策', 'zh-cn':'隐私政策', es:'Política de privacidad', fr:'Politique de confidentialité', pt:'Política de privacidade', de:'Datenschutzrichtlinie', ar:'سياسة الخصوصية', th:'นโยบายความเป็นส่วนตัว', id:'Kebijakan Privasi', ru:'Политика конфиденциальности', it:'Informativa sulla privacy', vi:'Chính sách bảo mật' },
+    footerGuide:{ ja:'読み物', en:'Guides', ko:'읽을거리', 'zh-tw':'閱讀專區', 'zh-cn':'阅读专区', es:'Guías', fr:'Guides', pt:'Guias', de:'Ratgeber', ar:'مقالات', th:'บทความน่าอ่าน', id:'Panduan', ru:'Статьи', it:'Guide', vi:'Bài đọc' },
     footerContact:{ ja:'お問い合わせ', en:'Contact', ko:'문의하기', 'zh-tw':'聯絡我們', 'zh-cn':'联系我们', es:'Contacto', fr:'Contact', pt:'Contato', de:'Kontakt', ar:'اتصل بنا', th:'ติดต่อเรา', id:'Hubungi Kami', ru:'Контакты', it:'Contatti', vi:'Liên hệ' },
     footerCopyright:{ ja:'© アニメップル · All rights reserved.', en:'© Animepple · All rights reserved.', ko:'© Animepple · All rights reserved.', 'zh-tw':'© Animepple · All rights reserved.', 'zh-cn':'© Animepple · All rights reserved.', es:'© Animepple · Todos los derechos reservados.', fr:'© Animepple · Tous droits réservés.', pt:'© Animepple · Todos os direitos reservados.', de:'© Animepple · Alle Rechte vorbehalten.', ar:'© Animepple · جميع الحقوق محفوظة.', th:'© Animepple · สงวนลิขสิทธิ์', id:'© Animepple · Hak cipta dilindungi.', ru:'© Animepple · Все права защищены.', it:'© Animepple · Tutti i diritti riservati.', vi:'© Animepple · Bảo lưu mọi quyền.' },
     genreAction:{ ja:'アクション', en:'Action', ko:'액션', 'zh-tw':'動作', 'zh-cn':'动作', es:'Acción', fr:'Action', pt:'Ação', de:'Action', ar:'أكشن', th:'แอ็คชั่น', id:'Aksi', ru:'Экшен', it:'Azione', vi:'Hành động' },
@@ -23384,7 +23393,7 @@ document.addEventListener('DOMContentLoaded', () => {
   })();
 
   // ベータ版は出していない機能(コミュニティ・掲示板など)に触れる文言を、別のキーに差し替える
-  const BETA_TEXT = { heroEyebrow: 'heroEyebrowBeta', cardBrandDesc: 'cardBrandDescBeta', writeGoodReviewToUnlock: 'writeGoodReviewBeta' };
+  const BETA_TEXT = { heroEyebrow: 'heroEyebrowBeta', cardBrandDesc: 'cardBrandDescBeta', writeGoodReviewToUnlock: 'writeGoodReviewBeta', valuePollHint: 'valuePollHintBeta', deleteReviewConfirm: 'deleteReviewConfirmBeta' };
   // t(key) — 現在の言語で翻訳文字列を返す
   function t(key) {
     if(BETA_TEXT[key] && isBetaSlim()) key = BETA_TEXT[key];
