@@ -6760,6 +6760,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <button class="admin-nav-pill" data-admin-page="admin-group-revenue" onclick="adminShowPage('admin-group-revenue')">💰 収益</button>
     <button class="admin-nav-pill" data-admin-page="admin-group-reviews" onclick="adminShowPage('admin-group-reviews')">📝 レビュー</button>
     <button class="admin-nav-pill" data-admin-page="admin-group-user-submissions" onclick="adminShowPage('admin-group-user-submissions')">🗂 ユーザー投稿</button>
+    <button class="admin-nav-pill" data-admin-page="admin-group-users" onclick="adminShowPage('admin-group-users')">👥 ユーザー</button>
   </div>
 
   <!-- ログインしていない場合：サイト本来のログイン方法(Googleボタン1つ)をそのまま置く -->
@@ -7090,6 +7091,18 @@ document.addEventListener('DOMContentLoaded', () => {
       <div id="adminAnimeRanking"></div>
     </div>
     </div><!-- /admin-group-reviews -->
+
+    <!-- [2026-11-29追加] ユーザー一覧(要SQL: scripts/admin-users.sql)。メールアドレスは表示しない -->
+    <div id="admin-group-users" class="admin-page-group">
+    <div class="admin-group-header">ユーザー</div>
+    <div class="admin-section">
+      <h3 class="admin-section-title">👥 ユーザー一覧</h3>
+      <input type="text" id="adminUserSearch" maxlength="30" autocomplete="off" placeholder="ユーザー名で検索" style="width:100%;padding:.55rem;border-radius:8px;background:var(--card2);border:1px solid var(--line);color:#dff0e6;font-size:.8rem;box-sizing:border-box;margin-bottom:.5rem;">
+      <p id="adminUserCount" style="font-size:.72rem;color:var(--muted);margin:0 0 .5rem;"></p>
+      <div id="adminUserList"></div>
+      <button type="button" id="adminUserMore" class="mypage-btn-secondary" style="display:none;margin-top:.6rem;height:32px;padding:0 14px;font-size:12px;">もっと見る</button>
+    </div>
+    </div><!-- /admin-group-users -->
 
     <div id="admin-group-user-submissions" class="admin-page-group">
     <div class="admin-group-header">ユーザー投稿</div>
@@ -25671,6 +25684,7 @@ document.addEventListener('DOMContentLoaded', () => {
       setupAdminEditAnimeSearch();
       setupAdminBroadcastNotice();
     renderAdminNoticeList();
+    setupAdminUserList();
       loadAdminAccountDeletionData();
     } else {
       login.style.display='';
@@ -29871,6 +29885,84 @@ document.addEventListener('DOMContentLoaded', () => {
   // オブジェクトをそのまま貼り付けて書けるようにした(1件ずつ多言語入力欄を用意する
   // フォームは作らず、コード側で解釈する方式)。単なる文字列(既存のuser_notices、
   // 例:著作権画像削除の個別通知)はそのまま表示され、後方互換性がある。
+  // 管理画面: ユーザー一覧(50人ずつ)。お知らせ・警告・凍結は、既存の仕組みを使う
+  let _adminUsers = [];
+  let _adminUserSeq = 0;
+  let _adminUserTimer = null;
+  function adminUserRowHtml(u, i) {
+    const date = u.created_at ? new Date(u.created_at).toLocaleDateString('ja-JP') : '—';
+    const state = u.is_suspended
+      ? `<span style="color:#ff9999;font-weight:700;">凍結中${u.suspended_until ? '（' + escapeHtml(new Date(u.suspended_until).toLocaleDateString('ja-JP')) + 'まで）' : '（無期限）'}</span>`
+      : '通常';
+    const isSelf = _currentUser && u.id === _currentUser.id;
+    const btn = (act, label) => `<button type="button" class="admin-user-act" data-act="${act}" data-i="${i}" style="height:28px;padding:0 10px;border-radius:7px;border:1px solid var(--line,#2a3830);background:transparent;color:#dff0e6;font-size:.7rem;cursor:pointer;">${label}</button>`;
+    return `<div class="admin-row" style="flex-direction:column;align-items:flex-start;gap:.25rem;">
+      <strong>${escapeHtml(u.username || '(ユーザー名未設定)')}${u.is_admin ? ' <span style="font-size:.65rem;color:#d9c2ef;">管理者</span>' : ''}</strong>
+      <span style="font-size:.7rem;color:var(--muted);">登録 ${escapeHtml(date)}・国 ${escapeHtml(u.country_code || '—')}・レビュー ${Number(u.review_count) || 0}・通報 ${Number(u.report_count) || 0}・警告 ${Number(u.warning_count) || 0}・${state}</span>
+      <span style="display:flex;flex-wrap:wrap;gap:.35rem;">${btn('view', 'プロフィール')}${btn('notice', 'お知らせを送る')}${isSelf || u.is_admin ? '' : btn('warn', '警告') + (u.is_suspended ? btn('unsuspend', '凍結を解除') : btn('suspend', '凍結'))}</span>
+    </div>`;
+  }
+  async function renderAdminUserList(append) {
+    const el = document.getElementById('adminUserList');
+    if(!el || !sb) return;
+    const input = document.getElementById('adminUserSearch');
+    const countEl = document.getElementById('adminUserCount');
+    const more = document.getElementById('adminUserMore');
+    const q = (input && input.value || '').trim();
+    const seq = ++_adminUserSeq;
+    if(!append) el.innerHTML = '<p style="font-size:.75rem;color:var(--muted);">読み込み中…</p>';
+    const { data, error } = await sb.rpc('admin_list_users', { p_search: q, p_offset: append ? _adminUsers.length : 0 });
+    if(seq !== _adminUserSeq) return; // 後から入力した検索の結果を、古い結果で上書きしない
+    if(error) {
+      el.innerHTML = `<p style="font-size:.75rem;color:#ff9999;">一覧を取得できませんでした: ${escapeHtml(error.message || String(error))}</p>`;
+      if(more) more.style.display = 'none';
+      return;
+    }
+    _adminUsers = append ? _adminUsers.concat(data || []) : (data || []);
+    const total = data && data.length ? Number(data[0].total_count) : (append ? _adminUsers.length : 0);
+    if(countEl) countEl.textContent = `${total}人中 ${_adminUsers.length}人を表示（登録の新しい順）`;
+    el.innerHTML = _adminUsers.length ? _adminUsers.map(adminUserRowHtml).join('') : '<p style="font-size:.75rem;color:var(--muted);">該当するユーザーはいません</p>';
+    if(more) more.style.display = _adminUsers.length < total ? '' : 'none';
+  }
+  async function adminUserAction(act, u) {
+    const name = u.username || '(ユーザー名未設定)';
+    if(act === 'view') { nav('user', u.id); return; }
+    if(act === 'warn' || act === 'suspend') { openModerationModal(act, u.id, () => { renderAdminUserList(); renderAdminSuspendedUsers(); }); return; }
+    if(act === 'unsuspend') {
+      if(!confirm(`${name} さんの凍結を解除しますか？`)) return;
+      try { await callModerateUser({ targetUserId: u.id, action: 'unsuspend' }); renderAdminUserList(); renderAdminSuspendedUsers(); }
+      catch(e) { console.error('凍結解除に失敗:', e); alert('解除に失敗しました'); }
+      return;
+    }
+    if(act === 'notice') {
+      const title = (prompt(`${name} さんに送るお知らせの題名`) || '').trim();
+      if(!title) return;
+      const message = (prompt('本文') || '').trim();
+      if(!message) return;
+      if(!confirm(`${name} さんに「${title}」を送ります。よろしいですか？`)) return;
+      const { error } = await db.notices.send(u.id, title, message);
+      alert(error ? '送信に失敗しました: ' + (error.message || error) : '送信しました');
+      if(!error) renderAdminNoticeList();
+    }
+  }
+  function setupAdminUserList() {
+    const el = document.getElementById('adminUserList');
+    if(!el) return;
+    if(!el.dataset.init) {
+      el.dataset.init = '1';
+      el.addEventListener('click', e => {
+        const b = e.target.closest('.admin-user-act');
+        const u = b && _adminUsers[Number(b.dataset.i)];
+        if(u) adminUserAction(b.dataset.act, u);
+      });
+      document.getElementById('adminUserSearch')?.addEventListener('input', () => {
+        clearTimeout(_adminUserTimer);
+        _adminUserTimer = setTimeout(() => renderAdminUserList(), 300);
+      });
+      document.getElementById('adminUserMore')?.addEventListener('click', () => renderAdminUserList(true));
+    }
+    renderAdminUserList();
+  }
   // 管理画面: 送ったお知らせの一覧と削除
   let _adminNoticeRows = [];
   async function renderAdminNoticeList() {
