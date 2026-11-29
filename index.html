@@ -99,7 +99,7 @@
     /* [2026-11-27] ベータ版(release_stage=beta)は小さな構成にする(isBetaSlim)。出すのはホーム・検索・人気・シェア・マイページ・設定。
        それ以外の入口は、グレーアウトせず、そもそも出さない。ボタンは onclick の行き先でまとめて隠し、その他は data-beta-hide を付ける */
     html.beta-slim :is([data-beta-hide], [onclick="nav('gacha')"], [onclick="nav('coin-shop')"], [onclick="nav('daily-quest')"], [onclick="nav('settings-plan')"], [onclick="nav('settings-history')"], [onclick="nav('tip')"], [onclick="nav('customize')"], [onclick="nav('friend-requests')"], [onclick="nav('board')"], [onclick="nav('my-boards')"], [onclick="nav('dm-list')"],
-      [onclick="nav('articles')"]:not(.art-link-btn), [onclick="showPlusUpsellPrompt()"],
+      .bnav-carousel-item[onclick="nav('articles')"], [onclick="showPlusUpsellPrompt()"],
       #statFollowingCard, #statFollowerCard, #statFriendsCard, #mypageFollowBtn, #mypageFriendBtn, #mypageDmBtn,
       .lang-current-btn, #mypageAdminPlanPanel,
       [onclick="nav('refund-policy')"], [onclick="openLegal('tokushoho')"]) { display:none !important; }
