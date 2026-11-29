@@ -20,12 +20,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>アニメップル｜グラフでアニメの好みをドンピシャ検索</title>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"アニメップル","alternateName":"Animepple","url":"https://animepple.com/","inLanguage":["ja","en","ko","zh-TW","zh-CN","es","fr","pt","de","ar","th","id","ru","it","vi"],"description":"みんなのレビューグラフでアニメの雰囲気・特徴を可視化し、好みにドンピシャな作品を見つけられるアニメ発見サービス"}</script>
-  <meta name="description" content="アニメップルは、みんなのレビューグラフでアニメの雰囲気・特徴を可視化し、自分の好みにドンピシャな作品を見つけられるアニメコミュニティです。" />
+  <meta name="description" content="アニメップルは、みんなのレビューグラフでアニメの雰囲気・特徴を可視化し、自分の好みにドンピシャな作品を見つけられるアニメ発見サービスです。" />
 
   <!-- OGP -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content="アニメップル｜グラフでアニメの好みをドンピシャ検索" />
-  <meta property="og:description" content="みんなのレビューグラフでアニメの雰囲気・特徴を可視化。自分の好みにドンピシャな作品が見つかるアニメコミュニティ。" />
+  <meta property="og:description" content="みんなのレビューグラフでアニメの雰囲気・特徴を可視化。自分の好みにドンピシャな作品が見つかるアニメ発見サービス。" />
   <meta property="og:image" content="https://animepple.com/ogp.png" />
   <meta property="og:url" content="https://animepple.com/" />
   <meta property="og:site_name" content="アニメップル" />
@@ -34,7 +34,7 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="アニメップル｜グラフでアニメの好みをドンピシャ検索" />
-  <meta name="twitter:description" content="みんなのレビューグラフでアニメの雰囲気・特徴を可視化。自分の好みにドンピシャな作品が見つかるアニメコミュニティ。" />
+  <meta name="twitter:description" content="みんなのレビューグラフでアニメの雰囲気・特徴を可視化。自分の好みにドンピシャな作品が見つかるアニメ発見サービス。" />
   <meta name="twitter:image" content="https://animepple.com/ogp.png" />
 
   <!-- Favicon -->
@@ -98,10 +98,11 @@
     .page.active { display:block; }
     /* [2026-11-27] ベータ版(release_stage=beta)は小さな構成にする(isBetaSlim)。出すのはホーム・検索・人気・シェア・マイページ・設定。
        それ以外の入口は、グレーアウトせず、そもそも出さない。ボタンは onclick の行き先でまとめて隠し、その他は data-beta-hide を付ける */
-    html.beta-slim :is([data-beta-hide], [onclick="nav('gacha')"], [onclick="nav('coin-shop')"], [onclick="nav('daily-quest')"], [onclick="nav('settings-plan')"], [onclick="nav('settings-history')"], [onclick="nav('tip')"], [onclick="nav('my-icons')"], [onclick="nav('customize')"], [onclick="nav('friend-requests')"], [onclick="nav('board')"], [onclick="nav('my-boards')"], [onclick="nav('dm-list')"],
+    html.beta-slim :is([data-beta-hide], [onclick="nav('gacha')"], [onclick="nav('coin-shop')"], [onclick="nav('daily-quest')"], [onclick="nav('settings-plan')"], [onclick="nav('settings-history')"], [onclick="nav('tip')"], [onclick="nav('customize')"], [onclick="nav('friend-requests')"], [onclick="nav('board')"], [onclick="nav('my-boards')"], [onclick="nav('dm-list')"],
       [onclick="nav('articles')"]:not(.art-link-btn), [onclick="showPlusUpsellPrompt()"],
       #statFollowingCard, #statFollowerCard, #statFriendsCard, #mypageFollowBtn, #mypageFriendBtn, #mypageDmBtn,
-      .lang-current-btn, #mypageAdminPlanPanel) { display:none !important; }
+      .lang-current-btn, #mypageAdminPlanPanel,
+      [onclick="nav('refund-policy')"], [onclick="openLegal('tokushoho')"]) { display:none !important; }
     /* スマホの下部ナビは、6項目を1ページに並べる */
     html.beta-slim .bnav-carousel-item { flex:1 1 0; min-width:0; padding-left:.1rem; padding-right:.1rem; }
     html.beta-slim .bnav-carousel-item span:not(.bnav-badge) { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -3253,7 +3254,8 @@
       display:flex; align-items:center; justify-content:center;
     }
     .icon-dex-cell img { width:100%; height:100%; object-fit:cover; display:block; }
-    .icon-dex-cell.is-locked { opacity:.55; }
+    .icon-dex-cell.is-locked { opacity:.55; flex-direction:column; gap:2px; }
+    .icon-dex-cell-cond { font-size:.6rem; line-height:1.3; text-align:center; padding:0 4px; color:var(--text); }
     .icon-dex-cell-q { font-size:1.6rem; font-weight:800; color:var(--muted,#9ab); }
     .icon-dex-cell-id { position:absolute; top:3px; left:5px; font-size:.6rem; color:var(--muted,#9ab); font-weight:700; }
     .icon-dex-cell-stars { position:absolute; bottom:3px; left:0; right:0; text-align:center; font-size:.62rem; letter-spacing:1px; color:#e8c463; text-shadow:0 1px 2px rgba(0,0,0,.8); }
@@ -4251,7 +4253,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <div class="hero-flow-text" style="text-align:left;">
       <p data-i18n="mascotAboutLine1" data-i18n-html="1">好みの<span class="hero-flow-sub-kw">アニメ</span>をピンポイントで<span class="hero-flow-main">検索</span></p>
       <p data-i18n="mascotAboutLine2" data-i18n-html="1">可視化<span class="hero-flow-sub-kw">レビュー</span>で価値観を<span class="hero-flow-main">創造</span></p>
-      <p data-i18n="mascotAboutLine3" data-i18n-html="1">同じ<span class="hero-flow-sub-kw">価値観</span>の仲間と専用掲示板で<span class="hero-flow-main">交流</span></p>
+      <p data-beta-hide data-i18n="mascotAboutLine3" data-i18n-html="1">同じ<span class="hero-flow-sub-kw">価値観</span>の仲間と専用掲示板で<span class="hero-flow-main">交流</span></p>
     </div>
     <button type="button" id="mascotAboutClose" data-i18n="gachaCloseBtn" style="width:100%;margin-top:16px;height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#dfeae3;font-weight:700;font-size:13px;cursor:pointer;">閉じる</button>
   </div>
@@ -4275,7 +4277,7 @@ document.addEventListener('DOMContentLoaded', () => {
   <section class="hero">
     <div class="hero-mascot-row">
       <div class="hero-text">
-        <span class="hero-eyebrow"><span class="hero-eyebrow-dash"></span><span data-i18n="heroEyebrow">可視化特化型アニメコミュニティ</span></span>
+        <span class="hero-eyebrow"><span class="hero-eyebrow-dash"></span><span data-i18n="heroEyebrow">可視化特化型アニメ発見サービス</span></span>
         <h1>アニメのグラフで<br><em>ドンピシャ</em>を見つける</h1>
         <div class="hero-cta-row">
           <button type="button" class="hero-cta-primary hero-cta-yellow" onclick="openSearch()" data-i18n="heroCtaSearch">🔍 作品を探す</button>
@@ -5956,7 +5958,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <p class="cs-legal-body" data-i18n="coinShopLegalBody">価格は日本円の税込表示です。海外からの購入は決済時点のレートで現地通貨に自動換算されます。チケットはガチャの抽選以外には利用できず、他者への譲渡・現金への払い戻しはできません。未使用分の払い戻しはできません。</p>
       <div class="cs-legal-links">
         <a href="#" onclick="event.preventDefault();nav('terms')" data-i18n="legalTerms">利用規約</a>
-        <a href="#" onclick="event.preventDefault();openLegal('tokushoho')" data-i18n="legalTokushoho">特定商取引法に基づく表記</a>
+        <a href="#" data-beta-hide onclick="event.preventDefault();openLegal('tokushoho')" data-i18n="legalTokushoho">特定商取引法に基づく表記</a>
       </div>
     </div>
   </div>
@@ -6148,7 +6150,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <span class="mypage-menu-row-arrow">›</span>
       </button>
     </div>
-    <div class="mypage-section" style="padding:1rem 1.1rem;">
+    <div data-beta-hide class="mypage-section" style="padding:1rem 1.1rem;">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;">
         <div style="flex:1;min-width:0;">
           <p style="font-size:.85rem;color:#dfeae3;font-weight:700;margin:0 0 .3rem;" data-i18n="showFriendsCountLabel">友達の数を表示する</p>
@@ -6837,13 +6839,20 @@ document.addEventListener('DOMContentLoaded', () => {
          そのまま適用される) -->
     <div class="admin-section">
       <h3 class="admin-section-title">📢 お知らせを全員に配信</h3>
-      <p style="font-size:.72rem;color:var(--muted);margin:0 0 .6rem;">タイトル・本文とも、普通の文字列でも良いし、他の翻訳文言と同じ<code>{"ja":"日本語","en":"English"}</code>という形のオブジェクトをそのまま貼り付けてもいい(受け取った人の表示言語に応じて出し分けられる)。送信すると全ユーザーの「お知らせ」に即時届く(取り消せないので確認してから送信すること)</p>
+      <p style="font-size:.72rem;color:var(--muted);margin:0 0 .6rem;">タイトル・本文とも、普通の文字列でも良いし、他の翻訳文言と同じ<code>{"ja":"日本語","en":"English"}</code>という形のオブジェクトをそのまま貼り付けてもいい(受け取った人の表示言語に応じて出し分けられる)。送信すると全ユーザーの「お知らせ」に即時届く(送った後は下の一覧から削除できるが、読まれた可能性はあるので、確認してから送信すること)</p>
       <label style="font-size:.72rem;color:var(--muted);display:block;margin-bottom:.3rem;">タイトル</label>
       <textarea id="adminBroadcastTitle" rows="2" placeholder='お知らせ本文の更新について、または {"ja":"…","en":"…"}' style="width:100%;padding:.55rem;border-radius:8px;background:var(--card2);border:1px solid var(--line);color:#dff0e6;font-size:.8rem;box-sizing:border-box;margin-bottom:.6rem;resize:vertical;font-family:monospace;"></textarea>
       <label style="font-size:.72rem;color:var(--muted);display:block;margin-bottom:.3rem;">本文</label>
       <textarea id="adminBroadcastMessage" rows="5" style="width:100%;padding:.55rem;border-radius:8px;background:var(--card2);border:1px solid var(--line);color:#dff0e6;font-size:.8rem;box-sizing:border-box;margin-bottom:.6rem;resize:vertical;font-family:monospace;"></textarea>
       <button type="button" id="adminBroadcastSendBtn" style="height:34px;padding:0 16px;border-radius:8px;border:none;background:#e8c463;color:#3a2a06;font-size:.78rem;font-weight:800;cursor:pointer;">全員に送信する</button>
       <span id="adminBroadcastStatus" style="font-size:.75rem;margin-left:.6rem;"></span>
+    </div>
+
+    <!-- [2026-11-29追加] 送ったお知らせの一覧と削除。削除すると、受け取った全員のお知らせ欄から消える(要SQL: scripts/admin-notices.sql) -->
+    <div class="admin-section">
+      <h3 class="admin-section-title">🗑️ 送ったお知らせ（削除できます）</h3>
+      <p style="font-size:.72rem;color:var(--muted);margin:0 0 .6rem;">削除すると、受け取った人全員のお知らせ欄から消えます。元には戻せません。</p>
+      <div id="adminNoticeList"></div>
     </div>
     </div><!-- /admin-group-overview -->
 
@@ -8834,6 +8843,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const { error } = await sb.rpc('broadcast_notice', { p_title: title, p_message: message });
         return { error };
       },
+      // 管理者用: 送ったお知らせを、同じ内容・同じ送信時刻ごとにまとめて取得する／まとめて削除する。
+      // 管理者かどうかは、データベースの関数の中で確かめる(scripts/admin-notices.sql)
+      async listSent() {
+        if(!sb) return { data: [], error: { message: 'not connected' } };
+        const { data, error } = await sb.rpc('admin_list_notices');
+        return { data: data || [], error };
+      },
+      async deleteSent(row) {
+        if(!sb) return { error: { message: 'not connected' } };
+        const { data, error } = await sb.rpc('admin_delete_notice', { p_title: row.title, p_message: row.message, p_created_at: row.created_at });
+        return { count: data, error };
+      },
     },
     // ── 記事の広場(書けるのは管理者だけ。RLSでも限定。公開済みは誰でも読める) ──
     articles: {
@@ -10814,11 +10835,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // BETA_SLIM は「この仕組み自体」のスイッチ(false にすると、ベータ版でも全部出る)。
   const BETA_SLIM = true;
   const BETA_HIDDEN_PAGES = ['board', 'board-general', 'board-value', 'my-boards', 'dm', 'dm-list', 'gacha', 'coin-shop', 'daily-quest',
-    'settings-plan', 'settings-history', 'tip', 'my-icons', 'customize', 'friend-requests', 'follow-list'];
+    'settings-plan', 'settings-history', 'tip', 'customize', 'friend-requests', 'follow-list'];
   function isBetaSlim() { return BETA_SLIM && isBetaStage(); }
   // 公開段階が決まった/切り替わった時に呼ぶ。入口の表示と、スマホの下部ナビの組み直しをする
   function applyBetaSlim() {
     document.documentElement.classList.toggle('beta-slim', isBetaSlim());
+    try { document.querySelectorAll('[data-i18n="heroEyebrow"],[data-i18n="writeGoodReviewToUnlock"]').forEach(el => { el.textContent = t(el.dataset.i18n); }); } catch(_) {}
     try { if(_currentUser) loadMyPlan(); } catch(_) {} // 完成版に切り替わったら、プランを読み直す(ベータ版なら free に戻す)
     if(typeof rebuildBnavCarousel === 'function') { try { rebuildBnavCarousel(); } catch(_) {} }
   }
@@ -19744,6 +19766,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // アイコン図鑑
+  // ベータ版の図鑑は、りんごの色違い(最初から1種＋実績で解放する5種)だけ。ガチャ専用のシリーズや未実装の枠は出さない(完成版では全部)
+  function visibleIconCatalog() {
+    if(!isBetaSlim()) return ICON_CATALOG;
+    return ICON_CATALOG.filter(ic => ic.default || ic.unlockMinQuality != null);
+  }
   let _myIconsSort = 'no';
   function starsHtml(rarity) {
     return '★'.repeat(rarity) + '☆'.repeat(5 - rarity);
@@ -19755,7 +19782,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const obtainedMap = {};
     obtained.forEach(o=>{ obtainedMap[o.icon_id] = o.obtained_at; });
 
-    let list = ICON_CATALOG.map(ic => ({ ...ic, obtainedAt: obtainedMap[ic.id] || null, isObtained: ic.default || !!obtainedMap[ic.id] }));
+    let list = visibleIconCatalog().map(ic => ({ ...ic, obtainedAt: obtainedMap[ic.id] || null, isObtained: ic.default || !!obtainedMap[ic.id] }));
 
     if(_myIconsSort === 'no') {
       list.sort((a,b)=> a.id - b.id);
@@ -19763,10 +19790,10 @@ document.addEventListener('DOMContentLoaded', () => {
       list.sort((a,b)=> b.rarity - a.rarity || a.id - b.id);
     }
 
-    const obtainedCount = obtained.length;
+    const obtainedCount = isBetaSlim() ? list.filter(ic => ic.isObtained).length : obtained.length;
     el.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;flex-wrap:wrap;gap:.5rem;">
-        <span style="font-size:.78rem;color:var(--muted,#9ab);">${escapeHtml(t('iconDexCountLabel'))} ${obtainedCount}/${ICON_CATALOG.length}</span>
+        <span style="font-size:.78rem;color:var(--muted,#9ab);">${escapeHtml(t('iconDexCountLabel'))} ${obtainedCount}/${list.length}</span>
         <select id="myIconsSortSelect" class="rl-filter-btn">
           <option value="no"${_myIconsSort==='no'?' selected':''}>${escapeHtml(t('iconSortNo'))}</option>
           <option value="rarity"${_myIconsSort==='rarity'?' selected':''}>${escapeHtml(t('iconSortRarity'))}</option>
@@ -19779,6 +19806,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="icon-dex-cell is-locked" title="${escapeHtml(t('iconLockedTitle'))}">
               <span class="icon-dex-cell-id">#${ic.id}</span>
               <span class="icon-dex-cell-q">?</span>
+              ${ic.unlockMinQuality != null ? `<span class="icon-dex-cell-cond">${escapeHtml(t('iconUnlockCondition').replace('{n}', ic.unlockMinQuality))}</span>` : ''}
               <span class="icon-dex-cell-stars">${starsHtml(ic.rarity)}</span>
             </div>`;
           }
@@ -22408,6 +22436,9 @@ document.addEventListener('DOMContentLoaded', () => {
     questClaimBtn:{ ja:'チケット{n}枚を受け取る', en:'Claim {n} tickets', ko:'코인 {n}개 받기', 'zh-tw':'領取{n}枚硬幣', 'zh-cn':'领取{n}枚硬币', es:'Reclamar {n} monedas', fr:'Récupérer {n} pièces', pt:'Resgatar {n} moedas', de:'{n} Münzen abholen', ar:'استلام {n} عملة', th:'รับเหรียญ {n} เหรียญ', id:'Klaim {n} koin', ru:'Получить {n} монет', it:'Riscuoti {n} monete', vi:'Nhận {n} xu' },
     questClaimedLabel:{ ja:'受け取り済み', en:'Claimed', ko:'수령 완료', 'zh-tw':'已領取', 'zh-cn':'已领取', es:'Reclamado', fr:'Récupéré', pt:'Resgatado', de:'Abgeholt', ar:'تم الاستلام', th:'รับแล้ว', id:'Sudah diklaim', ru:'Получено', it:'Riscosso', vi:'Đã nhận' },
     questResetInLabel:{ ja:'あと{h}時間{m}分で更新', en:'Resets in {h}h {m}m', ko:'{h}시간 {m}분 후 갱신', 'zh-tw':'{h}小時{m}分後更新', 'zh-cn':'{h}小时{m}分后更新', es:'Se actualiza en {h}h {m}m', fr:'Mise à jour dans {h}h {m}m', pt:'Atualiza em {h}h {m}m', de:'Aktualisierung in {h}Std. {m}Min.', ar:'التحديث خلال {h} ساعة {m} دقيقة', th:'อัปเดตในอีก {h} ชม. {m} นาที', id:'Diperbarui dalam {h}j {m}m', ru:'Обновление через {h} ч {m} мин', it:'Aggiornamento tra {h}h {m}m', vi:'Cập nhật sau {h} giờ {m} phút' },
+    heroEyebrowBeta:{ ja:'可視化特化型アニメ発見サービス', en:'Anime discovery through charts', ko:'시각화 특화 애니메이션 발견 서비스', 'zh-tw':'以視覺化找出喜歡的動畫', 'zh-cn':'用可视化找到喜欢的动漫', es:'Descubre anime con gráficos', fr:'Découvrez des animes par les graphiques', pt:'Descubra animes por gráficos', de:'Anime entdecken mit Diagrammen', ar:'اكتشف الأنمي عبر الرسوم البيانية', th:'ค้นหาอนิเมะด้วยกราฟ', id:'Temukan anime lewat grafik', ru:'Поиск аниме по графикам', it:'Scopri anime con i grafici', vi:'Khám phá anime bằng biểu đồ' },
+    cardBrandDescBeta:{ ja:'可視化特化型アニメ発見サービス', en:'Anime discovery through charts', ko:'시각화 특화 애니메이션 발견 서비스', 'zh-tw':'以視覺化找出喜歡的動畫', 'zh-cn':'用可视化找到喜欢的动漫', es:'Descubre anime con gráficos', fr:'Découvrez des animes par les graphiques', pt:'Descubra animes por gráficos', de:'Anime entdecken mit Diagrammen', ar:'اكتشف الأنمي عبر الرسوم البيانية', th:'ค้นหาอนิเมะด้วยกราฟ', id:'Temukan anime lewat grafik', ru:'Поиск аниме по графикам', it:'Scopri anime con i grafici', vi:'Khám phá anime bằng biểu đồ' },
+    writeGoodReviewBeta:{ ja:'しっかりとしたレビューを書くと、りんごのアイコンが解放されるよ！', en:'Write solid reviews to unlock apple icons!', ko:'제대로 된 리뷰를 쓰면 사과 아이콘이 열려요!', 'zh-tw':'寫出紮實的評論就能解鎖蘋果頭像！', 'zh-cn':'写出扎实的评论就能解锁苹果头像！', es:'¡Escribe buenas reseñas y desbloquea iconos de manzana!', fr:'Écrivez de bons avis pour débloquer des icônes pomme !', pt:'Escreva boas avaliações e desbloqueie ícones de maçã!', de:'Schreibe gute Rezensionen und schalte Apfel-Icons frei!', ar:'اكتب مراجعات جيدة لفتح أيقونات التفاح!', th:'เขียนรีวิวดี ๆ เพื่อปลดล็อกไอคอนแอปเปิล!', id:'Tulis ulasan bagus untuk membuka ikon apel!', ru:'Пишите хорошие отзывы и открывайте яблочные значки!', it:'Scrivi buone recensioni e sblocca le icone mela!', vi:'Viết đánh giá chất lượng để mở khóa biểu tượng táo!' },
     heroEyebrow:{ ja:'可視化特化型アニメコミュニティ', en:'A visualization-first anime community', ko:'시각화 특화 애니메이션 커뮤니티', 'zh-tw':'以視覺化為核心的動畫社群', 'zh-cn':'以可视化为核心的动漫社区', es:'Una comunidad de anime centrada en la visualización', fr:'Une communauté anime axée sur la visualisation', pt:'Uma comunidade de anime focada em visualização', de:'Eine Anime-Community mit Fokus auf Visualisierung', ar:'مجتمع أنمي يركز على التصور المرئي', th:'ชุมชนอนิเมะที่เน้นการแสดงผลข้อมูล', id:'Komunitas anime yang berfokus pada visualisasi', ru:'Аниме-сообщество с акцентом на визуализацию', it:'Una community anime incentrata sulla visualizzazione', vi:'Cộng đồng anime tập trung vào trực quan hóa' },
     pickupSectionTitle:{ ja:'ピックアップ', en:'Pickup', ko:'픽업', 'zh-tw':'精選', 'zh-cn':'精选', es:'Selección', fr:'Sélection', pt:'Seleção', de:'Auswahl', ar:'مختارات', th:'ไฮไลต์', id:'Pilihan', ru:'Подборка', it:'In evidenza', vi:'Nổi bật' },
     seasonAnimeSectionTitle:{ ja:'今季アニメ', en:'This season', ko:'이번 시즌 애니메이션', 'zh-tw':'本季動畫', 'zh-cn':'本季动漫', es:'Anime de esta temporada', fr:'Anime de la saison', pt:'Anime da temporada', de:'Anime dieser Saison', ar:'أنمي هذا الموسم', th:'อนิเมะซีซั่นนี้', id:'Anime musim ini', ru:'Аниме этого сезона', it:'Anime di stagione', vi:'Anime mùa này' },
@@ -22889,6 +22920,7 @@ document.addEventListener('DOMContentLoaded', () => {
     boardNewPill: { ja:'↓ 新着{n}件', en:'↓ {n} new', ko:'↓ 새 글 {n}건', 'zh-tw':'↓ 新訊息{n}則', 'zh-cn':'↓ 新消息{n}条', es:'↓ {n} nuevos', fr:'↓ {n} nouveaux', pt:'↓ {n} novos', de:'↓ {n} neu', ar:'↓ {n} جديد', th:'↓ ใหม่ {n} รายการ', id:'↓ {n} baru', ru:'↓ Новых: {n}', it:'↓ {n} nuovi', vi:'↓ {n} mới' },
     boardReplyingTo: { ja:'{name} に返信', en:'Replying to {name}', ko:'{name}님에게 답글', 'zh-tw':'回覆給 {name}', 'zh-cn':'回复给 {name}', es:'Respondiendo a {name}', fr:'Réponse à {name}', pt:'Respondendo a {name}', de:'Antwort an {name}', ar:'الرد على {name}', th:'กำลังตอบกลับ {name}', id:'Membalas {name}', ru:'Ответ пользователю {name}', it:'Rispondendo a {name}', vi:'Đang trả lời {name}' },
     boardReadCount: { ja:'既読{n}・{time}', en:'Read {n} · {time}', ko:'읽음 {n}・{time}', 'zh-tw':'已讀{n}・{time}', 'zh-cn':'已读{n}・{time}', es:'Leído {n} · {time}', fr:'Lu {n} · {time}', pt:'Lido {n} · {time}', de:'Gelesen {n} · {time}', ar:'قُرئ {n} · {time}', th:'อ่านแล้ว {n} · {time}', id:'Dibaca {n} · {time}', ru:'Прочитано {n} · {time}', it:'Letto {n} · {time}', vi:'Đã đọc {n} · {time}' },
+    iconUnlockCondition: { ja:'上質レビュー{n}件で解放', en:'Unlock: {n} quality reviews', ko:'우수 리뷰 {n}개로 해제', 'zh-tw':'優質評論 {n} 則解鎖', 'zh-cn':'优质评论 {n} 条解锁', es:'{n} reseñas de calidad', fr:'{n} avis de qualité', pt:'{n} avaliações de qualidade', de:'{n} hochwertige Rezensionen', ar:'تفتح بعد {n} مراجعة عالية الجودة', th:'ปลดล็อกเมื่อรีวิวคุณภาพ {n} รายการ', id:'Buka dengan {n} ulasan berkualitas', ru:'{n} качественных отзывов', it:'{n} recensioni di qualità', vi:'Mở khóa với {n} đánh giá chất lượng' },
     iconLockedTitle: { ja:'未入手', en:'Not obtained yet', ko:'미획득', 'zh-tw':'尚未取得', 'zh-cn':'尚未获得', es:'No obtenido aún', fr:'Pas encore obtenu', pt:'Ainda não obtido', de:'Noch nicht erhalten', ar:'لم يتم الحصول عليه بعد', th:'ยังไม่ได้รับ', id:'Belum didapat', ru:'Ещё не получено', it:'Non ancora ottenuto', vi:'Chưa có được' },
     iconComingSoon: { ja:'準備中', en:'Coming soon', ko:'준비 중', 'zh-tw':'準備中', 'zh-cn':'准备中', es:'Próximamente', fr:'Bientôt disponible', pt:'Em breve', de:'Demnächst', ar:'قريبًا', th:'กำลังเตรียม', id:'Segera hadir', ru:'Скоро', it:'Prossimamente', vi:'Sắp có' },
     iconSetAsProfileConfirm: { ja:'このアイコンをプロフィール画像に設定しますか？', en:'Set this icon as your profile picture?', ko:'이 아이콘을 프로필 이미지로 설정할까요?', 'zh-tw':'要將此圖示設為個人頭像嗎？', 'zh-cn':'要将此图标设为个人头像吗？', es:'¿Establecer este icono como tu foto de perfil?', fr:'Définir cette icône comme photo de profil ?', pt:'Definir este ícone como sua foto de perfil?', de:'Dieses Symbol als Profilbild festlegen?', ar:'هل تريد تعيين هذا الرمز كصورة ملفك الشخصي؟', th:'ตั้งไอคอนนี้เป็นรูปโปรไฟล์หรือไม่?', id:'Jadikan ikon ini sebagai foto profil Anda?', ru:'Установить этот значок как фото профиля?', it:'Impostare questa icona come immagine del profilo?', vi:'Đặt biểu tượng này làm ảnh đại diện?' },
@@ -23338,8 +23370,11 @@ document.addEventListener('DOMContentLoaded', () => {
     return 'en';
   })();
 
+  // ベータ版は出していない機能(コミュニティ・掲示板など)に触れる文言を、別のキーに差し替える
+  const BETA_TEXT = { heroEyebrow: 'heroEyebrowBeta', cardBrandDesc: 'cardBrandDescBeta', writeGoodReviewToUnlock: 'writeGoodReviewBeta' };
   // t(key) — 現在の言語で翻訳文字列を返す
   function t(key) {
+    if(BETA_TEXT[key] && isBetaSlim()) key = BETA_TEXT[key];
     const entry = T[key];
     if (!entry) return key;
     return entry[currentLang] || entry['en'] || key;
@@ -23851,6 +23886,13 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ════════════════════════════
      LEGAL (利用規約・プライバシーポリシー)
   ════════════════════════════ */
+  // ベータ版の間、利用規約などの先頭に出すお知らせ。条文は消さずに残す(静的ページの生成でも同じ文を使う)
+  const BETA_NOTICE = {
+    ja: '<p class="legal-beta-note"><strong>【ベータ版のお知らせ】</strong>現在はベータ版のため、有料プラン・ガチャ・ガチャチケット・支援者バッジの販売や提供、掲示板・ダイレクトメッセージ・フォロー・フレンド機能の提供は行っていません。これらに関する記載は、提供を開始する時から適用されます。</p>',
+    en: '<p class="legal-beta-note"><strong>[Beta notice]</strong> This service is currently in beta. We do not sell or offer paid plans, gacha, gacha tickets or supporter badges, and boards, direct messages, follows and friends are not available. Provisions about them apply once they are offered.</p>',
+  };
+  function betaNotice() { return isBetaSlim() ? BETA_NOTICE[currentLang === 'ja' ? 'ja' : 'en'] : ''; }
+
   const LEGAL_CONTENT = {
     terms: {
       title: '利用規約',
@@ -24102,7 +24144,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const data = LEGAL_CONTENT[type];
     if(!data) return;
     document.getElementById('legalTitle').textContent = pickLegalField(data, 'title', 'titleEn');
-    document.getElementById('legalBody').innerHTML = pickLegalField(data, 'body', 'body_en');
+    document.getElementById('legalBody').innerHTML = (type === 'terms' ? betaNotice() : '') + pickLegalField(data, 'body', 'body_en');
     const overlay = document.getElementById('legalOverlay');
     overlay.style.display = 'flex';
   }
@@ -24111,7 +24153,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 常にlocation.reload()するため、ここはリロード後の初回描画にだけ対応すればよい)
   function renderLegalTermsPage() {
     const el = document.getElementById('termsPageBody');
-    if(el) el.innerHTML = pickLegalField(LEGAL_CONTENT.terms, 'body', 'body_en');
+    if(el) el.innerHTML = betaNotice() + pickLegalField(LEGAL_CONTENT.terms, 'body', 'body_en');
   }
   renderLegalTermsPage();
   // [2026-09-28追加] プライバシーポリシー・返金ポリシーは静的HTML内にja/en両方の内容を
@@ -24325,7 +24367,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const chipsWrap = document.getElementById('contactCategoryChips');
     const copyrightFieldsEl = document.getElementById('contactCopyrightFields');
     if(chipsWrap) {
-      chipsWrap.innerHTML = CONTACT_CATEGORIES.map(c => `
+      chipsWrap.innerHTML = CONTACT_CATEGORIES.filter(c => !(isBetaSlim() && c.id === 'tokushoho')).map(c => `
         <button type="button" class="contact-category-chip" data-id="${c.id}" style="height:34px;padding:0 13px;border-radius:9px;border:1px solid var(--line,#2a3830);background:var(--card2,#141c19);color:#c3d4c9;font-size:.76rem;font-weight:700;cursor:pointer;">${escapeHtml(c.label)}</button>
       `).join('');
       chipsWrap.querySelectorAll('.contact-category-chip').forEach(chip=>{
@@ -25628,6 +25670,7 @@ document.addEventListener('DOMContentLoaded', () => {
       setupAdminAnimeSearch();
       setupAdminEditAnimeSearch();
       setupAdminBroadcastNotice();
+    renderAdminNoticeList();
       loadAdminAccountDeletionData();
     } else {
       login.style.display='';
@@ -26117,7 +26160,7 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
       }
-      if(!confirm('全ユーザーに、この内容でお知らせを送信します。取り消せません。よろしいですか？')) return;
+      if(!confirm('全ユーザーに、この内容でお知らせを送信します(送った後は、下の一覧から削除できます)。よろしいですか？')) return;
       btn.disabled = true;
       statusEl.style.color = '#a7ecc4';
       statusEl.textContent = '送信中…';
@@ -26133,6 +26176,7 @@ document.addEventListener('DOMContentLoaded', () => {
       statusEl.textContent = '✅ 送信しました';
       titleEl.value = '';
       messageEl.value = '';
+      renderAdminNoticeList();
     };
   }
 
@@ -29171,7 +29215,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 本人ページの時だけ、アイコン自体をタップ/クリックすると図鑑に飛ぶ
     const avatarIconEl = document.getElementById('mypageAvatarIcon');
     if(avatarIconEl) {
-      if(isOwnPage && !isBetaSlim()) {
+      if(isOwnPage) {
         avatarIconEl.style.cursor = 'pointer';
         avatarIconEl.onclick = () => nav('my-icons');
       } else {
@@ -29827,6 +29871,45 @@ document.addEventListener('DOMContentLoaded', () => {
   // オブジェクトをそのまま貼り付けて書けるようにした(1件ずつ多言語入力欄を用意する
   // フォームは作らず、コード側で解釈する方式)。単なる文字列(既存のuser_notices、
   // 例:著作権画像削除の個別通知)はそのまま表示され、後方互換性がある。
+  // 管理画面: 送ったお知らせの一覧と削除
+  let _adminNoticeRows = [];
+  async function renderAdminNoticeList() {
+    const el = document.getElementById('adminNoticeList');
+    if(!el) return;
+    el.innerHTML = '<p style="font-size:.75rem;color:var(--muted);">読み込み中…</p>';
+    const { data, error } = await db.notices.listSent();
+    if(error) {
+      el.innerHTML = `<p style="font-size:.75rem;color:#ff9999;">一覧を取得できませんでした: ${escapeHtml(error.message || String(error))}</p>`;
+      return;
+    }
+    _adminNoticeRows = data;
+    if(!data.length) { el.innerHTML = '<p style="font-size:.75rem;color:var(--muted);">送ったお知らせはありません</p>'; return; }
+    el.innerHTML = data.map((n, i) => {
+      const title = resolveNoticeText(n.title) || '(題名なし)';
+      const body = resolveNoticeText(n.message) || '';
+      const who = Number(n.recipients) > 1 ? `全体 ${Number(n.recipients)}人` : '個別 1人';
+      return `<div class="admin-row" style="align-items:flex-start;gap:.6rem;">
+        <span style="flex:1;min-width:0;">
+          <strong style="display:block;">${escapeHtml(title)}</strong>
+          <span style="display:block;font-size:.72rem;color:var(--muted);white-space:pre-wrap;">${escapeHtml(body.length > 120 ? body.slice(0, 120) + '…' : body)}</span>
+          <span style="display:block;font-size:.68rem;color:var(--muted);">${escapeHtml(new Date(n.created_at).toLocaleString('ja-JP'))}・${who}・既読 ${Number(n.read_count) || 0}</span>
+        </span>
+        <button type="button" class="admin-notice-delete" data-i="${i}" style="flex:0 0 auto;height:30px;padding:0 12px;border-radius:8px;border:1px solid rgba(232,106,106,.5);background:transparent;color:#ff9999;font-size:.72rem;cursor:pointer;">削除</button>
+      </div>`;
+    }).join('');
+    el.querySelectorAll('.admin-notice-delete').forEach(btn => {
+      btn.onclick = async () => {
+        const row = _adminNoticeRows[Number(btn.dataset.i)];
+        if(!row) return;
+        const title = resolveNoticeText(row.title) || '(題名なし)';
+        if(!confirm(`「${title}」を削除します。受け取った ${Number(row.recipients)}人のお知らせ欄から消え、元に戻せません。よろしいですか？`)) return;
+        btn.disabled = true;
+        const { error: delError } = await db.notices.deleteSent(row);
+        if(delError) { alert('削除に失敗しました: ' + (delError.message || delError)); btn.disabled = false; return; }
+        await renderAdminNoticeList();
+      };
+    });
+  }
   function resolveNoticeText(raw) {
     if(typeof raw !== 'string') return raw;
     const trimmed = raw.trim();
