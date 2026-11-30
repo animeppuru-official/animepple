@@ -2928,6 +2928,28 @@
     .art-ed-body { min-height:320px; padding:.9rem 1rem; border:1px solid var(--line); border-top:none; border-radius:0 0 10px 10px; background:rgba(255,255,255,.03); outline:none; }
     .art-ed-hint { min-height:1.2rem; font-size:.78rem; color:var(--muted); }
     .art-ed-actions { display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.6rem; }
+    /* [2026-11-30] 編集画面の使い勝手: 道具は名前で表示(スマホは1段で横に送る)、保存・公開は画面の下に固定、プレビュー */
+    .art-toolbar { background:var(--bg,#0b1a11); }
+    @media (max-width:767px) {
+      .art-toolbar { flex-wrap:nowrap; overflow-x:auto; }
+      .art-toolbar > * { flex:0 0 auto; }
+    }
+    .art-toolbar button { white-space:nowrap; }
+    .art-ed-bar { position:sticky; bottom:var(--art-bnav-h,0px); z-index:6; background:var(--bg,#0b1a11); border-top:1px solid var(--line); padding:.3rem 0 .6rem; margin-top:.4rem; }
+    body.scroll-hide-chrome .art-ed-bar { bottom:0; }
+    .art-ed-bar .art-ed-hint { margin:0 0 .2rem; }
+    .art-ed-bar .art-ed-actions { margin-top:0; gap:.4rem; }
+    .art-ed-bar .art-ed-actions button { padding:.55rem .75rem; font-size:.84rem; }
+    .art-ghost-btn { padding:.55rem .9rem; border-radius:12px; border:1px solid var(--line); background:rgba(255,255,255,.06); color:var(--text); font:inherit; font-weight:800; cursor:pointer; }
+    .art-restore-note { margin:0 0 .6rem; padding:.6rem .8rem; border:1px solid #e0b04a; border-radius:10px; color:var(--text); font-size:.84rem; display:flex; gap:.8rem; flex-wrap:wrap; align-items:center; }
+    #articleEdPreview { display:none; }
+    #articleEditor.previewing > :not(.art-ed-top):not(#articleEdPreview):not(.art-ed-bar) { display:none !important; }
+    #articleEditor.previewing > #articleEdPreview { display:block; min-height:50vh; }
+    /* 記事の下: 共有と、次に読む記事 */
+    #articleViewFoot { margin-top:2.2rem; border-top:1px solid var(--line); padding-top:1rem; }
+    .art-foot-title { margin:0 0 .6rem; font-weight:900; color:var(--text); }
+    .art-share-row { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.7rem; }
+    #articleNextBox { margin:1.6rem 0 1rem; }
     .art-danger-btn { padding:.65rem 1.1rem; border-radius:12px; border:1px solid #e84a4a; background:none; color:#e84a4a; font-weight:800; cursor:pointer; margin-left:auto; }
     /* ══ AFFILIATE ══ */
     .af-section { padding:.9rem 1rem; border-bottom:1px solid var(--line); }
@@ -5318,11 +5340,27 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
       <div id="articleViewAdmin" style="display:none;margin:.6rem 0;"></div>
       <div id="articleViewBody" class="art-body"></div>
+      <div id="articleViewFoot" style="display:none;">
+        <div id="articleShareBox">
+          <p class="art-foot-title" data-i18n="articlesShare">この記事をシェア</p>
+          <div class="art-share-row" id="articleShareIcons"></div>
+          <button type="button" class="art-ghost-btn" id="articleCopyLinkBtn" data-i18n="articlesCopyLink">リンクをコピー</button>
+        </div>
+        <div id="articleNextBox">
+          <p class="art-foot-title" data-i18n="articlesReadNext">次に読む</p>
+          <div class="art-list" id="articleNextList"></div>
+        </div>
+        <button type="button" class="art-link-btn" onclick="nav('articles')">← <span data-i18n="articlesBackToList">記事一覧へ</span></button>
+      </div>
     </article>
     <div id="articleEditor" style="display:none;">
       <div class="art-ed-top">
         <button type="button" class="art-link-btn" onclick="closeArticleEditor()">← 戻る</button>
         <strong id="articleEdHeading">記事を書く</strong>
+      </div>
+      <div id="articleEdRestoreNote" class="art-restore-note" style="display:none;">
+        <span data-i18n="articlesRestored">前回の書きかけを戻しました。</span>
+        <button type="button" class="art-link-btn" id="articleDiscardBtn" data-i18n="articlesDiscard">書きかけを捨てる</button>
       </div>
       <label class="art-ed-label" data-i18n="articlesLblLang">記事の言語(この言語を使う人にだけ一覧に出ます。翻訳はされません)</label>
       <select id="articleEdLang" class="art-ed-input"></select>
@@ -5346,9 +5384,9 @@ document.addEventListener('DOMContentLoaded', () => {
         <button type="button" data-cmd="underline" title="下線"><u>U</u></button>
         <button type="button" data-cmd="strikeThrough" title="取り消し線"><s>S</s></button>
         <span class="art-tb-sep"></span>
-        <button type="button" data-block="h2" title="大見出し">H2</button>
-        <button type="button" data-block="h3" title="小見出し">H3</button>
-        <button type="button" data-block="p" title="本文">P</button>
+        <button type="button" data-block="h2" title="大見出し" data-i18n="articlesTbH2">大見出し</button>
+        <button type="button" data-block="h3" title="小見出し" data-i18n="articlesTbH3">小見出し</button>
+        <button type="button" data-block="p" title="本文" data-i18n="articlesTbP">本文</button>
         <span class="art-tb-sep"></span>
         <select id="articleFontSize" title="文字サイズ">
           <option value="">サイズ</option>
@@ -5359,16 +5397,16 @@ document.addEventListener('DOMContentLoaded', () => {
           <option value="2em">最大</option>
         </select>
         <label class="art-tb-color" title="文字色">A<input type="color" id="articleFontColor" value="#e84a4a"></label>
-        <button type="button" data-cmd="removeFormat" title="書式をクリア">⌫</button>
+        <button type="button" data-cmd="removeFormat" title="書式をクリア" data-i18n="articlesTbClear">書式を消す</button>
         <span class="art-tb-sep"></span>
-        <button type="button" data-cmd="justifyLeft" title="左寄せ">⇤</button>
-        <button type="button" data-cmd="justifyCenter" title="中央寄せ">≡</button>
-        <button type="button" data-cmd="insertUnorderedList" title="箇条書き">•</button>
-        <button type="button" data-cmd="insertOrderedList" title="番号つき">1.</button>
-        <button type="button" id="articleTocBtn" title="目次">☰</button>
-        <button type="button" id="articleDetailsBtn" title="折りたたみ">▸</button>
-        <button type="button" id="articleLinkBtn" title="リンク">🔗</button>
-        <button type="button" id="articleImageBtn" title="画像">🖼</button>
+        <button type="button" data-cmd="justifyLeft" title="左寄せ" data-i18n="articlesTbLeft">左寄せ</button>
+        <button type="button" data-cmd="justifyCenter" title="中央寄せ" data-i18n="articlesTbCenter">中央寄せ</button>
+        <button type="button" data-cmd="insertUnorderedList" title="箇条書き" data-i18n="articlesTbUl">箇条書き</button>
+        <button type="button" data-cmd="insertOrderedList" title="番号つき" data-i18n="articlesTbOl">番号つき</button>
+        <button type="button" id="articleTocBtn" title="目次" data-i18n="articlesToc">目次</button>
+        <button type="button" id="articleDetailsBtn" title="折りたたみ" data-i18n="articlesTbFold">折りたたみ</button>
+        <button type="button" id="articleLinkBtn" title="リンク" data-i18n="articlesTbLink">リンク</button>
+        <button type="button" id="articleImageBtn" title="画像" data-i18n="articlesTbImage">画像</button>
         <input type="file" id="articleImageFile" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;">
       </div>
       <div id="articleEdWrap" class="art-ed-wrap">
@@ -5380,11 +5418,15 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         <div id="articleImgHandle" class="art-img-handle" style="display:none;"></div>
       </div>
-      <p class="art-ed-hint" id="articleEdStatus"></p>
-      <div class="art-ed-actions">
-        <button type="button" class="btn-primary" id="articleSaveDraftBtn" data-i18n="articlesSaveDraft">下書きとして保存</button>
-        <button type="button" class="btn-primary" id="articlePublishBtn" data-i18n="articlesPublish">公開する</button>
-        <button type="button" class="art-danger-btn" id="articleDeleteBtn" style="display:none;" data-i18n="articlesDelete">削除</button>
+      <div id="articleEdPreview"></div>
+      <div class="art-ed-bar">
+        <p class="art-ed-hint" id="articleEdStatus"></p>
+        <div class="art-ed-actions">
+          <button type="button" class="art-ghost-btn" id="articlePreviewBtn" data-i18n="articlesPreview">プレビュー</button>
+          <button type="button" class="art-ghost-btn" id="articleSaveDraftBtn" data-i18n="articlesSaveDraft">下書きとして保存</button>
+          <button type="button" class="btn-primary" id="articlePublishBtn" data-i18n="articlesPublish">公開する</button>
+          <button type="button" class="art-danger-btn" id="articleDeleteBtn" style="display:none;" data-i18n="articlesDelete">削除</button>
+        </div>
       </div>
     </div>
   </div>
@@ -21816,6 +21858,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const $ = (id) => document.getElementById(id);
     const titleEl = $('articleViewTitle'), bodyEl = $('articleViewBody'), metaEl = $('articleViewMeta'), adminEl = $('articleViewAdmin');
     titleEl.textContent = ''; bodyEl.innerHTML = ''; metaEl.innerHTML = ''; adminEl.style.display = 'none'; adminEl.innerHTML = '';
+    $('articleViewFoot').style.display = 'none'; $('articleNextList').innerHTML = '';
     let a = null;
     try { a = await db.articles.getBySlug(slug); } catch(e) { console.warn('article load failed:', e); }
     if(!a) { titleEl.textContent = t('articlesNotFound'); document.title = t('articlesNotFound') + ' | アニメップル'; return; }
@@ -21837,12 +21880,46 @@ document.addEventListener('DOMContentLoaded', () => {
     renderArticleLike(a, await db.articles.hasLiked(a.id));
     bindArticleLikeOnce();
     renderArticleToc(bodyEl);
+    renderArticleFoot(a);
     const perm = await articlePerm();
     if(perm.admin || (perm.loggedIn && a.category === 'general' && a.author_id === perm.uid)) { // 管理者か、一般記事を書いた本人
       adminEl.style.display = '';
       adminEl.innerHTML = '<button type="button" class="btn-primary" id="articleEditBtn">✎ この記事を編集</button>';
       document.getElementById('articleEditBtn').addEventListener('click', () => openArticleEditor(_articleCurrent));
     }
+  }
+
+  // 記事の下: この記事をシェアするボタンと、次に読む記事(同じ言語・同じ種類の公開記事を最大3本)。下書きには出さない
+  async function renderArticleFoot(a) {
+    const $ = (id) => document.getElementById(id);
+    if(a.status !== 'published') return;
+    $('articleViewFoot').style.display = '';
+    const url = 'https://animepple.com/articles/' + encodeURIComponent(a.slug);
+    const icons = $('articleShareIcons');
+    icons.innerHTML = buildShareIconsHtmlGeneric();
+    icons.querySelectorAll('.share-target-btn').forEach(btn => {
+      const target = SHARE_TARGETS.find(x => x.key === btn.dataset.key);
+      if(target) btn.onclick = () => { adClick('share_article_' + target.key); window.open(target.url(url, a.title), '_blank', 'noopener,noreferrer'); };
+    });
+    const copyBtn = $('articleCopyLinkBtn');
+    copyBtn.textContent = t('articlesCopyLink');
+    copyBtn.onclick = async () => {
+      try { await navigator.clipboard.writeText(url); copyBtn.textContent = t('articlesCopied'); }
+      catch(_) { prompt(t('articlesCopyLink'), url); }
+    };
+    $('articleNextBox').style.display = 'none';
+    let rows = [];
+    try { rows = await db.articles.listPublished(a.lang, a.category); } catch(_) {}
+    if(_articleCurrent !== a) return; // 読み込み中に別の記事を開いた
+    const at = rows.findIndex(x => x.slug === a.slug);
+    const next = (at < 0 ? rows : rows.slice(at + 1).concat(rows.slice(0, at))).slice(0, 3);
+    if(!next.length) return;
+    const authorMap = await articleAuthorMapFor(next);
+    if(_articleCurrent !== a) return;
+    const list = $('articleNextList');
+    list.innerHTML = next.map(x => articleCardHtml(x, false, authorMap)).join('');
+    list.querySelectorAll('.art-card').forEach(btn => btn.addEventListener('click', () => { nav('articles', btn.dataset.slug); window.scrollTo(0, 0); }));
+    $('articleNextBox').style.display = '';
   }
 
   // 目次: 本文に目次の差し込み位置(<div data-toc="1">)があれば、大見出し・小見出しから目次を作る。
@@ -21936,6 +22013,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if(!perm.admin && !(!article || (article.category === 'general' && article.author_id === perm.uid))) return;
     if(!perm.admin && !article && _articlesTab !== 'general') return;
     const $ = (id) => document.getElementById(id);
+    flushArticleAutosave(); // 前に開いていた編集内容は、中身を入れ替える前に保存する
+    _articleAutosaveKey = null;
     _articleEditPerm = perm;
     $('articleEdCategoryWrap').style.display = perm.admin ? '' : 'none';
     $('articleImageBtn').classList.toggle('art-tb-locked', !perm.images);
@@ -21956,18 +22035,100 @@ document.addEventListener('DOMContentLoaded', () => {
     $('articleEdTitle').value = article ? article.title : '';
     $('articleEdDesc').value = article ? (article.description || '') : '';
     const loaded = article ? sanitizeArticleHtml(article.body_html, { imgPrefix: perm.images ? articleImgPrefix() : [] }) : '<p><br></p>';
-    $('articleEdBody').innerHTML = loaded;
+    setArticleEditorBody(loaded);
     _articleSavedRange = null; // 前の記事の選択範囲(もう無い場所)に、目次や画像が入らないようにする
-    $('articleEdBody').querySelectorAll('details').forEach(d => d.setAttribute('open', '')); // 編集中は、折りたたみの中身も見えるようにする(保存時に外れる)
-    $('articleEdBody').querySelectorAll('div[data-toc]').forEach(d => { d.setAttribute('data-label', t('articlesToc')); d.setAttribute('contenteditable', 'false'); });
     hideArticleImgTools();
     const hadImages = article && /<img/i.test(article.body_html || '') && !/<img/i.test(loaded);
     $('articleEdStatus').textContent = hadImages ? t('articlesImageCreatorsOnly') : (article && article.status === 'published' ? '公開中の記事です。「公開する」で更新、「下書きとして保存」で非公開に戻せます。' : '');
     $('articleDeleteBtn').style.display = article ? '' : 'none';
     bindArticleEditorOnce();
+    setArticlePreview(false);
+    startArticleAutosave(ARTICLE_AUTOSAVE_PREFIX + perm.uid + ':' + (article ? article.id : 'new'));
+    placeArticleEditorBar();
     window.scrollTo(0, 0);
   }
+  function setArticleEditorBody(html) {
+    const body = document.getElementById('articleEdBody');
+    body.innerHTML = html;
+    body.querySelectorAll('details').forEach(d => d.setAttribute('open', '')); // 編集中は、折りたたみの中身も見えるようにする(保存時に外れる)
+    body.querySelectorAll('div[data-toc]').forEach(d => { d.setAttribute('data-label', t('articlesToc')); d.setAttribute('contenteditable', 'false'); });
+  }
+
+  // 書きかけの保護: 内容が変わったら、この端末(localStorage)に自動で保存する。同じ記事を開き直すと戻る。
+  // 保存・公開・削除をするか、元の内容に戻すと消える
+  const ARTICLE_AUTOSAVE_PREFIX = 'animepple_article_autosave:';
+  let _articleAutosaveKey = null, _articleBaseline = '', _articleAutosaveTimer = null;
+  function articleEditorValues() {
+    const $ = (id) => document.getElementById(id);
+    const imgPrefix = _articleEditPerm && _articleEditPerm.images ? articleImgPrefix() : [];
+    return { t: $('articleEdTitle').value, d: $('articleEdDesc').value, l: $('articleEdLang').value, c: $('articleEdCategory').value,
+      b: sanitizeArticleHtml($('articleEdBody').innerHTML, { imgPrefix }) };
+  }
+  function articleEditorDirty() { return !!_articleAutosaveKey && JSON.stringify(articleEditorValues()) !== _articleBaseline; }
+  function flushArticleAutosave() {
+    clearTimeout(_articleAutosaveTimer);
+    if(!_articleAutosaveKey) return;
+    const json = JSON.stringify(articleEditorValues());
+    try {
+      if(json === _articleBaseline) { localStorage.removeItem(_articleAutosaveKey); return; }
+      if(localStorage.getItem(_articleAutosaveKey) === json) return;
+      localStorage.setItem(_articleAutosaveKey, json);
+      document.getElementById('articleEdStatus').textContent = t('articlesAutosaved');
+    } catch(_) {}
+  }
+  function scheduleArticleAutosave() {
+    clearTimeout(_articleAutosaveTimer);
+    _articleAutosaveTimer = setTimeout(flushArticleAutosave, 400);
+  }
+  // 開いた直後に呼ぶ。今の内容を「元の内容」として覚え、書きかけが残っていれば戻す
+  function startArticleAutosave(key) {
+    const $ = (id) => document.getElementById(id);
+    _articleBaseline = JSON.stringify(articleEditorValues());
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch(_) {}
+    const restore = !!saved && typeof saved.b === 'string' && JSON.stringify(saved) !== _articleBaseline;
+    if(restore) {
+      $('articleEdTitle').value = String(saved.t || '');
+      $('articleEdDesc').value = String(saved.d || '');
+      if(saved.l) $('articleEdLang').value = saved.l;
+      if(saved.c) $('articleEdCategory').value = saved.c;
+      setArticleEditorBody(sanitizeArticleHtml(saved.b, { imgPrefix: _articleEditPerm && _articleEditPerm.images ? articleImgPrefix() : [] }));
+    }
+    $('articleEdRestoreNote').style.display = restore ? '' : 'none';
+    _articleAutosaveKey = key;
+  }
+  function discardArticleAutosave() {
+    if(!confirm(t('articlesDiscardConfirm'))) return;
+    clearTimeout(_articleAutosaveTimer);
+    try { localStorage.removeItem(_articleAutosaveKey); } catch(_) {}
+    _articleAutosaveKey = null;
+    openArticleEditor(_articleCurrent);
+  }
+  // 公開した時の見た目を、編集画面の中で確認する
+  function setArticlePreview(on) {
+    const $ = (id) => document.getElementById(id);
+    const box = $('articleEdPreview');
+    $('articleEditor').classList.toggle('previewing', on);
+    $('articlePreviewBtn').textContent = t(on ? 'articlesPreviewBack' : 'articlesPreview');
+    box.innerHTML = '';
+    if(!on) return;
+    hideArticleImgTools();
+    const v = articleEditorValues();
+    box.innerHTML = `<h1 class="art-title">${escapeHtml(v.t.trim())}</h1><div class="art-body">${v.b}</div>`;
+    renderArticleToc(box.querySelector('.art-body'));
+    window.scrollTo(0, 0);
+  }
+  // 保存・公開のボタンの帯が、下のメニューに隠れないようにする
+  function placeArticleEditorBar() {
+    const nav_ = [...document.querySelectorAll('.bnav-carousel, .bnav')].find(el => {
+      const r = el.getBoundingClientRect();
+      return r.height > 0 && r.height < 200 && r.bottom >= window.innerHeight - 2;
+    });
+    document.getElementById('articleEditor').style.setProperty('--art-bnav-h', (nav_ ? nav_.offsetHeight : 0) + 'px');
+  }
   function closeArticleEditor() {
+    flushArticleAutosave();
+    if(articleEditorDirty() && !confirm(t('articlesLeaveConfirm'))) return;
     if(_articleCurrent && _articleCurrent.slug) nav('articles', _articleCurrent.slug);
     else nav('articles');
   }
@@ -22128,6 +22289,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     body.addEventListener('drop', (e) => { if(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) e.preventDefault(); });
 
+    // 自動保存(文字入力・道具の操作・画像の大きさ変更の、どれで変わっても拾う)と、画面を閉じる時の確認
+    new MutationObserver(scheduleArticleAutosave).observe(body, { childList: true, subtree: true, characterData: true, attributes: true });
+    $('articleEditor').addEventListener('input', scheduleArticleAutosave);
+    $('articleEditor').addEventListener('change', scheduleArticleAutosave);
+    window.addEventListener('pagehide', flushArticleAutosave);
+    window.addEventListener('beforeunload', (e) => {
+      flushArticleAutosave();
+      if($('articleEditor').offsetParent && articleEditorDirty()) { e.preventDefault(); e.returnValue = ''; }
+    });
+    window.addEventListener('resize', () => { if($('articleEditor').offsetParent) placeArticleEditorBar(); });
+    $('articlePreviewBtn').addEventListener('click', () => setArticlePreview(!$('articleEditor').classList.contains('previewing')));
+    $('articleDiscardBtn').addEventListener('click', discardArticleAutosave);
+
     const setBusy = (busy) => { ['articleSaveDraftBtn', 'articlePublishBtn', 'articleDeleteBtn'].forEach(id => { $(id).disabled = busy; }); };
     const save = async (status) => {
       const title = $('articleEdTitle').value.trim();
@@ -22143,12 +22317,20 @@ document.addEventListener('DOMContentLoaded', () => {
       const row = { lang, category, title, description: ($('articleEdDesc').value.trim() || text.slice(0, 120)).slice(0, 300), body_html: bodyHtml, status };
       if(status === 'published' && !(_articleCurrent && _articleCurrent.published_at)) row.published_at = new Date().toISOString();
       setBusy(true); say('保存しています…');
+      const sent = JSON.stringify(articleEditorValues()); // 送った時点の内容(保存中に書き足した分は、書きかけとして残る)
       const res = await db.articles.save(_articleCurrent ? _articleCurrent.id : null, row);
       setBusy(false);
       if(res.error && /article_rate_limit/.test(res.error)) { say(t('articlesRateLimit')); return; }
       if(res.error || !res.data) { say('保存に失敗しました: ' + (res.error || '不明なエラー')); return; }
       _articleCurrent = res.data;
       $('articleDeleteBtn').style.display = '';
+      if(_articleAutosaveKey) {
+        try { localStorage.removeItem(_articleAutosaveKey); } catch(_) {}
+        _articleAutosaveKey = ARTICLE_AUTOSAVE_PREFIX + perm.uid + ':' + res.data.id;
+        _articleBaseline = sent;
+        $('articleEdRestoreNote').style.display = 'none';
+        flushArticleAutosave();
+      }
       if(status === 'published') { nav('articles', res.data.slug); return; }
       say('下書きを保存しました ✓');
     };
@@ -22161,6 +22343,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const res = await db.articles.remove(_articleCurrent.id);
       setBusy(false);
       if(res.error) { say('削除に失敗しました: ' + res.error); return; }
+      clearTimeout(_articleAutosaveTimer);
+      try { localStorage.removeItem(_articleAutosaveKey); } catch(_) {}
+      _articleAutosaveKey = null;
       _articleCurrent = null;
       nav('articles');
     });
@@ -22468,6 +22653,28 @@ document.addEventListener('DOMContentLoaded', () => {
     todaySelectionSectionTitle:{ ja:'今日のセレクション', en:'Today\'s selection', ko:'오늘의 셀렉션', 'zh-tw':'今日精選', 'zh-cn':'今日精选', es:'Selección de hoy', fr:'Sélection du jour', pt:'Seleção de hoje', de:'Heutige Auswahl', ar:'مختارات اليوم', th:'ตัวเลือกวันนี้', id:'Pilihan hari ini', ru:'Подборка дня', it:'Selezione di oggi', vi:'Lựa chọn hôm nay' },
     footerTerms:{ ja:'利用規約', en:'Terms of Service', ko:'이용약관', 'zh-tw':'服務條款', 'zh-cn':'服务条款', es:'Términos de servicio', fr:'Conditions d\'utilisation', pt:'Termos de serviço', de:'Nutzungsbedingungen', ar:'شروط الخدمة', th:'ข้อกำหนดการใช้งาน', id:'Ketentuan Layanan', ru:'Условия использования', it:'Termini di servizio', vi:'Điều khoản dịch vụ' },
     footerPrivacy:{ ja:'プライバシーポリシー', en:'Privacy Policy', ko:'개인정보처리방침', 'zh-tw':'隱私權政策', 'zh-cn':'隐私政策', es:'Política de privacidad', fr:'Politique de confidentialité', pt:'Política de privacidade', de:'Datenschutzrichtlinie', ar:'سياسة الخصوصية', th:'นโยบายความเป็นส่วนตัว', id:'Kebijakan Privasi', ru:'Политика конфиденциальности', it:'Informativa sulla privacy', vi:'Chính sách bảo mật' },
+    articlesShare:{ ja:'この記事をシェア', en:'Share this article', ko:'이 글 공유하기', 'zh-tw':'分享這篇文章', 'zh-cn':'分享这篇文章', es:'Compartir este artículo', fr:'Partager cet article', pt:'Compartilhar este artigo', de:'Diesen Artikel teilen', ar:'شارك هذا المقال', th:'แชร์บทความนี้', id:'Bagikan artikel ini', ru:'Поделиться статьёй', it:'Condividi questo articolo', vi:'Chia sẻ bài viết này' },
+    articlesCopyLink:{ ja:'リンクをコピー', en:'Copy link', ko:'링크 복사', 'zh-tw':'複製連結', 'zh-cn':'复制链接', es:'Copiar enlace', fr:'Copier le lien', pt:'Copiar link', de:'Link kopieren', ar:'نسخ الرابط', th:'คัดลอกลิงก์', id:'Salin tautan', ru:'Скопировать ссылку', it:'Copia link', vi:'Sao chép liên kết' },
+    articlesCopied:{ ja:'コピーしました ✓', en:'Copied ✓', ko:'복사했습니다 ✓', 'zh-tw':'已複製 ✓', 'zh-cn':'已复制 ✓', es:'Copiado ✓', fr:'Copié ✓', pt:'Copiado ✓', de:'Kopiert ✓', ar:'تم النسخ ✓', th:'คัดลอกแล้ว ✓', id:'Tersalin ✓', ru:'Скопировано ✓', it:'Copiato ✓', vi:'Đã sao chép ✓' },
+    articlesReadNext:{ ja:'次に読む', en:'Read next', ko:'다음에 읽을 글', 'zh-tw':'接著閱讀', 'zh-cn':'接着阅读', es:'Sigue leyendo', fr:'À lire ensuite', pt:'Leia a seguir', de:'Als Nächstes lesen', ar:'اقرأ التالي', th:'อ่านต่อ', id:'Baca berikutnya', ru:'Читать далее', it:'Leggi anche', vi:'Đọc tiếp' },
+    articlesPreview:{ ja:'プレビュー', en:'Preview', ko:'미리보기', 'zh-tw':'預覽', 'zh-cn':'预览', es:'Vista previa', fr:'Aperçu', pt:'Pré-visualizar', de:'Vorschau', ar:'معاينة', th:'ดูตัวอย่าง', id:'Pratinjau', ru:'Предпросмотр', it:'Anteprima', vi:'Xem trước' },
+    articlesPreviewBack:{ ja:'編集に戻る', en:'Back to editing', ko:'편집으로 돌아가기', 'zh-tw':'返回編輯', 'zh-cn':'返回编辑', es:'Volver a editar', fr:'Retour à l’édition', pt:'Voltar à edição', de:'Zurück zum Bearbeiten', ar:'العودة للتحرير', th:'กลับไปแก้ไข', id:'Kembali menyunting', ru:'Вернуться к правке', it:'Torna alla modifica', vi:'Quay lại chỉnh sửa' },
+    articlesRestored:{ ja:'前回の書きかけを戻しました。', en:'Your unsaved writing has been restored.', ko:'저장하지 않은 글을 불러왔습니다.', 'zh-tw':'已還原上次未儲存的內容。', 'zh-cn':'已恢复上次未保存的内容。', es:'Se ha recuperado lo que no guardaste.', fr:'Votre texte non enregistré a été rétabli.', pt:'Seu texto não salvo foi recuperado.', de:'Dein nicht gespeicherter Text wurde wiederhergestellt.', ar:'تمت استعادة ما لم تحفظه.', th:'กู้คืนข้อความที่ยังไม่ได้บันทึกแล้ว', id:'Tulisan yang belum disimpan sudah dipulihkan.', ru:'Несохранённый текст восстановлен.', it:'Il testo non salvato è stato ripristinato.', vi:'Đã khôi phục phần viết chưa lưu.' },
+    articlesDiscard:{ ja:'書きかけを捨てる', en:'Discard it', ko:'버리기', 'zh-tw':'捨棄', 'zh-cn':'丢弃', es:'Descartar', fr:'Abandonner', pt:'Descartar', de:'Verwerfen', ar:'تجاهل', th:'ทิ้ง', id:'Buang', ru:'Удалить', it:'Scarta', vi:'Bỏ đi' },
+    articlesDiscardConfirm:{ ja:'書きかけを捨てますか？ 元に戻せません。', en:'Discard your unsaved writing? This cannot be undone.', ko:'저장하지 않은 글을 버릴까요? 되돌릴 수 없습니다.', 'zh-tw':'要捨棄未儲存的內容嗎？無法復原。', 'zh-cn':'要丢弃未保存的内容吗？无法恢复。', es:'¿Descartar lo no guardado? No se puede deshacer.', fr:'Abandonner le texte non enregistré ? C’est irréversible.', pt:'Descartar o texto não salvo? Não dá para desfazer.', de:'Nicht gespeicherten Text verwerfen? Das lässt sich nicht rückgängig machen.', ar:'هل تريد تجاهل ما لم يُحفظ؟ لا يمكن التراجع.', th:'ทิ้งข้อความที่ยังไม่บันทึกหรือไม่ ย้อนกลับไม่ได้', id:'Buang tulisan yang belum disimpan? Tidak bisa dibatalkan.', ru:'Удалить несохранённый текст? Это нельзя отменить.', it:'Scartare il testo non salvato? Non si può annullare.', vi:'Bỏ phần chưa lưu? Không thể hoàn tác.' },
+    articlesAutosaved:{ ja:'書きかけをこの端末に自動保存しました', en:'Autosaved on this device', ko:'이 기기에 자동 저장했습니다', 'zh-tw':'已自動儲存到此裝置', 'zh-cn':'已自动保存到此设备', es:'Guardado automáticamente en este dispositivo', fr:'Enregistré automatiquement sur cet appareil', pt:'Salvo automaticamente neste aparelho', de:'Automatisch auf diesem Gerät gespeichert', ar:'حُفظ تلقائيًا على هذا الجهاز', th:'บันทึกอัตโนมัติในอุปกรณ์นี้แล้ว', id:'Tersimpan otomatis di perangkat ini', ru:'Автосохранено на этом устройстве', it:'Salvato automaticamente su questo dispositivo', vi:'Đã tự động lưu trên thiết bị này' },
+    articlesLeaveConfirm:{ ja:'まだ保存していません。戻りますか？ 書きかけはこの端末に残り、あとで続きから書けます。', en:'Not saved yet. Leave? Your writing stays on this device so you can continue later.', ko:'아직 저장하지 않았습니다. 나갈까요? 작성 중인 글은 이 기기에 남아 나중에 이어 쓸 수 있습니다.', 'zh-tw':'尚未儲存。要返回嗎？內容會保留在此裝置，之後可以繼續寫。', 'zh-cn':'尚未保存。要返回吗？内容会保留在此设备，之后可以继续写。', es:'Aún no lo has guardado. ¿Salir? El texto se queda en este dispositivo para continuar después.', fr:'Pas encore enregistré. Quitter ? Le texte reste sur cet appareil pour continuer plus tard.', pt:'Ainda não foi salvo. Sair? O texto fica neste aparelho para continuar depois.', de:'Noch nicht gespeichert. Verlassen? Der Text bleibt auf diesem Gerät, du kannst später weiterschreiben.', ar:'لم يُحفظ بعد. هل تريد الخروج؟ يبقى النص على هذا الجهاز لتكمله لاحقًا.', th:'ยังไม่ได้บันทึก ต้องการออกหรือไม่ ข้อความจะยังอยู่ในอุปกรณ์นี้เพื่อเขียนต่อภายหลัง', id:'Belum disimpan. Keluar? Tulisan tetap ada di perangkat ini untuk dilanjutkan.', ru:'Ещё не сохранено. Выйти? Текст останется на этом устройстве, и вы сможете продолжить позже.', it:'Non ancora salvato. Uscire? Il testo resta su questo dispositivo per continuare dopo.', vi:'Chưa lưu. Bạn muốn thoát? Nội dung vẫn còn trên thiết bị này để viết tiếp sau.' },
+    articlesTbH2:{ ja:'大見出し', en:'Heading', ko:'큰 제목', 'zh-tw':'大標題', 'zh-cn':'大标题', es:'Título', fr:'Titre', pt:'Título', de:'Überschrift', ar:'عنوان', th:'หัวข้อใหญ่', id:'Judul', ru:'Заголовок', it:'Titolo', vi:'Tiêu đề' },
+    articlesTbH3:{ ja:'小見出し', en:'Subheading', ko:'작은 제목', 'zh-tw':'小標題', 'zh-cn':'小标题', es:'Subtítulo', fr:'Sous-titre', pt:'Subtítulo', de:'Zwischentitel', ar:'عنوان فرعي', th:'หัวข้อย่อย', id:'Subjudul', ru:'Подзаголовок', it:'Sottotitolo', vi:'Tiêu đề phụ' },
+    articlesTbP:{ ja:'本文', en:'Text', ko:'본문', 'zh-tw':'內文', 'zh-cn':'正文', es:'Texto', fr:'Texte', pt:'Texto', de:'Text', ar:'نص', th:'เนื้อหา', id:'Teks', ru:'Текст', it:'Testo', vi:'Văn bản' },
+    articlesTbClear:{ ja:'書式を消す', en:'Clear style', ko:'서식 지우기', 'zh-tw':'清除格式', 'zh-cn':'清除格式', es:'Quitar formato', fr:'Effacer le style', pt:'Limpar formato', de:'Format löschen', ar:'مسح التنسيق', th:'ล้างรูปแบบ', id:'Hapus format', ru:'Без формата', it:'Togli formato', vi:'Xóa định dạng' },
+    articlesTbLeft:{ ja:'左寄せ', en:'Left', ko:'왼쪽 정렬', 'zh-tw':'靠左', 'zh-cn':'左对齐', es:'Izquierda', fr:'À gauche', pt:'À esquerda', de:'Linksbündig', ar:'يسار', th:'ชิดซ้าย', id:'Rata kiri', ru:'По левому', it:'A sinistra', vi:'Căn trái' },
+    articlesTbCenter:{ ja:'中央寄せ', en:'Center', ko:'가운데 정렬', 'zh-tw':'置中', 'zh-cn':'居中', es:'Centrar', fr:'Centrer', pt:'Centralizar', de:'Zentriert', ar:'توسيط', th:'กึ่งกลาง', id:'Rata tengah', ru:'По центру', it:'Al centro', vi:'Căn giữa' },
+    articlesTbUl:{ ja:'箇条書き', en:'Bullets', ko:'글머리 기호', 'zh-tw':'項目符號', 'zh-cn':'项目符号', es:'Viñetas', fr:'Puces', pt:'Marcadores', de:'Aufzählung', ar:'تعداد نقطي', th:'หัวข้อจุด', id:'Berpoin', ru:'Маркеры', it:'Elenco puntato', vi:'Dấu đầu dòng' },
+    articlesTbOl:{ ja:'番号つき', en:'Numbered', ko:'번호 목록', 'zh-tw':'編號清單', 'zh-cn':'编号列表', es:'Numerada', fr:'Numérotée', pt:'Numerada', de:'Nummeriert', ar:'تعداد رقمي', th:'ลำดับเลข', id:'Bernomor', ru:'Нумерация', it:'Elenco numerato', vi:'Đánh số' },
+    articlesTbFold:{ ja:'折りたたみ', en:'Collapsible', ko:'접기', 'zh-tw':'摺疊', 'zh-cn':'折叠', es:'Desplegable', fr:'Repliable', pt:'Recolhível', de:'Einklappbar', ar:'قابل للطي', th:'พับเก็บ', id:'Lipat', ru:'Свёрнутый блок', it:'Comprimibile', vi:'Thu gọn' },
+    articlesTbLink:{ ja:'リンク', en:'Link', ko:'링크', 'zh-tw':'連結', 'zh-cn':'链接', es:'Enlace', fr:'Lien', pt:'Link', de:'Link', ar:'رابط', th:'ลิงก์', id:'Tautan', ru:'Ссылка', it:'Link', vi:'Liên kết' },
+    articlesTbImage:{ ja:'画像', en:'Image', ko:'이미지', 'zh-tw':'圖片', 'zh-cn':'图片', es:'Imagen', fr:'Image', pt:'Imagem', de:'Bild', ar:'صورة', th:'รูปภาพ', id:'Gambar', ru:'Картинка', it:'Immagine', vi:'Hình ảnh' },
     footerGuide:{ ja:'読み物', en:'Guides', ko:'읽을거리', 'zh-tw':'閱讀專區', 'zh-cn':'阅读专区', es:'Guías', fr:'Guides', pt:'Guias', de:'Ratgeber', ar:'مقالات', th:'บทความน่าอ่าน', id:'Panduan', ru:'Статьи', it:'Guide', vi:'Bài đọc' },
     footerContact:{ ja:'お問い合わせ', en:'Contact', ko:'문의하기', 'zh-tw':'聯絡我們', 'zh-cn':'联系我们', es:'Contacto', fr:'Contact', pt:'Contato', de:'Kontakt', ar:'اتصل بنا', th:'ติดต่อเรา', id:'Hubungi Kami', ru:'Контакты', it:'Contatti', vi:'Liên hệ' },
     footerCopyright:{ ja:'© アニメップル · All rights reserved.', en:'© Animepple · All rights reserved.', ko:'© Animepple · All rights reserved.', 'zh-tw':'© Animepple · All rights reserved.', 'zh-cn':'© Animepple · All rights reserved.', es:'© Animepple · Todos los derechos reservados.', fr:'© Animepple · Tous droits réservés.', pt:'© Animepple · Todos os direitos reservados.', de:'© Animepple · Alle Rechte vorbehalten.', ar:'© Animepple · جميع الحقوق محفوظة.', th:'© Animepple · สงวนลิขสิทธิ์', id:'© Animepple · Hak cipta dilindungi.', ru:'© Animepple · Все права защищены.', it:'© Animepple · Tutti i diritti riservati.', vi:'© Animepple · Bảo lưu mọi quyền.' },
