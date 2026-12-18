@@ -17,6 +17,15 @@
       }
     })();
   </script>
+  <!-- 総合トップ(/)を開いた時、サービスを選ぶ画面より先に、アニメのホームやメニューが一瞬見えないよう、先に目印を付ける -->
+  <script>
+    (function () {
+      try {
+        var p = location.pathname.replace(/\/+$/, '');
+        if (p === '' && localStorage.getItem('animepple_portal_auto') !== 'anime') document.documentElement.classList.add('boot-portal');
+      } catch (e) {}
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>アニメップル｜グラフでアニメの好みをドンピシャ検索</title>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"アニメップル","alternateName":"Animepple","url":"https://animepple.com/","inLanguage":["ja","en","ko","zh-TW","zh-CN","es","fr","pt","de","ar","th","id","ru","it","vi"],"description":"みんなのレビューグラフでアニメの雰囲気・特徴を可視化し、好みにドンピシャな作品を見つけられるアニメ発見サービス"}</script>
@@ -96,6 +105,32 @@
     .plan-creators-lock-note { font-size:10.5px; color:#ddd; margin:8px 0 0; max-width:220px; }
     body.admin-fullpage .page { padding-bottom:0; }
     .page.active { display:block; }
+    /* [2026-12-18] 総合トップ(/): サービスを選ぶ最初の画面。アニメップル以外にも、ゲームなどを並べていく */
+    html.boot-portal #page-home { display:none; }
+    html.boot-portal #page-portal { display:block; }
+    html.boot-portal #globalBnav, html.boot-portal #bnavCarousel { display:none !important; }
+    html.boot-portal .page { padding-left:0; padding-bottom:0; }
+    .portal-wrap { max-width:920px; margin:0 auto; padding:1.4rem 1rem 2rem; }
+    .portal-head { display:flex; align-items:center; gap:.7rem; margin-bottom:1.8rem; }
+    .portal-mark { display:grid; place-items:center; width:38px; height:38px; border-radius:10px; background:rgba(94,201,122,.14); font-size:1.4rem; }
+    .portal-name { font-size:1.2rem; font-weight:900; letter-spacing:.02em; }
+    .portal-name em { color:var(--brand); font-style:normal; }
+    .portal-hero h1 { margin:0 0 .4rem; font-size:clamp(1.4rem,5vw,2rem); line-height:1.3; font-weight:900; }
+    .portal-hero p { margin:0 0 1.4rem; color:#c2deca; font-size:.92rem; }
+    .portal-grid { display:grid; grid-template-columns:1fr; gap:.9rem; }
+    @media (min-width:640px) { .portal-grid { grid-template-columns:1fr 1fr; } }
+    .portal-card { position:relative; display:flex; flex-direction:column; gap:.6rem; padding:1.3rem; border:1px solid var(--line); border-radius:18px; background:linear-gradient(160deg,var(--card2),var(--card)); color:inherit; transition:border-color .15s, transform .15s; }
+    .portal-card:hover { border-color:var(--brand); transform:translateY(-2px); }
+    .portal-card-icon { display:grid; place-items:center; width:56px; height:56px; border-radius:16px; background:rgba(94,201,122,.14); font-size:1.9rem; }
+    .portal-card h2 { margin:.2rem 0 0; font-size:1.25rem; font-weight:900; color:var(--text); }
+    .portal-card p { margin:0; color:#b6c8bd; font-size:.88rem; line-height:1.65; text-wrap:pretty; }
+    .portal-cta { margin-top:.4rem; display:inline-flex; align-items:center; gap:.35rem; font-weight:800; color:var(--brand); }
+    .portal-badge { position:absolute; top:1rem; right:1rem; padding:.12rem .55rem; border:1px solid; border-radius:999px; font-size:.68rem; font-weight:800; }
+    .portal-badge-last { color:var(--brand); border-color:var(--brand); }
+    .portal-badge-soon { color:#e0b04a; border-color:#e0b04a; }
+    .portal-card.is-soon { opacity:.72; border-style:dashed; cursor:default; }
+    .portal-card.is-soon:hover { border-color:var(--line); transform:none; }
+    .portal-about { margin:1.6rem 0 0; color:var(--muted); font-size:.82rem; line-height:1.8; }
     /* [2026-11-27] ベータ版(release_stage=beta)は小さな構成にする(isBetaSlim)。出すのはホーム・検索・人気・シェア・マイページ・設定。
        それ以外の入口は、グレーアウトせず、そもそも出さない。ボタンは onclick の行き先でまとめて隠し、その他は data-beta-hide を付ける */
     html.beta-slim :is([data-beta-hide], [onclick="nav('gacha')"], [onclick="nav('coin-shop')"], [onclick="nav('daily-quest')"], [onclick="nav('settings-plan')"], [onclick="nav('settings-history')"], [onclick="nav('tip')"], [onclick="nav('customize')"], [onclick="nav('friend-requests')"], [onclick="nav('board')"], [onclick="nav('my-boards')"], [onclick="nav('dm-list')"],
@@ -2900,6 +2935,23 @@
     .art-toc a { color:var(--brand); text-decoration:none; }
     .art-toc a:hover { text-decoration:underline; }
     .art-ed-wrap { position:relative; }
+    /* [2026-11-30] かたまり(段落・見出し・画像)をつかんで動かす取っ手と、置き場所の線 */
+    .art-block-handle { position:absolute; left:2px; z-index:4; width:1.9rem; height:1.9rem; padding:0; border:1px solid var(--line); border-radius:7px; background:var(--bg,#0b1a11); color:var(--muted); font-size:1rem; cursor:grab; touch-action:none; user-select:none; }
+    .art-drop-line { position:absolute; left:2.4rem; right:.6rem; height:4px; z-index:5; border-radius:2px; background:var(--brand); pointer-events:none; }
+    .art-ed-wrap .art-ed-body { padding-left:2.4rem; }
+    .art-ed-body img { user-select:none; -webkit-user-drag:none; }
+    .art-ed-body img.art-img-sel { touch-action:none; }
+    .art-img-tools { flex-wrap:wrap; max-width:100%; }
+    /* 画像の左右寄せ(文章が回り込む)。余白は内側に取るので、50%の画像2枚は横に並ぶ */
+    .art-body img[data-align="left"] { float:left; box-sizing:border-box; margin:0; padding:.3rem .6rem .3rem 0; }
+    .art-body img[data-align="right"] { float:right; box-sizing:border-box; margin:0; padding:.3rem 0 .3rem .6rem; }
+    .art-body h2, .art-body h3, .art-body details, .art-body .art-toc, .art-body div[data-toc] { clear:both; }
+    .art-body ul, .art-body ol, .art-body blockquote { display:flow-root; }
+    .art-body::after { content:""; display:block; clear:both; }
+    @media (max-width:480px) { /* 幅の広い画像は、スマホでは回り込ませない(文章が細くなりすぎる) */
+      .art-body img[data-align][style^="width:6"], .art-body img[data-align][style^="width:7"], .art-body img[data-align][style^="width:8"], .art-body img[data-align][style^="width:9"], .art-body img[data-align][style^="width:100"],
+      .art-body img[data-align][style^="width: 6"], .art-body img[data-align][style^="width: 7"], .art-body img[data-align][style^="width: 8"], .art-body img[data-align][style^="width: 9"], .art-body img[data-align][style^="width: 100"] { float:none; padding:0; margin:.8rem auto; }
+    }
     .art-ed-body img { cursor:grab; }
     .art-ed-body img.art-img-sel { outline:2px solid var(--brand); outline-offset:2px; }
     .art-ed-body div[data-toc] { margin:.8rem 0; padding:.6rem .9rem; border:1px dashed var(--brand); border-radius:10px; color:var(--muted); user-select:none; }
@@ -4395,6 +4447,8 @@ document.addEventListener('DOMContentLoaded', () => {
       <button class="legal-link" onclick="nav('contact')" data-i18n="footerContact">お問い合わせ</button>
       <span style="margin:0 .4rem;">·</span>
       <a class="legal-link" id="footerGuideLink" href="/guide/" data-i18n="footerGuide">読み物</a>
+      <span style="margin:0 .4rem;">·</span>
+      <a class="legal-link" id="footerPortalLink" href="/" onclick="return openPortalFromLink(event)" data-i18n="portalBackToTop">サイトのトップ</a>
     </div>
     <div data-i18n="footerCopyright">© アニメップル · All rights reserved.</div>
   </footer>
@@ -5317,8 +5371,8 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="art-tabs" id="articlesTabs" role="tablist">
         <button type="button" class="art-tab active" role="tab" data-cat="official" data-i18n="articlesTabOfficial">公式</button>
         <button type="button" class="art-tab" role="tab" data-cat="general" data-i18n="articlesTabGeneral">一般</button>
-        <button type="button" class="art-tab" role="tab" data-cat="novel" data-i18n="articlesTabNovel">小説</button>
-        <button type="button" class="art-tab" role="tab" data-cat="manga" data-i18n="articlesTabManga">漫画</button>
+        <button type="button" class="art-tab" role="tab" data-cat="novel" data-i18n="articlesTabNovel" data-beta-hide>小説</button>
+        <button type="button" class="art-tab" role="tab" data-cat="manga" data-i18n="articlesTabManga" data-beta-hide>漫画</button>
       </div>
       <p id="articlesLockedNote" class="art-locked-note" style="display:none;">🔒 <span data-i18n="articlesLockedNote">準備中です。一般・小説・漫画は、クリエイターズの公開と同時に始まります。</span></p>
       <div id="articlesAdminTools" style="display:none;margin:-.4rem 0 1rem;">
@@ -5327,7 +5381,7 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
       <div id="articlesDraftBox" style="display:none;"></div>
       <div id="articlesList" class="art-list"></div>
-      <p id="articlesEmpty" class="art-empty" style="display:none;"><span data-i18n="articlesEmpty">この言語の記事はまだありません。</span> <button type="button" class="art-link-btn" id="articlesShowAllBtn" data-i18n="articlesShowAllLangs" onclick="articlesShowAllLangs()">すべての言語の記事を見る</button></p>
+      <p id="articlesEmpty" class="art-empty" style="display:none;"><span data-i18n="articlesEmpty">この言語の記事はまだありません。</span> <button type="button" class="art-link-btn" id="articlesShowAllBtn" data-beta-hide data-i18n="articlesShowAllLangs" onclick="articlesShowAllLangs()">すべての言語の記事を見る</button></p>
     </div>
     <article id="articleView" style="display:none;">
       <button type="button" class="art-link-btn" onclick="nav('articles')">← <span data-i18n="articlesBackToList">記事一覧へ</span></button>
@@ -5362,8 +5416,8 @@ document.addEventListener('DOMContentLoaded', () => {
         <span data-i18n="articlesRestored">前回の書きかけを戻しました。</span>
         <button type="button" class="art-link-btn" id="articleDiscardBtn" data-i18n="articlesDiscard">書きかけを捨てる</button>
       </div>
-      <label class="art-ed-label" data-i18n="articlesLblLang">記事の言語(この言語を使う人にだけ一覧に出ます。翻訳はされません)</label>
-      <select id="articleEdLang" class="art-ed-input"></select>
+      <label class="art-ed-label" data-beta-hide data-i18n="articlesLblLang">記事の言語(この言語を使う人にだけ一覧に出ます。翻訳はされません)</label>
+      <select id="articleEdLang" class="art-ed-input" data-beta-hide></select>
       <div id="articleEdCategoryWrap">
         <label class="art-ed-label">カテゴリ(記事の広場のどのタブに出すか。管理者だけが選べます)</label>
         <select id="articleEdCategory" class="art-ed-input">
@@ -5401,6 +5455,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <span class="art-tb-sep"></span>
         <button type="button" data-cmd="justifyLeft" title="左寄せ" data-i18n="articlesTbLeft">左寄せ</button>
         <button type="button" data-cmd="justifyCenter" title="中央寄せ" data-i18n="articlesTbCenter">中央寄せ</button>
+        <button type="button" data-cmd="justifyRight" title="右寄せ" data-i18n="articlesTbRight">右寄せ</button>
         <button type="button" data-cmd="insertUnorderedList" title="箇条書き" data-i18n="articlesTbUl">箇条書き</button>
         <button type="button" data-cmd="insertOrderedList" title="番号つき" data-i18n="articlesTbOl">番号つき</button>
         <button type="button" id="articleTocBtn" title="目次" data-i18n="articlesToc">目次</button>
@@ -5409,10 +5464,14 @@ document.addEventListener('DOMContentLoaded', () => {
         <button type="button" id="articleImageBtn" title="画像" data-i18n="articlesTbImage">画像</button>
         <input type="file" id="articleImageFile" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;">
       </div>
+      <p class="art-ed-hint" data-i18n="articlesEdHint">左の ⠿ をつかむと、段落・見出し・画像を好きな順番に動かせます。画像はつかんで左右に置くと、文章が回り込みます。</p>
       <div id="articleEdWrap" class="art-ed-wrap">
+        <button type="button" id="articleBlockHandle" class="art-block-handle" style="display:none;" aria-label="move">⠿</button>
+        <div id="articleDropLine" class="art-drop-line" style="display:none;"></div>
         <div id="articleEdBody" class="art-ed-body art-body" contenteditable="true" spellcheck="true"></div>
         <div id="articleImgTools" class="art-img-tools" style="display:none;">
           <button type="button" data-w="25">25%</button><button type="button" data-w="50">50%</button><button type="button" data-w="75">75%</button><button type="button" data-w="100">100%</button>
+          <button type="button" data-align="left" data-i18n="articlesTbLeft">左寄せ</button><button type="button" data-align="center" data-i18n="articlesTbCenter">中央寄せ</button><button type="button" data-align="right" data-i18n="articlesTbRight">右寄せ</button>
           <button type="button" data-move="up" title="↑">↑</button><button type="button" data-move="down" title="↓">↓</button>
           <button type="button" data-act="remove" title="🗑">🗑</button>
         </div>
@@ -5772,6 +5831,80 @@ document.addEventListener('DOMContentLoaded', () => {
       </select>
     </div>
     <div id="myFavoritesFullList" class="mypage-fav-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     PAGE: 総合トップ（最初の画面。使うサービスを選ぶ）
+     サービスを増やす時は、.portal-grid にカードを足す。ゲームを公開したら PORTAL_GAMES_URL に入口のパスを入れる
+═══════════════════════════════════ -->
+<div class="page" id="page-portal">
+  <div class="portal-wrap">
+    <div class="portal-head">
+      <span class="portal-mark" aria-hidden="true">🍎</span>
+      <span class="portal-name">animepple<em>.com</em></span>
+    </div>
+    <section class="portal-hero">
+      <h1 data-i18n="portalTitle">どれを使いますか？</h1>
+      <p data-i18n="portalLead">好きなサービスを選んでください。</p>
+    </section>
+    <div class="portal-grid">
+      <a class="portal-card" id="portalCardAnime" href="/animepple" onclick="return choosePortalService('anime', event)">
+        <span class="portal-badge portal-badge-last" id="portalLastBadge" style="display:none;" data-i18n="portalLast">前回の利用</span>
+        <span class="portal-card-icon" aria-hidden="true">🍎</span>
+        <h2 data-i18n="portalAnimeName">アニメップル</h2>
+        <p data-i18n="portalAnimeDesc">みんなのレビューをグラフにして、好みにドンピシャなアニメを見つけるサービス。</p>
+        <span class="portal-cta"><span data-i18n="portalAnimeCta">アニメップルを開く</span> <span aria-hidden="true">›</span></span>
+      </a>
+      <a class="portal-card is-soon" id="portalCardGames" aria-disabled="true" onclick="return choosePortalService('games', event)">
+        <span class="portal-badge portal-badge-soon" id="portalGamesSoon" data-i18n="portalSoon">準備中</span>
+        <span class="portal-card-icon" aria-hidden="true">🎮</span>
+        <h2 data-i18n="portalGamesName">ゲーム</h2>
+        <p data-i18n="portalGamesDesc">ブラウザですぐ遊べるゲームを用意していきます。</p>
+        <span class="portal-cta" id="portalGamesCta" style="display:none;"><span data-i18n="portalGamesCta">ゲームを見る</span> <span aria-hidden="true">›</span></span>
+      </a>
+    </div>
+    <p class="portal-about" data-i18n="portalAbout">animepple.com は、アニメ発見サービス「アニメップル」と、遊べるゲームをまとめた総合サイトです。</p>
+  </div>
+  <footer class="footer">
+    <div style="margin-bottom:.5rem;">
+      <button class="legal-link" onclick="nav('terms')" data-i18n="footerTerms">利用規約</button>
+      <span style="margin:0 .4rem;">·</span>
+      <button class="legal-link" onclick="nav('privacy')" data-i18n="footerPrivacy">プライバシーポリシー</button>
+      <span style="margin:0 .4rem;">·</span>
+      <button class="legal-link" onclick="nav('contact')" data-i18n="footerContact">お問い合わせ</button>
+      <span style="margin:0 .4rem;">·</span>
+      <a class="legal-link" href="/guide/" data-i18n="footerGuide">読み物</a>
+    </div>
+    <div data-i18n="footerCopyright">© アニメップル · All rights reserved.</div>
+  </footer>
+</div>
+
+<!-- 書いた記事（専用ページ） -->
+<div class="page" id="page-my-articles">
+  <header class="hdr">
+    <div class="hdr-inner">
+      <button class="back-btn" data-i18n="btnBack" onclick="navBack()">← 戻る</button>
+      <div class="hdr-right">
+        <span class="logo" onclick="nav('home')">アニメ<em>ップル</em></span>
+        <button class="lang-current-btn" onclick="openLang()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18"/></svg>
+          <span class="lang-code-label">JP</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div style="padding:1rem;">
+    <h2 style="font-size:1rem;color:#dff0e6;margin:0 0 1rem;" data-i18n="mypageArticlesTitle">書いた記事</h2>
+    <div style="display:flex;gap:.5rem;margin-bottom:.8rem;flex-wrap:wrap;">
+      <input id="myArticlesSearchInput" type="search" placeholder="タイトルで検索…" data-i18n="favSearchPlaceholder"
+        style="flex:1;min-width:140px;padding:.55rem .8rem;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:#dff0e6;font-size:.85rem;box-sizing:border-box;" />
+      <select id="myArticlesSortSelect" class="rl-filter-btn" style="width:auto;flex-shrink:0;">
+        <option value="new" data-i18n="sortFavNew">新しい順</option>
+        <option value="old" data-i18n="sortFavOld">古い順</option>
+      </select>
+    </div>
+    <div id="myArticlesList"></div>
   </div>
 </div>
 
@@ -7973,6 +8106,12 @@ document.addEventListener('DOMContentLoaded', () => {
         <span class="mypage-menu-row-count" id="menuCountFavorites"></span>
         <span class="mypage-menu-row-arrow">›</span>
       </button>
+      <button class="mypage-menu-row" type="button" id="mypageArticlesRow" style="display:none;" onclick="nav('my-articles')">
+        <span class="mypage-menu-row-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+        <span class="mypage-menu-row-label" data-i18n="mypageArticlesTitle">書いた記事</span>
+        <span class="mypage-menu-row-count" id="menuCountArticles"></span>
+        <span class="mypage-menu-row-arrow">›</span>
+      </button>
       <button class="mypage-menu-row" data-beta-hide onclick="nav('my-boards')">
         <span class="mypage-menu-row-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
         <span class="mypage-menu-row-label" data-i18n="myBoardsTitle">参加中の掲示板</span>
@@ -8186,6 +8325,10 @@ document.addEventListener('DOMContentLoaded', () => {
   <button class="bnav-item" id="bnav-settings" onclick="nav('settings')">
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.17V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 8 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.6 15a1.65 1.65 0 0 0-1.51-1H2a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 3.6 8.6a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 8 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.31.22.65.22 1a1.65 1.65 0 0 0 1.51 1H22a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     <span data-i18n="navSettings">設定</span>
+  </button>
+  <button class="bnav-item" id="bnav-portal" onclick="nav('portal')">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span data-i18n="portalBackToTop">サイトのトップ</span>
   </button>
   <div class="bnav-tip">
     <p class="bnav-tip-title" data-i18n="bnavTipTitle">レビューで作品を育てる</p>
@@ -8947,6 +9090,12 @@ document.addEventListener('DOMContentLoaded', () => {
       async listDrafts() {
         if(!sb) return [];
         const { data } = await sb.from('articles').select('id,slug,lang,category,title,description,published_at,author_id,author_name,like_count,view_count').eq('status', 'draft').order('updated_at', { ascending: false }).limit(100);
+        return data || [];
+      },
+      // 本人が書いた記事(公開・下書き)。下書きは本人にだけ読める(RLS)
+      async listMine(userId) {
+        if(!sb || !userId) return [];
+        const { data } = await sb.from('articles').select('id,slug,lang,category,title,description,status,published_at,author_id,author_name,like_count,view_count').eq('author_id', userId).order('updated_at', { ascending: false }).limit(100);
         return data || [];
       },
       async getBySlug(slug) {
@@ -10906,7 +11055,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.documentElement.classList.toggle('beta-slim', isBetaSlim()); // 公開段階を読み込むまでは、安全側(ベータ版)で隠しておく
 
   const STATIC_PAGE_PATHS = {
-    home: '/',
+    portal: '/',          // 総合トップ(最初の画面)
+    home: '/animepple',   // アニメップルのホーム(以前は '/')
     search: '/search',
     popular: '/popular',
     gacha: '/gacha',
@@ -10916,6 +11066,7 @@ document.addEventListener('DOMContentLoaded', () => {
     mypage: '/mypage',
     'my-reviews': '/mypage/reviews',
     'my-favorites': '/mypage/favorites',
+    'my-articles': '/mypage/articles',
     'my-boards': '/mypage/boards',
     'my-blocks': '/mypage/blocks',
     'my-icons': '/mypage/icons',
@@ -11021,7 +11172,8 @@ document.addEventListener('DOMContentLoaded', () => {
     m = rel.match(/^\/dm\/([0-9a-fA-F-]{36})(?:\/.*)?$/);
     if(m) return { page:'dm', animeId: m[1] };
 
-    if(STATIC_PATH_TO_PAGE[rel] !== undefined) return { page: STATIC_PATH_TO_PAGE[rel], animeId: null };
+    const relTrimmed = rel.length > 1 ? rel.replace(/\/+$/, '') : rel; // 末尾の「/」は、あってもなくても同じページ
+    if(STATIC_PATH_TO_PAGE[relTrimmed] !== undefined) return { page: STATIC_PATH_TO_PAGE[relTrimmed], animeId: null };
     return null;
   }
   // タイトルが後から判明した時（非同期取得など）に、URLのスラッグ部分だけ静かに補正する（アニメページのみ）
@@ -11116,12 +11268,47 @@ document.addEventListener('DOMContentLoaded', () => {
     window._boardSyncVh();
   })();
 
+  // 総合トップ(/): 使うサービスを選ぶ最初の画面
+  const DEFAULT_DOC_TITLE = document.title;
+  const PORTAL_LAST_KEY = 'animepple_portal_last';  // 前回選んだサービス(カードに「前回の利用」を出す)
+  const PORTAL_AUTO_KEY = 'animepple_portal_auto';  // 'anime' が入っていると、選ぶ画面を飛ばして直接アニメップルを開く(画面からは設定しない。テスト・開発用)
+  const PORTAL_GAMES_URL = '';                      // ゲームを公開したら、入口のパス(例: '/games/')を入れる。空の間は「準備中」の表示
+  function portalStorageGet(key) { try { return localStorage.getItem(key); } catch(_) { return null; } }
+  function renderPortal() {
+    document.getElementById('portalLastBadge').style.display = portalStorageGet(PORTAL_LAST_KEY) === 'anime' ? '' : 'none';
+    const ready = !!PORTAL_GAMES_URL;
+    const games = document.getElementById('portalCardGames');
+    games.classList.toggle('is-soon', !ready);
+    if(ready) { games.setAttribute('href', PORTAL_GAMES_URL); games.removeAttribute('aria-disabled'); }
+    else { games.removeAttribute('href'); games.setAttribute('aria-disabled', 'true'); }
+    document.getElementById('portalGamesSoon').style.display = ready ? 'none' : '';
+    document.getElementById('portalGamesCta').style.display = ready ? '' : 'none';
+  }
+  // 新しいタブで開く操作(Ctrl・Command・Shift・真ん中のボタン)は、ふつうのリンクのまま動かす
+  function portalPlainClick(ev) { return !(ev && (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button > 0)); }
+  function choosePortalService(id, ev) {
+    if(!portalPlainClick(ev)) return true;
+    if(id === 'anime') {
+      try { localStorage.setItem(PORTAL_LAST_KEY, 'anime'); } catch(_) {}
+      nav('home');
+      return false;
+    }
+    return !!PORTAL_GAMES_URL; // ゲームは、公開するまでは何も起きない
+  }
+  function openPortalFromLink(ev) {
+    if(!portalPlainClick(ev)) return true;
+    nav('portal');
+    return false;
+  }
+  window.choosePortalService = choosePortalService;
+  window.openPortalFromLink = openPortalFromLink;
+
   function nav(page, animeId, opts) {
     opts = opts || {};
     // ベータ版で出さないページは、ブックマークや古いリンクで開かれたら、ホームに戻す
     if(isBetaSlim() && BETA_HIDDEN_PAGES.includes(page)) {
       page = 'home'; animeId = null;
-      try { history.replaceState({ page: 'home', animeId: null }, '', BASE_PATH + '/'); } catch(_) {}
+      try { history.replaceState({ page: 'home', animeId: null }, '', BASE_PATH + STATIC_PAGE_PATHS.home); } catch(_) {}
     }
     // アニメページを離れる時は、グッズカルーセルの自動送りタイマーを止めておく（残留動作の防止）
     if (currentPage === 'anime' && page !== 'anime') {
@@ -11148,6 +11335,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     // 「他ユーザーのマイページ」は専用ページを持たず、マイページのDOMを閲覧専用モードで再利用する
     const domPage = (page === 'user') ? 'mypage' : page;
+    document.documentElement.classList.remove('boot-portal'); // 起動直後の仮の表示を終える(以後は通常の表示の切り替え)
     document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
     document.getElementById('page-'+domPage).classList.add('active');
     if(typeof updateStickyOffsets === 'function') updateStickyOffsets();
@@ -11175,15 +11363,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if (abc && page !== 'user') abc.classList.add('active');
     // 管理者ページ・企業向けプレビューページはフルページ表示（ナビを隠す）
     const globalNav = document.getElementById('globalBnav');
-    if (globalNav) globalNav.style.display = (page === 'admin' || page === 'partner') ? 'none' : '';
+    if (globalNav) globalNav.style.display = (page === 'admin' || page === 'partner' || page === 'portal') ? 'none' : '';
     const globalNavCarousel = document.getElementById('bnavCarousel');
-    if (globalNavCarousel) globalNavCarousel.style.display = (page === 'admin' || page === 'partner' || page === 'anime') ? 'none' : '';
+    if (globalNavCarousel) globalNavCarousel.style.display = (page === 'admin' || page === 'partner' || page === 'anime' || page === 'portal') ? 'none' : '';
     // アニメページ限定（スマホのみ）：通常のボトムナビの代わりに
     // 「ホーム／レビューをする／レビューを見る／掲示板」の専用4項目ナビを出す
     const animeMobileBnav = document.getElementById('animeMobileBnav');
     if (animeMobileBnav) animeMobileBnav.style.display = (page === 'anime') ? '' : 'none';
-    document.body.classList.toggle('admin-fullpage', page === 'admin' || page === 'partner');
+    document.body.classList.toggle('admin-fullpage', page === 'admin' || page === 'partner' || page === 'portal'); // メニューの分の余白を取らない
     document.body.classList.toggle('page-anime-active', page === 'anime');
+    if(page === 'portal') document.title = t('portalDocTitle');
+    else if(currentPage === 'portal') document.title = DEFAULT_DOC_TITLE; // 総合トップのタイトルを、他のページに持ち越さない
     currentPage = page;
     currentAnimeId = animeId || null;
     updateBoardSidebarAd(); // [追加] 掲示板系ページかどうかで広告枠の表示を切り替える
@@ -11204,6 +11394,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const backBtn = document.getElementById('mypageBackBtn');
     if(backBtn) backBtn.style.display = (page === 'user') ? '' : 'none';
+    if (page==='portal') renderPortal();
     if (page==='home')   renderHome().catch(console.error);
     if (page==='articles') renderArticlesPage(animeId).catch(console.error);
     if (page==='anime'&&animeId)  { renderAnimePage(animeId); }
@@ -11235,6 +11426,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
     }
+    if (page==='my-articles') renderMyArticlesPage().catch(console.error); // ログインの確認は中で行う
     if (page==='my-favorites') {
       // 認証状態が確定してからレンダリング（initAuthが非同期のため）
       if(_currentUser) {
@@ -21624,7 +21816,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if(ok) out.push('font-size:' + val);
           }
         }
-        else if(prop === 'text-align' && /^(left|center|right)$/.test(val)) out.push('text-align:' + val);
+        else if(prop === 'text-align' && /^(left|center|right)$/.test(val)) out.push('text-align:' + val); // 見出し・段落の寄せ
       });
       return out.join(';');
     };
@@ -21655,6 +21847,8 @@ document.addEventListener('DOMContentLoaded', () => {
           // 画像の大きさは、本文の幅に対する割合(5〜100%)だけ許可する(画面の大きさが変わっても、はみ出さない)
           const wm = /(?:^|;)\s*width\s*:\s*(\d{1,3}(?:\.\d+)?)%\s*(?:;|$)/i.exec(node.getAttribute('style') || '');
           if(wm) el.setAttribute('style', 'width:' + Math.min(100, Math.max(5, Math.round(parseFloat(wm[1])))) + '%');
+          const align = node.getAttribute('data-align'); // 左右寄せ(回り込み)・中央
+          if(align === 'left' || align === 'center' || align === 'right') el.setAttribute('data-align', align);
           dst.appendChild(el);
           return;
         }
@@ -21721,10 +21915,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // 作成者の表示名とアイコン。アカウントがある記事はprofiles_publicの名前・アイコン、
   // 運営の公式記事(author_idなし)は「アニメップル運営」と丸いロゴ
   function articleAuthorInfo(a, authorMap) {
+    const official = a.category === 'official' || (!a.author_id && a.author_name === 'アニメップル運営');
+    if(official) return { id: null, name: t('articlesOfficialAuthor'), avatarUrl: null, initial: 'A' };
     const p = a.author_id && authorMap ? authorMap[a.author_id] : null;
-    const official = !a.author_id && (a.category === 'official' || a.author_name === 'アニメップル運営');
-    const name = official ? t('articlesOfficialAuthor') : ((p && p.username) || a.author_name || '');
-    return { id: a.author_id || null, name, avatarUrl: p && p.avatar_url || null, initial: official ? 'A' : (name.slice(0, 1) || '?') };
+    const name = (p && p.username) || a.author_name || '';
+    return { id: a.author_id || null, name, avatarUrl: p && p.avatar_url || null, initial: name.slice(0, 1) || '?' };
   }
   function articleAuthorHtml(a, authorMap, linked) {
     const info = articleAuthorInfo(a, authorMap);
@@ -21811,6 +22006,8 @@ document.addEventListener('DOMContentLoaded', () => {
       let drafts = [];
       try { drafts = await db.articles.listDrafts(); } catch(_) {}
       drafts = drafts.filter(a => a.category === _articlesTab);
+      // ベータ版は日本語だけ。非公開にした他の言語の公式記事は、管理者の下書き欄にも出さない(消さない)
+      if(isBetaSlim()) drafts = drafts.filter(a => a.lang === 'ja');
       draftBox.style.display = drafts.length ? '' : 'none';
       const draftAuthors = await articleAuthorMapFor(drafts);
       draftBox.innerHTML = drafts.length ? `<h3 style="margin:.2rem 0 .5rem;font-size:.9rem;color:var(--muted);">${escapeHtml(t('articlesDrafts'))}</h3><div class="art-list">${drafts.map(a => articleCardHtml(a, true, draftAuthors)).join('')}</div>` : '';
@@ -21922,6 +22119,54 @@ document.addEventListener('DOMContentLoaded', () => {
     $('articleNextBox').style.display = '';
   }
 
+  // 「書いた記事」。マイページの行は、記事を書ける人(管理者、またはクリエイターズ公開後の利用者)か、
+  // すでに記事がある人にだけ出す(ベータ版で書けない利用者には出さない)。行を押すと専用ページ(/mypage/articles)
+  let _mypageArticlesSeq = 0;
+  async function renderMypageArticles(isOwnPage, profile) {
+    const row = document.getElementById('mypageArticlesRow'), count = document.getElementById('menuCountArticles');
+    const seq = ++_mypageArticlesSeq;
+    row.style.display = 'none'; count.textContent = '';
+    if(!isOwnPage || !_currentUser) return;
+    let rows = [];
+    try { rows = await db.articles.listMine(_currentUser.id); } catch(e) { console.warn('my articles load failed:', e); }
+    if(seq !== _mypageArticlesSeq) return; // 読み込み中に、別の人のページを開いた
+    if(!rows.length && !profile?.is_admin && isCreatorsLocked()) return;
+    row.style.display = '';
+    count.textContent = rows.length ? String(rows.length) : '';
+  }
+
+  let _myArticles = [], _myArticlesSeq = 0;
+  async function renderMyArticlesPage() {
+    const list = document.getElementById('myArticlesList');
+    if(!list) return;
+    const seq = ++_myArticlesSeq;
+    const user = await ensureArticleUser();
+    if(!user) { _myArticles = []; list.innerHTML = `<p style="color:var(--muted);">${escapeHtml(t('loginRequired'))}</p>`; return; }
+    list.innerHTML = `<p style="color:var(--muted);">${escapeHtml(t('loadingLabel'))}</p>`;
+    let rows = [];
+    try { rows = await db.articles.listMine(user.id); } catch(e) { console.warn('my articles load failed:', e); }
+    if(seq !== _myArticlesSeq) return;
+    _myArticles = rows;
+    drawMyArticles();
+  }
+  // タイトルの検索と並び替え。読み込んだ一覧の中で行う
+  function drawMyArticles() {
+    const $ = (id) => document.getElementById(id);
+    const list = $('myArticlesList');
+    const word = $('myArticlesSearchInput').value.trim().toLowerCase();
+    const rows = _myArticles.filter(a => String(a.title || '').toLowerCase().includes(word));
+    if($('myArticlesSortSelect').value === 'old') rows.reverse(); // listMine は更新が新しい順
+    const empty = (icon, key) => `<div class="mypage-empty-state"><div class="mypage-empty-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></div><p>${escapeHtml(t(key))}</p></div>`;
+    if(!_myArticles.length) { list.innerHTML = empty('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', 'mypageArticlesEmpty'); return; }
+    if(!rows.length) { list.innerHTML = empty('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>', 'mypageArticlesNoMatch'); return; }
+    // 記事の広場と同じカード。自分の記事なので、書いた人の名前は出さない
+    list.innerHTML = `<div class="art-list">${rows.map(a => articleCardHtml({ ...a, author_id: null, author_name: '', category: 'mine' }, a.status === 'draft', {})).join('')}</div>`;
+    list.querySelectorAll('.art-card').forEach(btn => btn.addEventListener('click', () => { nav('articles', btn.dataset.slug); window.scrollTo(0, 0); }));
+  }
+  document.getElementById('myArticlesSearchInput')?.addEventListener('input', () => drawMyArticles());
+  document.getElementById('myArticlesSortSelect')?.addEventListener('change', () => drawMyArticles());
+  window.renderMyArticlesPage = renderMyArticlesPage;
+
   // 目次: 本文に目次の差し込み位置(<div data-toc="1">)があれば、大見出し・小見出しから目次を作る。
   // 見出しが無ければ差し込み位置ごと消す。目次の項目を押すと、その見出しまでスクロールする
   function renderArticleToc(root) {
@@ -21953,6 +22198,30 @@ document.addEventListener('DOMContentLoaded', () => {
     if(handle) handle.style.display = 'none';
     document.querySelectorAll('#articleEdBody img.art-img-sel').forEach(x => x.classList.remove('art-img-sel'));
   }
+  // 本文の直下を「かたまり」の並びにそろえる(裸の文字や画像は、段落に入れる)
+  function articleBlocks(body) {
+    const BLOCK = /^(P|H2|H3|UL|OL|BLOCKQUOTE|DIV|DETAILS|HR)$/;
+    let wrapper = null;
+    [...body.childNodes].forEach(n => {
+      if(n.nodeType === 1 && BLOCK.test(n.tagName)) { wrapper = null; return; }
+      if(n.nodeType === 3 && !n.nodeValue.trim()) return;
+      if(!wrapper) { wrapper = document.createElement('p'); body.insertBefore(wrapper, n); }
+      wrapper.appendChild(n);
+    });
+    return [...body.children];
+  }
+  // 中身がその画像だけの段落(無ければ null)
+  function articleImageOnlyBlock(body, img) {
+    let blk = img;
+    while(blk.parentNode && blk.parentNode !== body) blk = blk.parentNode;
+    return blk !== img && !blk.textContent.trim() && blk.querySelectorAll('img').length === 1 ? blk : null;
+  }
+  // 画像を左右に寄せる時、幅が広すぎると回り込めないので50%にする
+  function setArticleImageAlign(img, align) {
+    img.setAttribute('data-align', align);
+    if(align !== 'center' && !(parseFloat(img.style.width) <= 70)) img.style.width = '50%';
+  }
+
   // 画像を、本文の中で1つ上(dir=-1)・1つ下(dir=1)の段落へ動かす。文章の途中にある画像は、まず自分だけの段落に出す
   function moveArticleImage(body, img, dir, after) {
     let blk = img;
@@ -22016,7 +22285,7 @@ document.addEventListener('DOMContentLoaded', () => {
     flushArticleAutosave(); // 前に開いていた編集内容は、中身を入れ替える前に保存する
     _articleAutosaveKey = null;
     _articleEditPerm = perm;
-    $('articleEdCategoryWrap').style.display = perm.admin ? '' : 'none';
+    $('articleEdCategoryWrap').style.display = 'none'; // カテゴリは選ばせない(欄は残してある)
     $('articleImageBtn').classList.toggle('art-tb-locked', !perm.images);
     $('articleImageBtn').title = perm.images ? '画像' : '🔒 ' + t('articlesImageCreatorsOnly');
     $('articleTocBtn').title = t('articlesTocInsert');
@@ -22031,11 +22300,12 @@ document.addEventListener('DOMContentLoaded', () => {
     $('articleEdHeading').textContent = article ? t('articlesEditHeading') : t('articlesWriteHeading');
     $('articleEdLang').innerHTML = LANGS.map(l => `<option value="${l.code}">${escapeHtml(l.native)}</option>`).join('');
     $('articleEdLang').value = (article && article.lang) || currentLang;
-    $('articleEdCategory').value = (article && article.category) || (perm.admin ? _articlesTab : 'general');
+    $('articleEdCategory').value = (article && article.category) || (perm.admin ? 'official' : 'general'); // 管理者の記事は公式、ほかの人は一般
     $('articleEdTitle').value = article ? article.title : '';
     $('articleEdDesc').value = article ? (article.description || '') : '';
     const loaded = article ? sanitizeArticleHtml(article.body_html, { imgPrefix: perm.images ? articleImgPrefix() : [] }) : '<p><br></p>';
     setArticleEditorBody(loaded);
+    $('articleBlockHandle').style.display = 'none';
     _articleSavedRange = null; // 前の記事の選択範囲(もう無い場所)に、目次や画像が入らないようにする
     hideArticleImgTools();
     const hadImages = article && /<img/i.test(article.body_html || '') && !/<img/i.test(loaded);
@@ -22091,7 +22361,6 @@ document.addEventListener('DOMContentLoaded', () => {
       $('articleEdTitle').value = String(saved.t || '');
       $('articleEdDesc').value = String(saved.d || '');
       if(saved.l) $('articleEdLang').value = saved.l;
-      if(saved.c) $('articleEdCategory').value = saved.c;
       setArticleEditorBody(sanitizeArticleHtml(saved.b, { imgPrefix: _articleEditPerm && _articleEditPerm.images ? articleImgPrefix() : [] }));
     }
     $('articleEdRestoreNote').style.display = restore ? '' : 'none';
@@ -22113,6 +22382,7 @@ document.addEventListener('DOMContentLoaded', () => {
     box.innerHTML = '';
     if(!on) return;
     hideArticleImgTools();
+    $('articleBlockHandle').style.display = 'none';
     const v = articleEditorValues();
     box.innerHTML = `<h1 class="art-title">${escapeHtml(v.t.trim())}</h1><div class="art-body">${v.b}</div>`;
     renderArticleToc(box.querySelector('.art-body'));
@@ -22228,8 +22498,10 @@ document.addEventListener('DOMContentLoaded', () => {
       imgHandle.style.display = ''; imgTools.style.display = '';
       imgHandle.style.left = (r.right - w.left - 9) + 'px';
       imgHandle.style.top = (r.bottom - w.top - 9) + 'px';
-      imgTools.style.left = Math.max(0, r.left - w.left) + 'px';
-      imgTools.style.top = Math.max(0, r.top - w.top - 38) + 'px';
+      imgTools.style.left = '0px';
+      imgTools.style.left = Math.max(0, Math.min(r.left - w.left, w.width - imgTools.offsetWidth)) + 'px';
+      const above = r.top - w.top - imgTools.offsetHeight - 4; // 上に場所が無ければ、画像の下に出す(画像に重ねない)
+      imgTools.style.top = (above >= 0 ? above : r.bottom - w.top + 12) + 'px';
     };
     const selectImg = (img) => {
       body.querySelectorAll('img.art-img-sel').forEach(x => x.classList.remove('art-img-sel'));
@@ -22238,8 +22510,9 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     body.addEventListener('click', (e) => { selectImg(e.target.tagName === 'IMG' ? e.target : null); });
     window.addEventListener('resize', placeImgTools);
-    body.addEventListener('dragend', () => setTimeout(placeImgTools, 0));
-    body.addEventListener('dragstart', (e) => { if(e.target && e.target.tagName === 'IMG') hideArticleImgTools(); });
+    // ブラウザ標準のドラッグは使わず、下の自前のドラッグ(指でも動く)にそろえる
+    body.addEventListener('dragstart', (e) => e.preventDefault());
+    body.addEventListener('mousedown', (e) => { if(e.target.tagName === 'IMG') e.preventDefault(); });
     body.addEventListener('input', () => { if(selImg) placeImgTools(); });
     const setImgWidth = (pct) => { if(selImg) { selImg.style.width = Math.min(100, Math.max(5, Math.round(pct))) + '%'; placeImgTools(); } };
     imgTools.addEventListener('mousedown', (e) => { if(e.target.closest('button')) e.preventDefault(); });
@@ -22247,6 +22520,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const b = e.target.closest('button');
       if(!b || !selImg) return;
       if(b.dataset.w) setImgWidth(Number(b.dataset.w));
+      else if(b.dataset.align) { setArticleImageAlign(selImg, b.dataset.align); placeImgTools(); }
       else if(b.dataset.act === 'remove') {
         const blk = selImg.parentNode === body ? selImg : selImg.closest('p');
         selImg.remove();
@@ -22264,6 +22538,82 @@ document.addEventListener('DOMContentLoaded', () => {
       const onUp = () => { imgHandle.removeEventListener('pointermove', onMove); imgHandle.removeEventListener('pointerup', onUp); imgHandle.removeEventListener('pointercancel', onUp); };
       imgHandle.addEventListener('pointermove', onMove); imgHandle.addEventListener('pointerup', onUp); imgHandle.addEventListener('pointercancel', onUp);
     });
+    // かたまり(段落・見出し・画像・箇条書きなど)を、取っ手 ⠿ でつかんで好きな順番へ。画像は直接つかんで、左右に置くと回り込む
+    const handle = $('articleBlockHandle'), line = $('articleDropLine');
+    let handleBlock = null;
+    const blockOf = (node) => {
+      while(node && node.parentNode !== body) node = node.parentNode;
+      return node && node.nodeType === 1 ? node : null;
+    };
+    const showHandle = (blk) => {
+      handleBlock = blk;
+      if(!blk || !body.contains(blk)) { handle.style.display = 'none'; return; }
+      handle.style.display = '';
+      handle.style.top = (blk.getBoundingClientRect().top - wrap.getBoundingClientRect().top) + 'px';
+    };
+    body.addEventListener('mousemove', (e) => { if(e.target !== body) showHandle(blockOf(e.target)); });
+    body.addEventListener('click', (e) => { if(e.target !== body) showHandle(blockOf(e.target)); });
+    body.addEventListener('input', () => { const sel = window.getSelection(); showHandle(sel.rangeCount ? blockOf(sel.anchorNode) : null); });
+    const beginDrag = (start, blk, img) => {
+      let x = start.clientX, y = start.clientY, ref = null, moved = false;
+      const update = () => {
+        const others = articleBlocks(body).filter(b => b !== blk);
+        ref = others.find(b => { const r = b.getBoundingClientRect(); return y < r.top + r.height / 2; }) || null;
+        const last = others[others.length - 1];
+        const at = ref ? ref.getBoundingClientRect().top : (last ? last.getBoundingClientRect().bottom : body.getBoundingClientRect().top);
+        line.style.display = '';
+        line.style.top = (at - wrap.getBoundingClientRect().top - 2) + 'px';
+      };
+      const scroller = setInterval(() => { // 画面の端まで引いたら、本文を送る
+        if(!moved) return;
+        const step = y < 170 ? -14 : (y > window.innerHeight - 170 ? 14 : 0);
+        if(step) { window.scrollBy(0, step); update(); }
+      }, 30);
+      const onMove = (ev) => {
+        x = ev.clientX; y = ev.clientY;
+        if(!moved && Math.hypot(x - start.clientX, y - start.clientY) < 6) return;
+        moved = true;
+        ev.preventDefault();
+        hideArticleImgTools(); handle.style.display = 'none';
+        update();
+      };
+      const onUp = (ev) => {
+        clearInterval(scroller);
+        window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp);
+        line.style.display = 'none';
+        if(!moved || ev.type === 'pointercancel') return;
+        let target = blk;
+        if(img) {
+          if(!target) { // 文章の途中にある画像は、まず自分だけの段落にする
+            target = document.createElement('p');
+            body.insertBefore(target, blockOf(img));
+            target.appendChild(img);
+          }
+          if(Math.abs(x - start.clientX) > 60) { // 横にも大きく動かした時だけ、寄せを変える
+            const r = body.getBoundingClientRect(), at = (x - r.left) / r.width;
+            setArticleImageAlign(img, at < .4 ? 'left' : (at > .6 ? 'right' : 'center'));
+          }
+        }
+        body.insertBefore(target, ref && ref.parentNode === body ? ref : null);
+        if(img) selectImg(img);
+        showHandle(target);
+      };
+      window.addEventListener('pointermove', onMove, { passive: false });
+      window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
+    };
+    handle.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      articleBlocks(body);
+      if(handleBlock && body.contains(handleBlock)) beginDrag(e, handleBlock, null);
+    });
+    body.addEventListener('pointerdown', (e) => {
+      const img = e.target;
+      if(img.tagName !== 'IMG') return;
+      if(e.pointerType === 'mouse' ? e.button !== 0 : !img.classList.contains('art-img-sel')) return; // 指は、一度押して選んでから動かす
+      articleBlocks(body);
+      beginDrag(e, articleImageOnlyBlock(body, img), img);
+    });
+
     $('articleImageFile').addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       e.target.value = '';
@@ -22315,6 +22665,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if(bodyHtml.length > 190000) { say('本文が長すぎます。2つの記事に分けてください'); return; }
       const category = perm.admin ? $('articleEdCategory').value : 'general'; // 一般ユーザーは「一般」だけ
       const row = { lang, category, title, description: ($('articleEdDesc').value.trim() || text.slice(0, 120)).slice(0, 300), body_html: bodyHtml, status };
+      if(perm.admin && category === 'official') row.author_name = 'アニメップル運営';
       if(status === 'published' && !(_articleCurrent && _articleCurrent.published_at)) row.published_at = new Date().toISOString();
       setBusy(true); say('保存しています…');
       const sent = JSON.stringify(articleEditorValues()); // 送った時点の内容(保存中に書き足した分は、書きかけとして残る)
@@ -22675,6 +23026,24 @@ document.addEventListener('DOMContentLoaded', () => {
     articlesTbFold:{ ja:'折りたたみ', en:'Collapsible', ko:'접기', 'zh-tw':'摺疊', 'zh-cn':'折叠', es:'Desplegable', fr:'Repliable', pt:'Recolhível', de:'Einklappbar', ar:'قابل للطي', th:'พับเก็บ', id:'Lipat', ru:'Свёрнутый блок', it:'Comprimibile', vi:'Thu gọn' },
     articlesTbLink:{ ja:'リンク', en:'Link', ko:'링크', 'zh-tw':'連結', 'zh-cn':'链接', es:'Enlace', fr:'Lien', pt:'Link', de:'Link', ar:'رابط', th:'ลิงก์', id:'Tautan', ru:'Ссылка', it:'Link', vi:'Liên kết' },
     articlesTbImage:{ ja:'画像', en:'Image', ko:'이미지', 'zh-tw':'圖片', 'zh-cn':'图片', es:'Imagen', fr:'Image', pt:'Imagem', de:'Bild', ar:'صورة', th:'รูปภาพ', id:'Gambar', ru:'Картинка', it:'Immagine', vi:'Hình ảnh' },
+    mypageArticlesTitle:{ ja:'書いた記事', en:'My articles', ko:'내가 쓴 글', 'zh-tw':'我寫的文章', 'zh-cn':'我写的文章', es:'Mis artículos', fr:'Mes articles', pt:'Meus artigos', de:'Meine Artikel', ar:'مقالاتي', th:'บทความที่ฉันเขียน', id:'Artikel saya', ru:'Мои статьи', it:'I miei articoli', vi:'Bài tôi đã viết' },
+    mypageArticlesEmpty:{ ja:'まだ記事はありません。', en:'No articles yet.', ko:'아직 쓴 글이 없습니다.', 'zh-tw':'還沒有文章。', 'zh-cn':'还没有文章。', es:'Aún no hay artículos.', fr:'Pas encore d’article.', pt:'Ainda não há artigos.', de:'Noch keine Artikel.', ar:'لا توجد مقالات بعد.', th:'ยังไม่มีบทความ', id:'Belum ada artikel.', ru:'Пока нет статей.', it:'Ancora nessun articolo.', vi:'Chưa có bài viết nào.' },
+    mypageArticlesNoMatch:{ ja:'条件に合う記事はありません。', en:'No matching articles.', ko:'조건에 맞는 글이 없습니다.', 'zh-tw':'沒有符合條件的文章。', 'zh-cn':'没有符合条件的文章。', es:'No hay artículos que coincidan.', fr:'Aucun article ne correspond.', pt:'Nenhum artigo corresponde.', de:'Keine passenden Artikel.', ar:'لا توجد مقالات مطابقة.', th:'ไม่มีบทความที่ตรงเงื่อนไข', id:'Tidak ada artikel yang cocok.', ru:'Подходящих статей нет.', it:'Nessun articolo corrisponde.', vi:'Không có bài viết phù hợp.' },
+    articlesTbRight:{ ja:'右寄せ', en:'Right', ko:'오른쪽 정렬', 'zh-tw':'靠右', 'zh-cn':'右对齐', es:'Derecha', fr:'À droite', pt:'À direita', de:'Rechtsbündig', ar:'يمين', th:'ชิดขวา', id:'Rata kanan', ru:'По правому', it:'A destra', vi:'Căn phải' },
+    articlesEdHint:{ ja:'左の ⠿ をつかむと、段落・見出し・画像を好きな順番に動かせます。画像はつかんで左右に置くと、文章が回り込みます。', en:'Drag ⠿ to move paragraphs, headings and images. Drop an image to the left or right and text wraps around it.', ko:'왼쪽 ⠿ 를 잡으면 단락·제목·이미지를 원하는 순서로 옮길 수 있습니다. 이미지를 좌우에 놓으면 글이 감싸집니다.', 'zh-tw':'拖曳左側的 ⠿ 可調整段落、標題和圖片的順序。把圖片放到左側或右側，文字會環繞圖片。', 'zh-cn':'拖动左侧的 ⠿ 可调整段落、标题和图片的顺序。把图片放到左侧或右侧，文字会环绕图片。', es:'Arrastra ⠿ para mover párrafos, títulos e imágenes. Si sueltas una imagen a un lado, el texto la rodea.', fr:'Faites glisser ⠿ pour déplacer paragraphes, titres et images. Une image posée sur un côté est entourée par le texte.', pt:'Arraste ⠿ para mover parágrafos, títulos e imagens. Solte a imagem em um lado e o texto a contorna.', de:'Mit ⠿ verschiebst du Absätze, Überschriften und Bilder. Legst du ein Bild seitlich ab, umfließt es der Text.', ar:'اسحب ⠿ لنقل الفقرات والعناوين والصور. ضع الصورة يمينًا أو يسارًا ليلتف النص حولها.', th:'ลาก ⠿ เพื่อย้ายย่อหน้า หัวข้อ และรูปภาพ วางรูปไว้ซ้ายหรือขวา ข้อความจะล้อมรอบรูป', id:'Seret ⠿ untuk memindahkan paragraf, judul, dan gambar. Taruh gambar di kiri atau kanan agar teks mengelilinginya.', ru:'Перетаскивайте ⠿, чтобы менять порядок абзацев, заголовков и картинок. Картинку сбоку текст обтекает.', it:'Trascina ⠿ per spostare paragrafi, titoli e immagini. Posando un’immagine di lato, il testo la avvolge.', vi:'Kéo ⠿ để di chuyển đoạn văn, tiêu đề và hình ảnh. Đặt hình sang trái hoặc phải, chữ sẽ bao quanh hình.' },
+    portalDocTitle:{ ja:'animepple.com｜アニメ・ゲームの総合サイト', en:'animepple.com | Anime & Games', ko:'animepple.com | 애니메이션·게임 종합 사이트', 'zh-tw':'animepple.com｜動畫與遊戲綜合網站', 'zh-cn':'animepple.com｜动画与游戏综合网站', es:'animepple.com | Anime y juegos', fr:'animepple.com | Anime et jeux', pt:'animepple.com | Anime e jogos', de:'animepple.com | Anime & Spiele', ar:'animepple.com | أنمي وألعاب', th:'animepple.com | อนิเมะและเกม', id:'animepple.com | Anime & Game', ru:'animepple.com | Аниме и игры', it:'animepple.com | Anime e giochi', vi:'animepple.com | Anime & Game' },
+    portalTitle:{ ja:'どれを使いますか？', en:'What would you like to use?', ko:'무엇을 이용할까요?', 'zh-tw':'想使用哪一個？', 'zh-cn':'想使用哪一个？', es:'¿Qué quieres usar?', fr:'Que souhaitez-vous utiliser ?', pt:'O que você quer usar?', de:'Was möchtest du nutzen?', ar:'ماذا تريد أن تستخدم؟', th:'อยากใช้อะไร', id:'Mau pakai yang mana?', ru:'Что хотите открыть?', it:'Cosa vuoi usare?', vi:'Bạn muốn dùng gì?' },
+    portalLead:{ ja:'好きなサービスを選んでください。', en:'Pick a service to get started.', ko:'이용할 서비스를 선택해 주세요.', 'zh-tw':'請選擇想使用的服務。', 'zh-cn':'请选择想使用的服务。', es:'Elige un servicio para empezar.', fr:'Choisissez un service pour commencer.', pt:'Escolha um serviço para começar.', de:'Wähle einen Dienst, um zu starten.', ar:'اختر خدمة للبدء.', th:'เลือกบริการที่ต้องการ', id:'Pilih layanan untuk memulai.', ru:'Выберите сервис, чтобы начать.', it:'Scegli un servizio per iniziare.', vi:'Hãy chọn một dịch vụ để bắt đầu.' },
+    portalAnimeName:{ ja:'アニメップル', en:'Animepple', ko:'Animepple', 'zh-tw':'Animepple', 'zh-cn':'Animepple', es:'Animepple', fr:'Animepple', pt:'Animepple', de:'Animepple', ar:'Animepple', th:'Animepple', id:'Animepple', ru:'Animepple', it:'Animepple', vi:'Animepple' },
+    portalAnimeDesc:{ ja:'みんなのレビューをグラフにして、好みにドンピシャなアニメを見つけるサービス。', en:'Find anime that matches your taste, using graphs built from everyone’s reviews.', ko:'모두의 리뷰를 그래프로 만들어 취향에 딱 맞는 애니메이션을 찾는 서비스.', 'zh-tw':'把大家的評論做成圖表，找到最合你口味的動畫。', 'zh-cn':'把大家的评论做成图表，找到最合你口味的动画。', es:'Encuentra anime a tu medida con gráficos hechos con las reseñas de todos.', fr:'Trouvez l’anime qui vous correspond grâce à des graphiques tirés des avis de tous.', pt:'Encontre animes com a sua cara, com gráficos feitos das avaliações de todos.', de:'Finde Anime, die zu dir passen – mit Diagrammen aus den Bewertungen aller.', ar:'اعثر على الأنمي المناسب لذوقك عبر رسوم بيانية من مراجعات الجميع.', th:'ค้นหาอนิเมะที่ตรงใจ ด้วยกราฟจากรีวิวของทุกคน', id:'Temukan anime yang cocok denganmu lewat grafik dari ulasan semua orang.', ru:'Находите аниме по вкусу с помощью графиков из отзывов всех пользователей.', it:'Trova gli anime giusti per te con grafici costruiti sulle recensioni di tutti.', vi:'Tìm anime hợp gu bạn nhờ biểu đồ tổng hợp từ đánh giá của mọi người.' },
+    portalAnimeCta:{ ja:'アニメップルを開く', en:'Open Animepple', ko:'Animepple 열기', 'zh-tw':'開啟 Animepple', 'zh-cn':'打开 Animepple', es:'Abrir Animepple', fr:'Ouvrir Animepple', pt:'Abrir Animepple', de:'Animepple öffnen', ar:'افتح Animepple', th:'เปิด Animepple', id:'Buka Animepple', ru:'Открыть Animepple', it:'Apri Animepple', vi:'Mở Animepple' },
+    portalGamesName:{ ja:'ゲーム', en:'Games', ko:'게임', 'zh-tw':'遊戲', 'zh-cn':'游戏', es:'Juegos', fr:'Jeux', pt:'Jogos', de:'Spiele', ar:'الألعاب', th:'เกม', id:'Game', ru:'Игры', it:'Giochi', vi:'Trò chơi' },
+    portalGamesDesc:{ ja:'ブラウザですぐ遊べるゲームを用意していきます。', en:'Games you can play right in your browser are on the way.', ko:'브라우저에서 바로 즐길 수 있는 게임을 준비하고 있습니다.', 'zh-tw':'我們正在準備可直接在瀏覽器遊玩的遊戲。', 'zh-cn':'我们正在准备可直接在浏览器中游玩的游戏。', es:'Estamos preparando juegos para jugar directamente en el navegador.', fr:'Des jeux jouables directement dans le navigateur arrivent bientôt.', pt:'Estamos preparando jogos para jogar direto no navegador.', de:'Spiele, die du direkt im Browser spielen kannst, sind in Vorbereitung.', ar:'نعمل على ألعاب يمكن لعبها مباشرة في المتصفح.', th:'กำลังเตรียมเกมที่เล่นได้ในเบราว์เซอร์ทันที', id:'Kami sedang menyiapkan game yang bisa dimainkan langsung di browser.', ru:'Мы готовим игры, в которые можно играть прямо в браузере.', it:'Stiamo preparando giochi da giocare direttamente nel browser.', vi:'Chúng tôi đang chuẩn bị các trò chơi chơi ngay trên trình duyệt.' },
+    portalGamesCta:{ ja:'ゲームを見る', en:'See games', ko:'게임 보기', 'zh-tw':'查看遊戲', 'zh-cn':'查看游戏', es:'Ver juegos', fr:'Voir les jeux', pt:'Ver jogos', de:'Spiele ansehen', ar:'عرض الألعاب', th:'ดูเกม', id:'Lihat game', ru:'Смотреть игры', it:'Vedi i giochi', vi:'Xem trò chơi' },
+    portalSoon:{ ja:'準備中', en:'Coming soon', ko:'준비 중', 'zh-tw':'準備中', 'zh-cn':'准备中', es:'Próximamente', fr:'Bientôt', pt:'Em breve', de:'Bald verfügbar', ar:'قريبًا', th:'เร็วๆ นี้', id:'Segera hadir', ru:'Скоро', it:'In arrivo', vi:'Sắp ra mắt' },
+    portalLast:{ ja:'前回の利用', en:'Last used', ko:'지난번 이용', 'zh-tw':'上次使用', 'zh-cn':'上次使用', es:'Último uso', fr:'Dernier utilisé', pt:'Último uso', de:'Zuletzt genutzt', ar:'آخر استخدام', th:'ใช้ล่าสุด', id:'Terakhir dipakai', ru:'Последний выбор', it:'Usato di recente', vi:'Dùng gần đây' },
+    portalBackToTop:{ ja:'サイトのトップ', en:'Site top', ko:'사이트 첫 화면', 'zh-tw':'網站首頁', 'zh-cn':'网站首页', es:'Inicio del sitio', fr:'Accueil du site', pt:'Início do site', de:'Startseite der Site', ar:'الصفحة الرئيسية للموقع', th:'หน้าแรกของเว็บ', id:'Beranda situs', ru:'Главная сайта', it:'Home del sito', vi:'Trang chủ của site' },
+    portalAbout:{ ja:'animepple.com は、アニメ発見サービス「アニメップル」と、遊べるゲームをまとめた総合サイトです。', en:'animepple.com is a hub for the anime discovery service Animepple and playable games.', ko:'animepple.com은 애니메이션 발견 서비스 Animepple과 즐길 수 있는 게임을 모은 종합 사이트입니다.', 'zh-tw':'animepple.com 是整合動畫探索服務 Animepple 與各種遊戲的綜合網站。', 'zh-cn':'animepple.com 是整合动画发现服务 Animepple 与各种游戏的综合网站。', es:'animepple.com reúne el servicio de descubrimiento de anime Animepple y juegos para jugar.', fr:'animepple.com réunit le service de découverte d’anime Animepple et des jeux.', pt:'animepple.com reúne o serviço de descoberta de animes Animepple e jogos.', de:'animepple.com bündelt den Anime-Entdeckungsdienst Animepple und spielbare Games.', ar:'يجمع animepple.com خدمة اكتشاف الأنمي Animepple والألعاب في موقع واحد.', th:'animepple.com คือเว็บรวมบริการค้นหาอนิเมะ Animepple และเกมต่าง ๆ', id:'animepple.com adalah situs gabungan layanan penemu anime Animepple dan berbagai game.', ru:'animepple.com объединяет сервис поиска аниме Animepple и игры.', it:'animepple.com riunisce il servizio di scoperta anime Animepple e giochi da giocare.', vi:'animepple.com là trang tổng hợp dịch vụ khám phá anime Animepple và các trò chơi.' },
     footerGuide:{ ja:'読み物', en:'Guides', ko:'읽을거리', 'zh-tw':'閱讀專區', 'zh-cn':'阅读专区', es:'Guías', fr:'Guides', pt:'Guias', de:'Ratgeber', ar:'مقالات', th:'บทความน่าอ่าน', id:'Panduan', ru:'Статьи', it:'Guide', vi:'Bài đọc' },
     footerContact:{ ja:'お問い合わせ', en:'Contact', ko:'문의하기', 'zh-tw':'聯絡我們', 'zh-cn':'联系我们', es:'Contacto', fr:'Contact', pt:'Contato', de:'Kontakt', ar:'اتصل بنا', th:'ติดต่อเรา', id:'Hubungi Kami', ru:'Контакты', it:'Contatti', vi:'Liên hệ' },
     footerCopyright:{ ja:'© アニメップル · All rights reserved.', en:'© Animepple · All rights reserved.', ko:'© Animepple · All rights reserved.', 'zh-tw':'© Animepple · All rights reserved.', 'zh-cn':'© Animepple · All rights reserved.', es:'© Animepple · Todos los derechos reservados.', fr:'© Animepple · Tous droits réservés.', pt:'© Animepple · Todos os direitos reservados.', de:'© Animepple · Alle Rechte vorbehalten.', ar:'© Animepple · جميع الحقوق محفوظة.', th:'© Animepple · สงวนลิขสิทธิ์', id:'© Animepple · Hak cipta dilindungi.', ru:'© Animepple · Все права защищены.', it:'© Animepple · Tutti i diritti riservati.', vi:'© Animepple · Bảo lưu mọi quyền.' },
@@ -29462,6 +29831,8 @@ document.addEventListener('DOMContentLoaded', () => {
       profileData = await db.profiles.get(targetUserId);
     }
 
+    renderMypageArticles(isOwnPage, profileData); // 「書いた記事」(読み込みを待たずに進める)
+
     // [追加] 通報対応(警告)：本人ページの時だけ、未了承の警告があればバナー表示する
     const warningBanner = document.getElementById('mypageWarningBanner');
     if(warningBanner) {
@@ -31002,6 +31373,12 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     const route = parseRouteFromPath(location.pathname);
+    // 総合トップ(/)。選ぶ画面を飛ばす設定(PORTAL_AUTO_KEY)がある時だけ、直接アニメップルのホームを開く
+    if(route && route.page === 'portal' && portalStorageGet(PORTAL_AUTO_KEY) === 'anime') {
+      try { history.replaceState({ page: 'home' }, '', BASE_PATH + STATIC_PAGE_PATHS.home); } catch(_) {}
+      nav('home', null, { fromPopState: true });
+      return;
+    }
     // 重要：このIIFEは「本当に外部から新規着地した時」だけでなく、
     // スマホブラウザがメモリ節約のため戻る/進むボタンで裏側のページを丸ごと再読み込みした時にも
     // 同じように最初から実行される（bfcacheミス）。その場合、ブラウザの実際のセッション履歴には
@@ -31014,19 +31391,19 @@ document.addEventListener('DOMContentLoaded', () => {
       const navEntries = performance.getEntriesByType('navigation');
       if(navEntries && navEntries[0] && navEntries[0].type) navType = navEntries[0].type;
     } catch(_) {}
-    if(route && route.page !== 'home') {
+    if(route && route.page !== 'home' && route.page !== 'portal') {
       // ログイン状態の復元(initAuth)が終わるのを待ってから開く。
       // 待たずに開くと、価値観掲示板などログイン状態に依存するページで
       // 「まだ_currentUserがnullのまま」判定されてロック画面等の誤表示になる
       await _initAuthPromise.catch(()=>{});
     }
-    if(route && route.page !== 'home' && navType === 'navigate') {
+    if(route && route.page !== 'home' && route.page !== 'portal' && navType === 'navigate') {
       // 外部リンク（Google検索結果等）から深いURLに直接着地した場合、
       // ブラウザの実際のセッション履歴には着地元の1エントリしか無い。
       // その下にホームのエントリを敷いてから着地ページを積み直すことで、
       // 戻るボタンを1回押すと必ずホームを経由するようにする。
       try {
-        history.replaceState({page:'home'}, '', BASE_PATH + '/');
+        history.replaceState({page:'home'}, '', BASE_PATH + STATIC_PAGE_PATHS.home);
         const rel = buildRelativePath(route.page, route.animeId);
         if(rel !== null) history.pushState({page: route.page, animeId: route.animeId}, '', BASE_PATH + rel);
       } catch(_) {}
