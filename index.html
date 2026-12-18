@@ -110,27 +110,30 @@
     html.boot-portal #page-portal { display:block; }
     html.boot-portal #globalBnav, html.boot-portal #bnavCarousel { display:none !important; }
     html.boot-portal .page { padding-left:0; padding-bottom:0; }
-    .portal-wrap { max-width:920px; margin:0 auto; padding:1.4rem 1rem 2rem; }
-    .portal-head { display:flex; align-items:center; gap:.7rem; margin-bottom:1.8rem; }
-    .portal-mark { display:grid; place-items:center; width:38px; height:38px; border-radius:10px; background:rgba(94,201,122,.14); font-size:1.4rem; }
-    .portal-name { font-size:1.2rem; font-weight:900; letter-spacing:.02em; }
+    /* 上のバー・見出しの帯・四角いアイコンのタイル・説明 */
+    .portal-bar { position:sticky; top:0; z-index:50; background:rgba(7,21,13,.9); backdrop-filter:blur(12px); border-bottom:1px solid rgba(255,255,255,.06); }
+    .portal-bar-inner { display:flex; align-items:center; gap:.7rem; max-width:960px; margin:0 auto; padding:.8rem 1rem; }
+    .portal-mark { display:grid; place-items:center; flex:0 0 auto; width:34px; height:34px; border-radius:10px; background:linear-gradient(145deg,var(--brand),var(--brand2)); color:#0c2015; }
+    .portal-name { font-size:1.15rem; font-weight:900; letter-spacing:.02em; }
     .portal-name em { color:var(--brand); font-style:normal; }
+    .portal-band { background:linear-gradient(160deg,#102e1c,#07150d); border-bottom:1px solid var(--line); }
+    .portal-hero { max-width:960px; margin:0 auto; padding:2.2rem 1rem 2rem; text-align:center; }
     .portal-hero h1 { margin:0 0 .4rem; font-size:clamp(1.4rem,5vw,2rem); line-height:1.3; font-weight:900; }
-    .portal-hero p { margin:0 0 1.4rem; color:#c2deca; font-size:.92rem; }
-    .portal-grid { display:grid; grid-template-columns:1fr; gap:.9rem; }
-    @media (min-width:640px) { .portal-grid { grid-template-columns:1fr 1fr; } }
-    .portal-card { position:relative; display:flex; flex-direction:column; gap:.6rem; padding:1.3rem; border:1px solid var(--line); border-radius:18px; background:linear-gradient(160deg,var(--card2),var(--card)); color:inherit; transition:border-color .15s, transform .15s; }
-    .portal-card:hover { border-color:var(--brand); transform:translateY(-2px); }
-    .portal-card-icon { display:grid; place-items:center; width:56px; height:56px; border-radius:16px; background:rgba(94,201,122,.14); font-size:1.9rem; }
-    .portal-card h2 { margin:.2rem 0 0; font-size:1.25rem; font-weight:900; color:var(--text); }
-    .portal-card p { margin:0; color:#b6c8bd; font-size:.88rem; line-height:1.65; text-wrap:pretty; }
-    .portal-cta { margin-top:.4rem; display:inline-flex; align-items:center; gap:.35rem; font-weight:800; color:var(--brand); }
-    .portal-badge { position:absolute; top:1rem; right:1rem; padding:.12rem .55rem; border:1px solid; border-radius:999px; font-size:.68rem; font-weight:800; }
-    .portal-badge-last { color:var(--brand); border-color:var(--brand); }
-    .portal-badge-soon { color:#e0b04a; border-color:#e0b04a; }
-    .portal-card.is-soon { opacity:.72; border-style:dashed; cursor:default; }
-    .portal-card.is-soon:hover { border-color:var(--line); transform:none; }
-    .portal-about { margin:1.6rem 0 0; color:var(--muted); font-size:.82rem; line-height:1.8; }
+    .portal-hero p { margin:0; color:#c2deca; font-size:.92rem; }
+    .portal-main { max-width:960px; margin:0 auto; padding:2rem 1rem 1rem; }
+    .portal-tiles { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,104px); gap:1.6rem 1rem; justify-content:center; }
+    @media (min-width:640px) { .portal-tiles { grid-template-columns:repeat(auto-fit,140px); gap:2rem 1.2rem; } }
+    .portal-tile { display:flex; flex-direction:column; align-items:center; gap:.5rem; width:100%; max-width:150px; text-align:center; color:inherit; }
+    .portal-tile-icon { position:relative; display:grid; place-items:center; width:92px; height:92px; border-radius:22%; font-size:2.6rem; box-shadow:0 10px 24px -10px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.08); transition:transform .15s; }
+    @media (min-width:640px) { .portal-tile-icon { width:112px; height:112px; font-size:3.1rem; } }
+    .portal-tile:hover .portal-tile-icon { transform:translateY(-3px) scale(1.03); }
+    .portal-tile-icon img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:22%; }
+    .portal-tile-anime { background:linear-gradient(145deg,#2c7a4b,#0f3320); }
+    .portal-tile-game { background:linear-gradient(145deg,#3a4fa0,#16204a); }
+    .portal-tile-name { font-weight:800; font-size:.92rem; color:var(--text); line-height:1.3; }
+    .portal-tile-cap { margin-top:-.3rem; font-size:.72rem; color:var(--muted); line-height:1.4; }
+    .portal-tile-last { position:absolute; top:-9px; left:50%; transform:translateX(-50%); z-index:1; padding:.05rem .5rem; border-radius:999px; background:var(--brand); color:#0c2015; font-size:.62rem; font-weight:800; white-space:nowrap; }
+    .portal-about { max-width:960px; margin:2rem auto 0; padding:1rem 1.1rem; border:1px solid var(--line); border-radius:14px; color:var(--muted); font-size:.82rem; line-height:1.8; }
     /* [2026-11-27] ベータ版(release_stage=beta)は小さな構成にする(isBetaSlim)。出すのはホーム・検索・人気・シェア・マイページ・設定。
        それ以外の入口は、グレーアウトせず、そもそも出さない。ボタンは onclick の行き先でまとめて隠し、その他は data-beta-hide を付ける */
     html.beta-slim :is([data-beta-hide], [onclick="nav('gacha')"], [onclick="nav('coin-shop')"], [onclick="nav('daily-quest')"], [onclick="nav('settings-plan')"], [onclick="nav('settings-history')"], [onclick="nav('tip')"], [onclick="nav('customize')"], [onclick="nav('friend-requests')"], [onclick="nav('board')"], [onclick="nav('my-boards')"], [onclick="nav('dm-list')"],
@@ -5835,37 +5838,41 @@ document.addEventListener('DOMContentLoaded', () => {
 </div>
 
 <!-- ═══════════════════════════════════
-     PAGE: 総合トップ（最初の画面。使うサービスを選ぶ）
-     サービスを増やす時は、.portal-grid にカードを足す。ゲームを公開したら PORTAL_GAMES_URL に入口のパスを入れる
+     PAGE: 総合トップ（最初の画面。四角いアイコンのタイルで、開くコンテンツを選ぶ）
+     コンテンツを増やす時は、.portal-tiles に <li> を1つ足す(アイコンは画像でも絵文字でもよい)
 ═══════════════════════════════════ -->
 <div class="page" id="page-portal">
-  <div class="portal-wrap">
-    <div class="portal-head">
-      <span class="portal-mark" aria-hidden="true">🍎</span>
+  <header class="portal-bar">
+    <div class="portal-bar-inner">
+      <span class="portal-mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
       <span class="portal-name">animepple<em>.com</em></span>
     </div>
+  </header>
+  <div class="portal-band">
     <section class="portal-hero">
       <h1 data-i18n="portalTitle">どれを使いますか？</h1>
-      <p data-i18n="portalLead">好きなサービスを選んでください。</p>
+      <p data-i18n="portalLead">好きなものを選んでください。</p>
     </section>
-    <div class="portal-grid">
-      <a class="portal-card" id="portalCardAnime" href="/animepple" onclick="return choosePortalService('anime', event)">
-        <span class="portal-badge portal-badge-last" id="portalLastBadge" style="display:none;" data-i18n="portalLast">前回の利用</span>
-        <span class="portal-card-icon" aria-hidden="true">🍎</span>
-        <h2 data-i18n="portalAnimeName">アニメップル</h2>
-        <p data-i18n="portalAnimeDesc">みんなのレビューをグラフにして、好みにドンピシャなアニメを見つけるサービス。</p>
-        <span class="portal-cta"><span data-i18n="portalAnimeCta">アニメップルを開く</span> <span aria-hidden="true">›</span></span>
-      </a>
-      <a class="portal-card is-soon" id="portalCardGames" aria-disabled="true" onclick="return choosePortalService('games', event)">
-        <span class="portal-badge portal-badge-soon" id="portalGamesSoon" data-i18n="portalSoon">準備中</span>
-        <span class="portal-card-icon" aria-hidden="true">🎮</span>
-        <h2 data-i18n="portalGamesName">ゲーム</h2>
-        <p data-i18n="portalGamesDesc">ブラウザですぐ遊べるゲームを用意していきます。</p>
-        <span class="portal-cta" id="portalGamesCta" style="display:none;"><span data-i18n="portalGamesCta">ゲームを見る</span> <span aria-hidden="true">›</span></span>
-      </a>
-    </div>
-    <p class="portal-about" data-i18n="portalAbout">animepple.com は、アニメ発見サービス「アニメップル」と、遊べるゲームをまとめた総合サイトです。</p>
   </div>
+  <main class="portal-main">
+    <ul class="portal-tiles">
+      <li>
+        <a class="portal-tile" id="portalTileAnime" data-tile="anime" href="/animepple" onclick="return choosePortalService('anime', event)">
+          <span class="portal-tile-icon portal-tile-anime"><span aria-hidden="true">🍎</span><img src="/portal-img/animepple.png" alt="" width="112" height="112" onerror="this.remove()"><span class="portal-tile-last" style="display:none;" data-i18n="portalLast">前回の利用</span></span>
+          <span class="portal-tile-name" data-i18n="portalAnimeName">アニメップル</span>
+          <span class="portal-tile-cap" data-i18n="portalAnimeCaption">アニメを探す</span>
+        </a>
+      </li>
+      <li>
+        <a class="portal-tile" id="portalTileOnigokko" data-tile="onigokko" href="/game/onigokko/" onclick="return choosePortalService('onigokko', event)">
+          <span class="portal-tile-icon portal-tile-game"><span aria-hidden="true">🏃</span><img src="/game/onigokko/icon.png" alt="" width="112" height="112" onerror="this.remove()"><span class="portal-tile-last" style="display:none;" data-i18n="portalLast">前回の利用</span></span>
+          <span class="portal-tile-name" data-i18n="portalGamesName">鬼ごっこ</span>
+          <span class="portal-tile-cap" data-i18n="portalGamesCaption">3D鬼ごっこ</span>
+        </a>
+      </li>
+    </ul>
+    <p class="portal-about" data-i18n="portalAbout">animepple.com は、アニメ発見サービス「アニメップル」や、遊べるゲームなど、いろいろなコンテンツをまとめたサイトです。</p>
+  </main>
   <footer class="footer">
     <div style="margin-bottom:.5rem;">
       <button class="legal-link" onclick="nav('terms')" data-i18n="footerTerms">利用規約</button>
@@ -6694,6 +6701,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <p>クッキー設定はいつでも変更できます。<button onclick="reopenCookieConsent()" style="background:none;border:none;color:var(--brand);text-decoration:underline;cursor:pointer;font:inherit;">クッキー設定を変更する</button></p>
       <p>本サービスは、A8.net（株式会社ファンコミュニケーションズ）などのアフィリエイトサービスを利用して、動画配信サービス等の広告（「PR」と表示）を掲載しています。広告の表示時・広告リンクのクリック時、および広告先での申込み時には、成果の計測のためにクッキー等が利用され、広告配信事業者へ利用者のアクセス情報（広告の識別情報・IPアドレス・アクセス日時・ブラウザ等の端末情報）が送信されます。氏名・メールアドレスなど、本サービスが保有する個人情報が広告配信事業者へ送信されることはありません。</p>
       <p>また、バナー広告の配信に、忍者AdMax（忍者ツールズ株式会社）を利用しています。同社および同社と連携する広告会社が、広告の配信・効果測定のためにクッキー等を使用し、広告の識別情報・IPアドレス・アクセス日時・ブラウザ等の端末情報を取得することがあります。この広告は、日本からのアクセスで、かつ「マーケティング」のクッキーに同意した場合にだけ表示され、同意しない場合は読み込まれません。広告は、本サービス本体とは分離された枠の中で表示され、本サービスのログイン情報やクッキーには触れません。同意はいつでも、クッキー設定から変更できます。</p>
+      <p>ゲーム（鬼ごっこ）は、視点・音量・操作の好みなどの設定を、お使いのブラウザのローカルストレージに保存します。これらの情報はサーバーへ送信されず、スコアや個人情報は保存しません。ブラウザの設定から、いつでも削除できます。</p>
     </section>
 
     <section class="pp-section">
@@ -6795,6 +6803,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <p>You can change your cookie settings at any time. <button onclick="reopenCookieConsent()" style="background:none;border:none;color:var(--brand);text-decoration:underline;cursor:pointer;font:inherit;">Change cookie settings</button></p>
       <p>This Service displays advertisements for video streaming services and similar (labeled "PR") through affiliate services such as A8.net (FanCommunications, Inc.). When an advertisement is displayed, when an ad link is clicked, and when an application is made on the advertiser's site, cookies and similar technologies are used to measure results, and access information (an ad identifier, IP address, access date/time, and device information such as the browser) is sent to the ad delivery provider. Personal information held by this Service, such as your name or email address, is never sent to ad delivery providers.</p>
       <p>This Service also uses Ninja AdMax (Ninja Tools Inc.) to deliver banner advertisements. Ninja Tools and the advertising companies it works with may use cookies and similar technologies to deliver and measure ads, and may obtain an ad identifier, IP address, access date/time, and device information such as the browser. These ads are shown only to visitors from Japan who have consented to "marketing" cookies, and are not loaded otherwise. Ads are displayed in a frame isolated from this Service and cannot access your login information or this Service's cookies. You can change your consent at any time in the cookie settings.</p>
+      <p>The game (Oni-gokko / tag) saves settings such as camera view, volume, and control preferences in your browser's local storage. This information is not sent to our servers, and no scores or personal information are stored. You can delete it at any time from your browser settings.</p>
     </section>
 
     <section class="pp-section">
@@ -11268,32 +11277,24 @@ document.addEventListener('DOMContentLoaded', () => {
     window._boardSyncVh();
   })();
 
-  // 総合トップ(/): 使うサービスを選ぶ最初の画面
+  // 総合トップ(/): 開くコンテンツを、四角いアイコンのタイルで選ぶ最初の画面
   const DEFAULT_DOC_TITLE = document.title;
-  const PORTAL_LAST_KEY = 'animepple_portal_last';  // 前回選んだサービス(カードに「前回の利用」を出す)
+  const PORTAL_LAST_KEY = 'animepple_portal_last';  // 前回開いたコンテンツ('anime' / 'onigokko')。タイルに「前回の利用」を出す
   const PORTAL_AUTO_KEY = 'animepple_portal_auto';  // 'anime' が入っていると、選ぶ画面を飛ばして直接アニメップルを開く(画面からは設定しない。テスト・開発用)
-  const PORTAL_GAMES_URL = '';                      // ゲームを公開したら、入口のパス(例: '/games/')を入れる。空の間は「準備中」の表示
   function portalStorageGet(key) { try { return localStorage.getItem(key); } catch(_) { return null; } }
   function renderPortal() {
-    document.getElementById('portalLastBadge').style.display = portalStorageGet(PORTAL_LAST_KEY) === 'anime' ? '' : 'none';
-    const ready = !!PORTAL_GAMES_URL;
-    const games = document.getElementById('portalCardGames');
-    games.classList.toggle('is-soon', !ready);
-    if(ready) { games.setAttribute('href', PORTAL_GAMES_URL); games.removeAttribute('aria-disabled'); }
-    else { games.removeAttribute('href'); games.setAttribute('aria-disabled', 'true'); }
-    document.getElementById('portalGamesSoon').style.display = ready ? 'none' : '';
-    document.getElementById('portalGamesCta').style.display = ready ? '' : 'none';
+    const last = portalStorageGet(PORTAL_LAST_KEY);
+    document.querySelectorAll('#page-portal .portal-tile').forEach(a => {
+      a.querySelector('.portal-tile-last').style.display = a.dataset.tile === last ? '' : 'none';
+    });
   }
   // 新しいタブで開く操作(Ctrl・Command・Shift・真ん中のボタン)は、ふつうのリンクのまま動かす
   function portalPlainClick(ev) { return !(ev && (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button > 0)); }
   function choosePortalService(id, ev) {
     if(!portalPlainClick(ev)) return true;
-    if(id === 'anime') {
-      try { localStorage.setItem(PORTAL_LAST_KEY, 'anime'); } catch(_) {}
-      nav('home');
-      return false;
-    }
-    return !!PORTAL_GAMES_URL; // ゲームは、公開するまでは何も起きない
+    try { localStorage.setItem(PORTAL_LAST_KEY, id); } catch(_) {}
+    if(id === 'anime') { nav('home'); return false; } // アニメップルは、このアプリの中で開く
+    return true; // 鬼ごっこなど、ほかのコンテンツは、ふつうのリンクで別のページへ移る
   }
   function openPortalFromLink(ev) {
     if(!portalPlainClick(ev)) return true;
@@ -23033,17 +23034,14 @@ document.addEventListener('DOMContentLoaded', () => {
     articlesEdHint:{ ja:'左の ⠿ をつかむと、段落・見出し・画像を好きな順番に動かせます。画像はつかんで左右に置くと、文章が回り込みます。', en:'Drag ⠿ to move paragraphs, headings and images. Drop an image to the left or right and text wraps around it.', ko:'왼쪽 ⠿ 를 잡으면 단락·제목·이미지를 원하는 순서로 옮길 수 있습니다. 이미지를 좌우에 놓으면 글이 감싸집니다.', 'zh-tw':'拖曳左側的 ⠿ 可調整段落、標題和圖片的順序。把圖片放到左側或右側，文字會環繞圖片。', 'zh-cn':'拖动左侧的 ⠿ 可调整段落、标题和图片的顺序。把图片放到左侧或右侧，文字会环绕图片。', es:'Arrastra ⠿ para mover párrafos, títulos e imágenes. Si sueltas una imagen a un lado, el texto la rodea.', fr:'Faites glisser ⠿ pour déplacer paragraphes, titres et images. Une image posée sur un côté est entourée par le texte.', pt:'Arraste ⠿ para mover parágrafos, títulos e imagens. Solte a imagem em um lado e o texto a contorna.', de:'Mit ⠿ verschiebst du Absätze, Überschriften und Bilder. Legst du ein Bild seitlich ab, umfließt es der Text.', ar:'اسحب ⠿ لنقل الفقرات والعناوين والصور. ضع الصورة يمينًا أو يسارًا ليلتف النص حولها.', th:'ลาก ⠿ เพื่อย้ายย่อหน้า หัวข้อ และรูปภาพ วางรูปไว้ซ้ายหรือขวา ข้อความจะล้อมรอบรูป', id:'Seret ⠿ untuk memindahkan paragraf, judul, dan gambar. Taruh gambar di kiri atau kanan agar teks mengelilinginya.', ru:'Перетаскивайте ⠿, чтобы менять порядок абзацев, заголовков и картинок. Картинку сбоку текст обтекает.', it:'Trascina ⠿ per spostare paragrafi, titoli e immagini. Posando un’immagine di lato, il testo la avvolge.', vi:'Kéo ⠿ để di chuyển đoạn văn, tiêu đề và hình ảnh. Đặt hình sang trái hoặc phải, chữ sẽ bao quanh hình.' },
     portalDocTitle:{ ja:'animepple.com｜アニメ・ゲームの総合サイト', en:'animepple.com | Anime & Games', ko:'animepple.com | 애니메이션·게임 종합 사이트', 'zh-tw':'animepple.com｜動畫與遊戲綜合網站', 'zh-cn':'animepple.com｜动画与游戏综合网站', es:'animepple.com | Anime y juegos', fr:'animepple.com | Anime et jeux', pt:'animepple.com | Anime e jogos', de:'animepple.com | Anime & Spiele', ar:'animepple.com | أنمي وألعاب', th:'animepple.com | อนิเมะและเกม', id:'animepple.com | Anime & Game', ru:'animepple.com | Аниме и игры', it:'animepple.com | Anime e giochi', vi:'animepple.com | Anime & Game' },
     portalTitle:{ ja:'どれを使いますか？', en:'What would you like to use?', ko:'무엇을 이용할까요?', 'zh-tw':'想使用哪一個？', 'zh-cn':'想使用哪一个？', es:'¿Qué quieres usar?', fr:'Que souhaitez-vous utiliser ?', pt:'O que você quer usar?', de:'Was möchtest du nutzen?', ar:'ماذا تريد أن تستخدم؟', th:'อยากใช้อะไร', id:'Mau pakai yang mana?', ru:'Что хотите открыть?', it:'Cosa vuoi usare?', vi:'Bạn muốn dùng gì?' },
-    portalLead:{ ja:'好きなサービスを選んでください。', en:'Pick a service to get started.', ko:'이용할 서비스를 선택해 주세요.', 'zh-tw':'請選擇想使用的服務。', 'zh-cn':'请选择想使用的服务。', es:'Elige un servicio para empezar.', fr:'Choisissez un service pour commencer.', pt:'Escolha um serviço para começar.', de:'Wähle einen Dienst, um zu starten.', ar:'اختر خدمة للبدء.', th:'เลือกบริการที่ต้องการ', id:'Pilih layanan untuk memulai.', ru:'Выберите сервис, чтобы начать.', it:'Scegli un servizio per iniziare.', vi:'Hãy chọn một dịch vụ để bắt đầu.' },
+    portalLead:{ ja:'好きなものを選んでください。', en:'Pick what you’d like to open.', ko:'열고 싶은 것을 선택해 주세요.', 'zh-tw':'請選擇想開啟的內容。', 'zh-cn':'请选择想打开的内容。', es:'Elige lo que quieres abrir.', fr:'Choisissez ce que vous voulez ouvrir.', pt:'Escolha o que quer abrir.', de:'Wähle aus, was du öffnen möchtest.', ar:'اختر ما تريد فتحه.', th:'เลือกสิ่งที่ต้องการเปิด', id:'Pilih yang ingin dibuka.', ru:'Выберите, что открыть.', it:'Scegli cosa aprire.', vi:'Hãy chọn nội dung bạn muốn mở.' },
     portalAnimeName:{ ja:'アニメップル', en:'Animepple', ko:'Animepple', 'zh-tw':'Animepple', 'zh-cn':'Animepple', es:'Animepple', fr:'Animepple', pt:'Animepple', de:'Animepple', ar:'Animepple', th:'Animepple', id:'Animepple', ru:'Animepple', it:'Animepple', vi:'Animepple' },
-    portalAnimeDesc:{ ja:'みんなのレビューをグラフにして、好みにドンピシャなアニメを見つけるサービス。', en:'Find anime that matches your taste, using graphs built from everyone’s reviews.', ko:'모두의 리뷰를 그래프로 만들어 취향에 딱 맞는 애니메이션을 찾는 서비스.', 'zh-tw':'把大家的評論做成圖表，找到最合你口味的動畫。', 'zh-cn':'把大家的评论做成图表，找到最合你口味的动画。', es:'Encuentra anime a tu medida con gráficos hechos con las reseñas de todos.', fr:'Trouvez l’anime qui vous correspond grâce à des graphiques tirés des avis de tous.', pt:'Encontre animes com a sua cara, com gráficos feitos das avaliações de todos.', de:'Finde Anime, die zu dir passen – mit Diagrammen aus den Bewertungen aller.', ar:'اعثر على الأنمي المناسب لذوقك عبر رسوم بيانية من مراجعات الجميع.', th:'ค้นหาอนิเมะที่ตรงใจ ด้วยกราฟจากรีวิวของทุกคน', id:'Temukan anime yang cocok denganmu lewat grafik dari ulasan semua orang.', ru:'Находите аниме по вкусу с помощью графиков из отзывов всех пользователей.', it:'Trova gli anime giusti per te con grafici costruiti sulle recensioni di tutti.', vi:'Tìm anime hợp gu bạn nhờ biểu đồ tổng hợp từ đánh giá của mọi người.' },
-    portalAnimeCta:{ ja:'アニメップルを開く', en:'Open Animepple', ko:'Animepple 열기', 'zh-tw':'開啟 Animepple', 'zh-cn':'打开 Animepple', es:'Abrir Animepple', fr:'Ouvrir Animepple', pt:'Abrir Animepple', de:'Animepple öffnen', ar:'افتح Animepple', th:'เปิด Animepple', id:'Buka Animepple', ru:'Открыть Animepple', it:'Apri Animepple', vi:'Mở Animepple' },
-    portalGamesName:{ ja:'ゲーム', en:'Games', ko:'게임', 'zh-tw':'遊戲', 'zh-cn':'游戏', es:'Juegos', fr:'Jeux', pt:'Jogos', de:'Spiele', ar:'الألعاب', th:'เกม', id:'Game', ru:'Игры', it:'Giochi', vi:'Trò chơi' },
-    portalGamesDesc:{ ja:'ブラウザですぐ遊べるゲームを用意していきます。', en:'Games you can play right in your browser are on the way.', ko:'브라우저에서 바로 즐길 수 있는 게임을 준비하고 있습니다.', 'zh-tw':'我們正在準備可直接在瀏覽器遊玩的遊戲。', 'zh-cn':'我们正在准备可直接在浏览器中游玩的游戏。', es:'Estamos preparando juegos para jugar directamente en el navegador.', fr:'Des jeux jouables directement dans le navigateur arrivent bientôt.', pt:'Estamos preparando jogos para jogar direto no navegador.', de:'Spiele, die du direkt im Browser spielen kannst, sind in Vorbereitung.', ar:'نعمل على ألعاب يمكن لعبها مباشرة في المتصفح.', th:'กำลังเตรียมเกมที่เล่นได้ในเบราว์เซอร์ทันที', id:'Kami sedang menyiapkan game yang bisa dimainkan langsung di browser.', ru:'Мы готовим игры, в которые можно играть прямо в браузере.', it:'Stiamo preparando giochi da giocare direttamente nel browser.', vi:'Chúng tôi đang chuẩn bị các trò chơi chơi ngay trên trình duyệt.' },
-    portalGamesCta:{ ja:'ゲームを見る', en:'See games', ko:'게임 보기', 'zh-tw':'查看遊戲', 'zh-cn':'查看游戏', es:'Ver juegos', fr:'Voir les jeux', pt:'Ver jogos', de:'Spiele ansehen', ar:'عرض الألعاب', th:'ดูเกม', id:'Lihat game', ru:'Смотреть игры', it:'Vedi i giochi', vi:'Xem trò chơi' },
-    portalSoon:{ ja:'準備中', en:'Coming soon', ko:'준비 중', 'zh-tw':'準備中', 'zh-cn':'准备中', es:'Próximamente', fr:'Bientôt', pt:'Em breve', de:'Bald verfügbar', ar:'قريبًا', th:'เร็วๆ นี้', id:'Segera hadir', ru:'Скоро', it:'In arrivo', vi:'Sắp ra mắt' },
+    portalGamesName:{ ja:'鬼ごっこ', en:'Onigokko', ko:'Onigokko', 'zh-tw':'Onigokko', 'zh-cn':'Onigokko', es:'Onigokko', fr:'Onigokko', pt:'Onigokko', de:'Onigokko', ar:'Onigokko', th:'Onigokko', id:'Onigokko', ru:'Onigokko', it:'Onigokko', vi:'Onigokko' },
     portalLast:{ ja:'前回の利用', en:'Last used', ko:'지난번 이용', 'zh-tw':'上次使用', 'zh-cn':'上次使用', es:'Último uso', fr:'Dernier utilisé', pt:'Último uso', de:'Zuletzt genutzt', ar:'آخر استخدام', th:'ใช้ล่าสุด', id:'Terakhir dipakai', ru:'Последний выбор', it:'Usato di recente', vi:'Dùng gần đây' },
     portalBackToTop:{ ja:'サイトのトップ', en:'Site top', ko:'사이트 첫 화면', 'zh-tw':'網站首頁', 'zh-cn':'网站首页', es:'Inicio del sitio', fr:'Accueil du site', pt:'Início do site', de:'Startseite der Site', ar:'الصفحة الرئيسية للموقع', th:'หน้าแรกของเว็บ', id:'Beranda situs', ru:'Главная сайта', it:'Home del sito', vi:'Trang chủ của site' },
-    portalAbout:{ ja:'animepple.com は、アニメ発見サービス「アニメップル」と、遊べるゲームをまとめた総合サイトです。', en:'animepple.com is a hub for the anime discovery service Animepple and playable games.', ko:'animepple.com은 애니메이션 발견 서비스 Animepple과 즐길 수 있는 게임을 모은 종합 사이트입니다.', 'zh-tw':'animepple.com 是整合動畫探索服務 Animepple 與各種遊戲的綜合網站。', 'zh-cn':'animepple.com 是整合动画发现服务 Animepple 与各种游戏的综合网站。', es:'animepple.com reúne el servicio de descubrimiento de anime Animepple y juegos para jugar.', fr:'animepple.com réunit le service de découverte d’anime Animepple et des jeux.', pt:'animepple.com reúne o serviço de descoberta de animes Animepple e jogos.', de:'animepple.com bündelt den Anime-Entdeckungsdienst Animepple und spielbare Games.', ar:'يجمع animepple.com خدمة اكتشاف الأنمي Animepple والألعاب في موقع واحد.', th:'animepple.com คือเว็บรวมบริการค้นหาอนิเมะ Animepple และเกมต่าง ๆ', id:'animepple.com adalah situs gabungan layanan penemu anime Animepple dan berbagai game.', ru:'animepple.com объединяет сервис поиска аниме Animepple и игры.', it:'animepple.com riunisce il servizio di scoperta anime Animepple e giochi da giocare.', vi:'animepple.com là trang tổng hợp dịch vụ khám phá anime Animepple và các trò chơi.' },
+    portalAbout:{ ja:'animepple.com は、アニメ発見サービス「アニメップル」や、遊べるゲームなど、いろいろなコンテンツをまとめたサイトです。', en:'animepple.com brings together a range of content, such as the anime discovery service Animepple and playable games.', ko:'animepple.com은 애니메이션 발견 서비스 Animepple, 즐길 수 있는 게임 등 다양한 콘텐츠를 모은 사이트입니다.', 'zh-tw':'animepple.com 匯集了動畫探索服務 Animepple、可遊玩的遊戲等各種內容。', 'zh-cn':'animepple.com 汇集了动画发现服务 Animepple、可游玩的游戏等各种内容。', es:'animepple.com reúne distintos contenidos, como el servicio de descubrimiento de anime Animepple y juegos para jugar.', fr:'animepple.com réunit divers contenus, comme le service de découverte d’anime Animepple et des jeux.', pt:'animepple.com reúne vários conteúdos, como o serviço de descoberta de animes Animepple e jogos.', de:'animepple.com bündelt verschiedene Inhalte, etwa den Anime-Entdeckungsdienst Animepple und spielbare Games.', ar:'يجمع animepple.com محتوى متنوعًا، مثل خدمة اكتشاف الأنمي Animepple والألعاب.', th:'animepple.com รวมคอนเทนต์หลากหลาย เช่น บริการค้นหาอนิเมะ Animepple และเกมที่เล่นได้', id:'animepple.com menghimpun berbagai konten, seperti layanan penemu anime Animepple dan game.', ru:'animepple.com объединяет разный контент, например сервис поиска аниме Animepple и игры.', it:'animepple.com riunisce vari contenuti, come il servizio di scoperta anime Animepple e giochi da giocare.', vi:'animepple.com tập hợp nhiều nội dung, như dịch vụ khám phá anime Animepple và các trò chơi.' },
+    portalAnimeCaption:{ ja:'アニメを探す', en:'Find anime', ko:'애니 찾기', 'zh-tw':'找動畫', 'zh-cn':'找动画', es:'Buscar anime', fr:'Trouver un anime', pt:'Achar animes', de:'Anime finden', ar:'ابحث عن أنمي', th:'ค้นหาอนิเมะ', id:'Cari anime', ru:'Поиск аниме', it:'Trova anime', vi:'Tìm anime' },
+    portalGamesCaption:{ ja:'3D鬼ごっこ', en:'3D tag game', ko:'3D 술래잡기', 'zh-tw':'3D 鬼抓人', 'zh-cn':'3D 捉人游戏', es:'Pillar 3D', fr:'Chat 3D', pt:'Pega-pega 3D', de:'3D-Fangspiel', ar:'مطاردة ثلاثية الأبعاد', th:'เกมไล่จับ 3D', id:'Kejar-kejaran 3D', ru:'Догонялки 3D', it:'Rincorsa 3D', vi:'Đuổi bắt 3D' },
     footerGuide:{ ja:'読み物', en:'Guides', ko:'읽을거리', 'zh-tw':'閱讀專區', 'zh-cn':'阅读专区', es:'Guías', fr:'Guides', pt:'Guias', de:'Ratgeber', ar:'مقالات', th:'บทความน่าอ่าน', id:'Panduan', ru:'Статьи', it:'Guide', vi:'Bài đọc' },
     footerContact:{ ja:'お問い合わせ', en:'Contact', ko:'문의하기', 'zh-tw':'聯絡我們', 'zh-cn':'联系我们', es:'Contacto', fr:'Contact', pt:'Contato', de:'Kontakt', ar:'اتصل بنا', th:'ติดต่อเรา', id:'Hubungi Kami', ru:'Контакты', it:'Contatti', vi:'Liên hệ' },
     footerCopyright:{ ja:'© アニメップル · All rights reserved.', en:'© Animepple · All rights reserved.', ko:'© Animepple · All rights reserved.', 'zh-tw':'© Animepple · All rights reserved.', 'zh-cn':'© Animepple · All rights reserved.', es:'© Animepple · Todos los derechos reservados.', fr:'© Animepple · Tous droits réservés.', pt:'© Animepple · Todos os direitos reservados.', de:'© Animepple · Alle Rechte vorbehalten.', ar:'© Animepple · جميع الحقوق محفوظة.', th:'© Animepple · สงวนลิขสิทธิ์', id:'© Animepple · Hak cipta dilindungi.', ru:'© Animepple · Все права защищены.', it:'© Animepple · Tutti i diritti riservati.', vi:'© Animepple · Bảo lưu mọi quyền.' },
