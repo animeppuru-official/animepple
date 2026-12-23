@@ -8320,20 +8320,22 @@ function drawGL(cam,r,u,f,fov,inst){
   // 小さい 画面を 描く(後ろの 小窓・タブレット): rb = 画面の CSS の 場所・eye と bf = 見る 所と 向き・every コマに 1回 描く
   const win=(rb,eye,bf,key,every)=>{const sx=W/C.clientWidth,sy=H/C.clientHeight,vx=Math.round(rb.x*sx),vw=Math.round(rb.w*sx),vh=Math.round(rb.h*sy),vy=H-Math.round(rb.y*sy)-vh;
     const br=norm(cross(bf,[0,1,0])),bu=cross(br,bf);
-    const bfov=(vh/2)/Math.tan(30*Math.PI/180),VP2=matMul(projMat(bfov,vw,vh,25,120000),viewMat(eye,br,bu,bf));
+    /* 2026-12-23「後ろ画面も画質が悪すぎる」: スマホは 出す 大きさの 2倍で 描いて ちぢめる(100万点まで)= ふちが なめらか */
+    const winQ=PXDEV?Math.max(1,Math.min(2/RSCALE,Math.sqrt(1e6/(vw*vh)))):1,rw=Math.round(vw*winQ),rh=Math.round(vh*winQ);
+    const bfov=(rh/2)/Math.tan(30*Math.PI/180),VP2=matMul(projMat(bfov,rw,rh,25,120000),viewMat(eye,br,bu,bf));
     // 軽く: 小窓の 絵は 別の 板(テクスチャ)に 数コマに 1回だけ 描き、毎コマ それを はる
     const RB=R3[key]||(R3[key]={n:0,w:0,h:0});
-    if(RB.w!==vw||RB.h!==vh){if(RB.f){gl.deleteFramebuffer(RB.f);gl.deleteTexture(RB.t);gl.deleteRenderbuffer(RB.d)}
-      RB.t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,RB.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,vw,vh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    if(RB.w!==rw||RB.h!==rh){if(RB.f){gl.deleteFramebuffer(RB.f);gl.deleteTexture(RB.t);gl.deleteRenderbuffer(RB.d)}
+      RB.t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,RB.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,rw,rh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-      RB.d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,RB.d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH24_STENCIL8,vw,vh);
+      RB.d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,RB.d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH24_STENCIL8,rw,rh);
       RB.f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,RB.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,RB.t,0);
-      gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_STENCIL_ATTACHMENT,gl.RENDERBUFFER,RB.d);gl.bindFramebuffer(gl.FRAMEBUFFER,null);RB.w=vw;RB.h=vh;RB.n=0;
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_STENCIL_ATTACHMENT,gl.RENDERBUFFER,RB.d);gl.bindFramebuffer(gl.FRAMEBUFFER,null);RB.w=rw;RB.h=rh;RB.n=0;
       if(!R3.rq){R3.rq=mkProg(`#version 300 es
 out vec2 vUV;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));vUV=p;gl_Position=vec4(p*2.0-1.0,0.0,1.0);}`,`#version 300 es
 precision mediump float;uniform sampler2D uT;in vec2 vUV;out vec4 o;void main(){o=vec4(texture(uT,vUV).rgb,1.0);}`);R3.rqT=gl.getUniformLocation(R3.rq,'uT')}}
-    if(RB.n++%every===0){gl.bindFramebuffer(gl.FRAMEBUFFER,RB.f);gl.viewport(0,0,vw,vh);
+    if(RB.n++%every===0){gl.bindFramebuffer(gl.FRAMEBUFFER,RB.f);gl.viewport(0,0,rw,rh);
       gl.clearColor(0.66,0.8,0.91,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.disable(gl.DEPTH_TEST);gl.useProgram(R3.skyP);skySet(gl,VP2,eye);gl.bindVertexArray(R3.skyV);gl.drawArrays(gl.TRIANGLES,0,3);
       const keep=R3.tiles.vis.slice();visCalc(VP2);scene(VP2,eye);R3.tiles.vis.set(keep);
@@ -8372,7 +8374,7 @@ precision mediump float;uniform sampler2D uT;in vec2 vUV;out vec4 o;void main(){
 // 後ろの 小窓の 場所(画面の CSS の 点)。遊んで いる 時だけ
 function rearRect(){const el=document.getElementById('rearBox');const on=!MENU.on&&!WT.on&&!OP.on&&!TRAIN.on&&!(P.out&&MENU.game==='oni');
   if(!el)return null;if(el.style.display!==(on?'block':'none'))el.style.display=on?'block':'none';if(!on)return null;
-  const a=el.getBoundingClientRect(),c=C.getBoundingClientRect();return{x:a.left-c.left+3,y:a.top-c.top+3,w:a.width-6,h:a.height-6}}
+  const a=el.getBoundingClientRect(),c=C.getBoundingClientRect();const e=PXDEV?1:3;return{x:a.left-c.left+e,y:a.top-c.top+e,w:a.width-e*2,h:a.height-e*2}}
 
 function render(){
   const cam=camPos();
