@@ -2,11 +2,16 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="鬼ごっこ">
 <title>鬼ごっこ | Animepple Studio</title>
 <meta name="description" content="3Dの学校を走り回る、ブラウザで遊べる鬼ごっこゲーム。">
 <link rel="canonical" href="https://animepple.com/game/onigokko/">
 <meta name="robots" content="index,follow">
+<link rel="apple-touch-icon" href="icon.png">
 <style>
 html,body{margin:0;height:100%;background:#a9cde8;overflow:hidden;font-family:sans-serif}
 canvas{display:block}
@@ -318,6 +323,13 @@ body.touch #tabBox button,body.touch #pcMap button{touch-action:manipulation}bod
 body.touch.tpPw #tpKeys{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;position:fixed;right:12px;bottom:12px;z-index:70}
 #tpKeys button{font:900 20px sans-serif;width:52px;height:44px;color:#fff;background:#1b2433;border:3px solid #000;touch-action:manipulation}
 @media (orientation:portrait){body.touch:not(.onTitle) #tpTurn{display:flex;position:fixed;inset:0;z-index:90;background:#10151f;color:#fff;font-weight:900;font-size:22px;align-items:center;justify-content:center;text-align:center}}
+/* 2026-12-23「ブラウザだと全画面にならない」: 画面の はしまで 描く。カメラの 穴(左右の はし)に かくれる 表示は 内がわへ */
+:root{--sl:max(0px,calc(env(safe-area-inset-left,0px) - 12px));--sr:max(0px,calc(env(safe-area-inset-right,0px) - 12px));--s2:max(0px,calc(env(safe-area-inset-left,0px) - 33px))}
+body.touch #rearBox,body.touch #zoneBox,body.touch #wtList,body.touch #tpMenu{translate:calc(var(--sl)/var(--hz,1)) 0}
+body.touch #mini,body.touch #pos,body.touch #uiRight,body.touch #wtMapBox,body.touch #tpTab,body.touch #tpX{translate:calc(var(--sr)/var(--hz,1)*-1) 0}
+body.touch #tpKeys{translate:calc(var(--sr)/var(--pz,1)*-1) 0}
+body.touch #title .tLeft,body.touch #title .tFoot{translate:calc(var(--s2)/var(--tz,1)) 0}
+body.touch #title .sheet{left:calc(430px + var(--s2)/var(--tz,1));right:calc(36px + var(--sr)/var(--tz,1))}
 /* ===== オープニング ===== */
 #opTop,#opBot{background:#000}
 #opTop{box-shadow:0 6px 0 var(--y),0 9px 0 #000}#opBot{box-shadow:0 -6px 0 var(--y),0 -9px 0 #000}
@@ -3608,6 +3620,10 @@ function tpadBuild(){if(document.getElementById('tpad'))return;const d=document.
 function tpadSet(on){if(TPAD.on===on)return;TPAD.on=on;document.body.classList.toggle('touch',on);lockFailed=on;tpadZero();
   if(on){tpadBuild();tpadTx(document.body);TPAD.ob=new MutationObserver(L=>{for(const m of L)if(m.type==='characterData')tpadTx(m.target);else for(const n of m.addedNodes)tpadTx(n)});TPAD.ob.observe(document.body,{childList:true,subtree:true,characterData:true});if(document.pointerLockElement&&document.exitPointerLock)document.exitPointerLock()}
   else if(TPAD.ob){TPAD.ob.disconnect();TPAD.ob=null}fit()}
+/* タイトルの ボタンを 押した 時に 全画面・横向き(できる 機種だけ。iPhoneは ホーム画面に 足すと 全画面) */
+function fullScr(){const d=document,e=d.documentElement;if(!d.fullscreenEnabled||d.fullscreenElement||!e.requestFullscreen)return;e.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}
+document.getElementById('title').addEventListener('click',e=>{if(TPAD.on&&e.target.closest('button'))fullScr()},true);
+addEventListener('orientationchange',()=>{setTimeout(fit,120);setTimeout(fit,600)});
 /* ゆびで さわったら スマホの 形・マウスで 押したら パソコンの 形 */
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch')tpadSet(true);else if(e.pointerType==='mouse')tpadSet(false);if(!TPAD.on)return;if(OP.on){tpadKey(' ',true,'Space');tpadKey(' ',false,'Space');e.preventDefault()}},true);
 /* 絵の 上の ゆび: ミニゲームは マウスの かわり・観戦は まわりを 見る・ほかは 何も しない(まちがって 技を 出さない) */
