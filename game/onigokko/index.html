@@ -368,6 +368,30 @@ body.touch #wtList{max-height:calc((100vh - 95px - var(--st))/var(--hz,1))}
 body.touch #title .tLeft{top:calc(var(--st)/var(--tz,1))}
 body.touch #title .sheet{top:calc(40px + var(--st)/var(--tz,1))}
 body.touch #mgBox,body.touch #pcMap,body.touch #rsMap{translate:0 calc(var(--st)/2)}
+/* 2026-12-23「全然サイズに合ってない」: スマホの メニュー = 説明なし・開いたら 画面 いっぱい・1画面に おさめる。字の はばが 広い iPhoneでも 折れない */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body.touch #title .logo .l1,body.touch #title .logo .l2,body.touch #title .mb,body.touch #title .steps span,body.touch #title .rName,body.touch #title .rBadge,body.touch #title .card,body.touch #title .back,body.touch #title .go{white-space:nowrap}
+body.touch #title .logo .sub,body.touch #title .mb small,body.touch #title .tFoot,body.touch #title .rDesc,body.touch #title .rFree small,body.touch #title .stageSoon small,body.touch #title #st0>h3,body.touch #title #st1>h3,body.touch #title #st2>h3,body.touch #title #soloSum{display:none}
+body.touch #title .tLeft{bottom:0;gap:26px}
+body.touch #title:has(.sheet.open) .tLeft,body.touch #title:has(.sheet.open) .shade::after{display:none}
+body.touch #title .sheet{left:calc(26px + var(--sl)/var(--tz,1));right:calc(38px + var(--sr)/var(--tz,1));top:calc(12px + var(--st)/var(--tz,1));bottom:26px;max-width:none;padding:12px 24px;gap:12px}
+body.touch #title .sheet h2{min-height:44px;padding-bottom:6px}
+body.touch #title .sheet h2 .back{font-size:19px;padding:7px 22px}
+body.touch #sh-solo .steps{position:absolute;left:260px;right:190px;top:15px;gap:12px}body.touch #sh-solo .steps span{padding:6px 0;font-size:17px}
+body.touch #title #st0.open{flex-direction:row;flex-wrap:wrap;gap:14px 18px}body.touch #title .ruleGrid,body.touch #title .roleGrid{width:100%;margin:2px 12px 6px 0}
+body.touch #title .rule .rStage{height:200px}body.touch #title .rFront{height:180px}body.touch #title .rBack{height:150px}
+body.touch #title .rBtns{padding:12px 18px 14px}body.touch #title .rule .rb{font-size:21px}body.touch #title .rName{margin-top:8px}body.touch #title .rFree{font-size:18px;padding:9px 26px;margin:0}
+body.touch #title .role .rStage{height:250px}body.touch #title .role .rPick{font-size:20px}
+body.touch #title .stageRow{margin:2px 12px 6px 0}body.touch #title .stageBig{display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr auto;column-gap:10px}
+body.touch #title .stageBig .mini{grid-row:1/3;padding:14px 14px 30px}body.touch #title .mini canvas{width:auto;height:350px;max-width:100%}
+body.touch #title .stTxt{align-self:end;padding:0 34px 0 6px}body.touch #title .stTxt .rName{margin-left:0}body.touch #title .stGo{margin:18px 34px 30px 6px;align-self:start;white-space:nowrap;font-size:21px}
+body.touch #title #soloPerk:has(.skGrid){display:grid;grid-template-columns:400px 1fr;gap:20px}body.touch #title .skPick{margin:0}body.touch #title .skGrid{align-content:start;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));padding:3px 4px 70px 3px}
+body.touch #title .skC canvas{width:72px;height:144px}body.touch #title .skC .skQ{height:144px}body.touch #title .skC{font-size:16px;white-space:nowrap;letter-spacing:-1px}
+body.touch #title .rOni .rFront{left:36%}
+body.touch #title .sheet>.go,body.touch #title #btnGo{position:absolute;right:30px;bottom:16px;padding:9px 30px;min-width:250px}
+body.touch #sh-train h3,body.touch #sh-train .card small{display:none}body.touch #sh-train .panel{gap:26px;padding:30px 14px 0 0}body.touch #sh-train .card{flex:1;text-align:center;font-size:34px;padding:60px 10px}
+body.touch #title .row2{padding:9px 0;font-size:21px}body.touch #title .row2 .k{width:270px}body.touch #title .row2 .v{width:90px}body.touch #title .row2 input[type=range]{width:460px;height:34px}body.touch #title .seg button{white-space:nowrap;font-size:20px;padding:7px 20px;margin-right:12px}
+body.touch #shiftKey .sub{letter-spacing:-1.5px;text-indent:-1.5px}body.touch #shiftKey .sub.w2{white-space:pre;line-height:12px;padding-top:8px}
 body.touch #gachaBox{translate:0 calc(var(--st)*.6/var(--hz,1)/.62)}
 body.touch #tabBox{zoom:var(--tbz,1);translate:0 calc(var(--st)/2/var(--tbz,1))}
 /* ===== オープニング ===== */
@@ -732,14 +756,14 @@ const MC=document.getElementById('mini'),mg=MC.getContext('2d');
 let miniBig=false;
 // 3Dの 絵は RSCALE(0.7〜1)の 細かさで 描いて 画面いっぱいに のばす(おそい 時は 自動で 下げる)。字と 地図の 板は いつも くっきり
 let RSCALE=1;
-/* 2026-12-23「スマホでやると画質が悪すぎる」: スマホは 画面の 本当の 点の 数に 合わせて 描く(3D は 210万点・2.5倍まで)。パソコンは 1 の まま */
+/* 2026-12-23「スマホでやると画質が悪すぎる」: スマホは 画面の 本当の 点の 数に 合わせて 描く(3D は 250万点・3倍まで)。パソコンは 1 の まま */
 /* 上で かくれる 長さ(サファリの バー・ページの ずれ)。変わったら 画面を 合わせなおす */
 const stPx=document.createElement('div');stPx.id='stPx';document.body.appendChild(stPx);
 const topGap=()=>Math.min(innerHeight*0.3,stPx.getBoundingClientRect().height);
 /* タブレットを のこりの 高さに おさめる(スマホ) */
 function tabFit(){const d=document.getElementById('tabBox');if(!PXDEV||!d||d.style.display==='none')return;const s=document.documentElement.style;s.setProperty('--tbz','1');s.setProperty('--tbz',Math.min(1,(innerHeight-topGap()-12)/d.offsetHeight).toFixed(3))}
 function vvTop(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName))return;if(scrollX||scrollY)scrollTo(0,0);const v=visualViewport;document.documentElement.style.setProperty('--vt',(v&&v.scale<1.01?Math.max(0,Math.round(v.offsetTop)):0)+'px')}
-let PXR=1;const PXDEV=matchMedia('(hover:none) and (pointer:coarse)').matches,pxFit=()=>{PXR=PXDEV?Math.max(1,Math.min(devicePixelRatio||1,2.5,Math.sqrt(2.1e6/(innerWidth*innerHeight)))):1};
+let PXR=1;const PXDEV=matchMedia('(hover:none) and (pointer:coarse)').matches,pxFit=()=>{PXR=PXDEV?Math.max(1,Math.min(devicePixelRatio||1,3,Math.sqrt(2.5e6/(innerWidth*innerHeight)))):1};
 function fit(){pxFit();const vh=innerHeight-topGap();tabFit();OV.width=Math.round(innerWidth*PXR);OV.height=Math.round(innerHeight*PXR);OV.style.width=innerWidth+'px';OV.style.height=innerHeight+'px';g.setTransform(OV.width/innerWidth,0,0,OV.height/innerHeight,0,0);C.width=Math.round(innerWidth*RSCALE*PXR);C.height=Math.round(innerHeight*RSCALE*PXR);{const s=document.documentElement.style,z=Math.max(0.6,Math.min(1,innerWidth/1100,vh/520)),q=Math.max(0.75,Math.min(1.35,innerWidth/844,vh/390));   /* スマホの ボタンの 大きさ */
   s.setProperty('--pz',q.toFixed(3));s.setProperty('--cl',Math.round(140*q/z)+'px');s.setProperty('--tz',Math.max(0.42,Math.min(1,vh/560)).toFixed(3));s.setProperty('--bz',Math.min(1,vh/620).toFixed(3))}C.style.width=innerWidth+'px';C.style.height=innerHeight+'px';const w=miniBig?Math.min(420,innerWidth-40):170;const mh=Math.round(w*150/145);MC.lw=w;MC.lh=mh;MC.width=Math.round(w*PXR);MC.height=Math.round(mh*PXR);MC.style.width=w+'px';MC.style.height=mh+'px';mg.setTransform(MC.width/w,0,0,MC.height/mh,0,0);document.getElementById('pos').style.top=(mh+18)+'px';
   document.documentElement.style.setProperty('--hz',(document.body.classList.contains('touch')?Math.max(0.6,Math.min(1,innerWidth/1100,vh/520)):Math.max(0.55,Math.min(1,innerWidth/1280,vh/700))).toFixed(3));   /* 小さい 画面では 表示を 縮める */
@@ -7925,7 +7949,7 @@ void main(){if(dot(vN,uCam-vW)<0.0)discard;   // 裏がわの面は 描かない
 const SIGN_COLS=4;
 function mkSignAtlas(){
   const names=[...new Set(SIGN_QUADS.map(q=>q.t))],C=SIGN_COLS,rows=Math.max(1,Math.ceil(names.length/C));
-  const RW=512,RH=246,ZS=SMALLDEV?0.5:1,cv=document.createElement('canvas');cv.width=RW*C*ZS;cv.height=RH*rows*ZS;
+  const RW=512,RH=246,ZS=1,cv=document.createElement('canvas');cv.width=RW*C*ZS;cv.height=RH*rows*ZS;
   const x=cv.getContext('2d');x.scale(ZS,ZS);
   names.forEach((t,i)=>{const y=Math.floor(i/C)*RH;x.save();x.translate((i%C)*RW,0);
     x.fillStyle='#fdfdfb';x.fillRect(0,y,RW,RH);
@@ -8341,7 +8365,7 @@ function drawGL(cam,r,u,f,fov,inst){
   const win=(rb,eye,bf,key,every)=>{const sx=W/C.clientWidth,sy=H/C.clientHeight,vx=Math.round(rb.x*sx),vw=Math.round(rb.w*sx),vh=Math.round(rb.h*sy),vy=H-Math.round(rb.y*sy)-vh;
     const br=norm(cross(bf,[0,1,0])),bu=cross(br,bf);
     /* 2026-12-23「後ろ画面も画質が悪すぎる」: スマホは 出す 大きさの 2倍で 描いて ちぢめる(100万点まで)= ふちが なめらか */
-    const winQ=PXDEV?Math.max(1,Math.min(2/RSCALE,Math.sqrt(1e6/(vw*vh)))):1,rw=Math.round(vw*winQ),rh=Math.round(vh*winQ);
+    const winQ=PXDEV?Math.max(1,Math.min(2,Math.sqrt(1e6/(vw*vh)))):1,rw=Math.round(vw*winQ),rh=Math.round(vh*winQ);
     const bfov=(rh/2)/Math.tan(30*Math.PI/180),VP2=matMul(projMat(bfov,rw,rh,25,120000),viewMat(eye,br,bu,bf));
     // 軽く: 小窓の 絵は 別の 板(テクスチャ)に 数コマに 1回だけ 描き、毎コマ それを はる
     const RB=R3[key]||(R3[key]={n:0,w:0,h:0});
@@ -8576,7 +8600,7 @@ function render(){
    else if(!ISONI()&&!P.out&&!P.jailed&&kdCanHold(P))ht='スペース 長押し 牢屋を 開ける(1秒で 1人)';
    ht=tpadHint(ht);const he=document.getElementById('hint');if(he.dataset.v!==ht){he.dataset.v=ht;he.textContent=ht;he.style.display=ht?'block':'none'}}
   // シフト ダッシュの ボタン: 待ちの 間は 灰色に なって 下から 黄色が たまる・のこり 秒数
-  {const sl=isKeeperP()&&ONIS[0].shT>0.05?'盾ダッシュ':'ダッシュ',se=document.querySelector('#shiftKey .sub');if(se.textContent!==sl)se.textContent=sl}
+  {const sl=isKeeperP()&&ONIS[0].shT>0.05?(PXDEV?'盾\nダッシュ':'盾ダッシュ'):'ダッシュ',se=document.querySelector('#shiftKey .sub');if(se.textContent!==sl){se.textContent=sl;se.classList.toggle('w2',PXDEV&&sl.length>4)}}
   {const cd=P.shiftCd||0,k=cd>0?1-cd/SHIFT_CD:1,b=document.getElementById('shiftKey'),key=(cd>0?Math.ceil(cd*10):0)+'|'+(P.shiftFlash>0?1:0);
    if(b.dataset.v!==key){b.dataset.v=key;b.classList.toggle('cd',cd>0);document.getElementById('shiftFill').style.height=(k*100)+'%';document.getElementById('shiftNum').textContent=cd>0?cd.toFixed(1):'';b.classList.toggle('go',P.shiftFlash>0)}}
   stHud();
@@ -9056,18 +9080,19 @@ function wtAsk(){let d=document.getElementById('wtAsk');if(!d){d=document.create
   d.innerHTML='<div class="bx"><h3>ケイドロを 観戦する</h3>'+sg('t','泥棒')+sg('p','警察')+'<div class="q"><b>技・アイテム</b><button data-q="s:0" class="'+(WT.num.s?'':'on')+'">あり</button><button data-q="s:1" class="'+(WT.num.s?'on':'')+'">なし</button></div>'+'<p>NPC だけで 13分 勝負。「育った NPC」は ふだんの ケイドロの NPCと 同じ</p><div class="q"><button data-q="go" class="go">見る</button><button data-q="no">もどる</button></div></div>';d.style.display='flex'}
 document.getElementById('rWatch').onclick=()=>{audioOn();wtAsk()};
 let last=RNOW(),fps=0,fpsAcc=0,fpsN=0,BIG=null,RS_OK=0;
-const RS_PH={f0:0,lock:false,up:0,top:1};
-function rsPhone(){const set=v=>{RSCALE=Math.round(v*10)/10;fit()};if(RS_PH.lock||SET.quality!=='auto')return;
-  if(fps<45){RS_PH.up=0;if(RSCALE>=RS_PH.top&&!RS_PH.f0)RS_PH.f0=fps||1;if(RSCALE>0.61){if(RS_PH.up1){RS_PH.top=RSCALE-0.1;RS_PH.up1=false}set(RSCALE-0.1)}else if(fps<RS_PH.f0*1.2){RS_PH.lock=true;set(1)}}
-  else{RS_PH.f0=0;if(fps>=55&&RSCALE<RS_PH.top-0.05){if(++RS_PH.up>=6){RS_PH.up=0;RS_PH.up1=true;set(RSCALE+0.1)}}else{RS_PH.up=0;if(RSCALE>=RS_PH.top-0.05)RS_PH.up1=false}}}
+/* スマホの 自動の 細かさ: 試合の はじめの 8秒は 数えない。2秒 つづけて 45回より 少ない 時だけ 1割 下げる(0.8 まで)。それでも 速く ならない 時は もとに もどして もう 下げない */
+const RS_PH={f0:0,lock:false,up:0,top:1,lo:0,t0:0,up1:false};
+function rsPhone(now){const set=v=>{RSCALE=Math.round(v*10)/10;fit()};if(RS_PH.lock||SET.quality!=='auto'||now-RS_PH.t0<8000)return;
+  if(fps<45){RS_PH.up=0;if(++RS_PH.lo<4)return;RS_PH.lo=0;if(RSCALE>=RS_PH.top&&!RS_PH.f0)RS_PH.f0=fps||1;if(RSCALE>0.81){if(RS_PH.up1){RS_PH.top=RSCALE-0.1;RS_PH.up1=false}set(RSCALE-0.1)}else if(fps<RS_PH.f0*1.2){RS_PH.lock=true;set(1)}}
+  else{RS_PH.lo=0;RS_PH.f0=0;if(fps>=55&&RSCALE<RS_PH.top-0.05){if(++RS_PH.up>=6){RS_PH.up=0;RS_PH.up1=true;set(RSCALE+0.1)}}else{RS_PH.up=0;if(RSCALE>=RS_PH.top-0.05)RS_PH.up1=false}}}
 function frame(now){
   // 描くのが遅れても 人の速さは変わらないように、時間を小分けにして進める
   let dt=Math.min(0.25,(now-last)/1000);last=now;
   fpsAcc+=dt;fpsN++;if(fpsAcc>0.5){fps=Math.round(fpsN/fpsAcc);fpsAcc=0;fpsN=0;
     // 自動の 細かさ: 1秒に 52回より 少ないと 1割 下げる(0.7 まで)。58回 以上が 3秒 つづけば 1割 上げる
-    if(!MENU.on&&!document.hidden){if(PXDEV)rsPhone();else if(fps<52&&RSCALE>0.71){RSCALE=Math.round((RSCALE-0.1)*10)/10;fit();RS_OK=0}
+    if(!MENU.on&&!document.hidden){if(PXDEV)rsPhone(now);else if(fps<52&&RSCALE>0.71){RSCALE=Math.round((RSCALE-0.1)*10)/10;fit();RS_OK=0}
       else if(fps>=58&&RSCALE<1){if(++RS_OK>=6){RSCALE=Math.min(1,Math.round((RSCALE+0.1)*10)/10);fit();RS_OK=0}}else RS_OK=0}}
-  if(MENU.on)dt=0;                    // タイトルの間は 止める
+  if(MENU.on||OP.on)RS_PH.t0=now;if(MENU.on)dt=0;                    // タイトルの間は 止める
   const wdt=dt;if(WT.on&&!MENU.on){const q=WT.pause?0:WT.sp;WT.off+=dt*(q-1)*1000;dt*=q}   // 観戦: 早送り・一時停止
   if(OP.on&&!MENU.on){OP.t+=dt;opStep();dt=0}   // オープニングの 間も 止める
   while(dt>0){const s=Math.min(dt,1/30);if(WT.on&&!WT.me&&WT.num.s)kdPlain();if(WT.on)updoorStep(s);else update(s);footUpdate(s);
