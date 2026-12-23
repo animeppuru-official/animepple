@@ -357,6 +357,19 @@ body.touch #stBar{left:calc(var(--cl,185px)/.8);bottom:146px;zoom:calc(var(--hz,
 body.touch.asOni #stBar{bottom:74px}
 body.touch #gachaBox{top:30%!important;zoom:calc(var(--hz,1)*.62)}body.touch #stMsg{top:34%!important;zoom:calc(var(--hz,1)*.68)}body.touch #cutIn{zoom:calc(var(--hz,1)*.7)}body.touch #uiCatch,body.touch #uiStamp{zoom:calc(var(--hz,1)*.7)}body.touch #caught{font-size:26px!important;padding:6px 30px!important;-webkit-text-stroke-width:5px;top:34%!important}
 body.touch #rsMap{transform:translate(-50%,-50%) scale(calc(var(--bz,1)*1.04))!important}
+/* 2026-12-23「スマホ横向きでサファリのUIで上の一部分が削られる」: --st = 上で かくれる 長さ。上の 表示は その 分 下へ。大きさは のこりの 高さで 決める(fit) */
+:root{--vt:0px;--st:max(var(--vt),env(safe-area-inset-top,0px))}#stPx{position:fixed;left:0;top:0;width:0;height:var(--st);visibility:hidden;pointer-events:none}
+body.touch #rearBox,body.touch #wtList,body.touch #tpMenu{translate:calc(var(--sl)/var(--hz,1)) calc(var(--st)/var(--hz,1))}
+body.touch #zoneBox,body.touch #hudTop,body.touch #wtTop{translate:0 calc(var(--st)/var(--hz,1))}
+body.touch #wtMapBox,body.touch #tpTab,body.touch #tpX{translate:calc(var(--sr)/var(--hz,1)*-1) calc(var(--st)/var(--hz,1))}
+body.touch #mini{translate:calc(var(--sr)/var(--hz,1)/.78*-1) calc(var(--st)/var(--hz,1)/.78)}
+body.touch #uiRight{translate:calc(var(--sr)/var(--hz,1)/.85*-1) calc(var(--st)/var(--hz,1)/.85)}
+body.touch #wtList{max-height:calc((100vh - 95px - var(--st))/var(--hz,1))}
+body.touch #title .tLeft{top:calc(var(--st)/var(--tz,1))}
+body.touch #title .sheet{top:calc(40px + var(--st)/var(--tz,1))}
+body.touch #mgBox,body.touch #pcMap,body.touch #rsMap{translate:0 calc(var(--st)/2)}
+body.touch #gachaBox{translate:0 calc(var(--st)*.6/var(--hz,1)/.62)}
+body.touch #tabBox{zoom:var(--tbz,1);translate:0 calc(var(--st)/2/var(--tbz,1))}
 /* ===== オープニング ===== */
 #opTop,#opBot{background:#000}
 #opTop{box-shadow:0 6px 0 var(--y),0 9px 0 #000}#opBot{box-shadow:0 -6px 0 var(--y),0 -9px 0 #000}
@@ -720,13 +733,20 @@ let miniBig=false;
 // 3Dの 絵は RSCALE(0.7〜1)の 細かさで 描いて 画面いっぱいに のばす(おそい 時は 自動で 下げる)。字と 地図の 板は いつも くっきり
 let RSCALE=1;
 /* 2026-12-23「スマホでやると画質が悪すぎる」: スマホは 画面の 本当の 点の 数に 合わせて 描く(3D は 210万点・2.5倍まで)。パソコンは 1 の まま */
+/* 上で かくれる 長さ(サファリの バー・ページの ずれ)。変わったら 画面を 合わせなおす */
+const stPx=document.createElement('div');stPx.id='stPx';document.body.appendChild(stPx);
+const topGap=()=>Math.min(innerHeight*0.3,stPx.getBoundingClientRect().height);
+/* タブレットを のこりの 高さに おさめる(スマホ) */
+function tabFit(){const d=document.getElementById('tabBox');if(!PXDEV||!d||d.style.display==='none')return;const s=document.documentElement.style;s.setProperty('--tbz','1');s.setProperty('--tbz',Math.min(1,(innerHeight-topGap()-12)/d.offsetHeight).toFixed(3))}
+function vvTop(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName))return;if(scrollX||scrollY)scrollTo(0,0);const v=visualViewport;document.documentElement.style.setProperty('--vt',(v&&v.scale<1.01?Math.max(0,Math.round(v.offsetTop)):0)+'px')}
 let PXR=1;const PXDEV=matchMedia('(hover:none) and (pointer:coarse)').matches,pxFit=()=>{PXR=PXDEV?Math.max(1,Math.min(devicePixelRatio||1,2.5,Math.sqrt(2.1e6/(innerWidth*innerHeight)))):1};
-function fit(){pxFit();OV.width=Math.round(innerWidth*PXR);OV.height=Math.round(innerHeight*PXR);OV.style.width=innerWidth+'px';OV.style.height=innerHeight+'px';g.setTransform(OV.width/innerWidth,0,0,OV.height/innerHeight,0,0);C.width=Math.round(innerWidth*RSCALE*PXR);C.height=Math.round(innerHeight*RSCALE*PXR);{const s=document.documentElement.style,z=Math.max(0.6,Math.min(1,innerWidth/1100,innerHeight/520)),q=Math.max(0.75,Math.min(1.35,innerWidth/844,innerHeight/390));   /* スマホの ボタンの 大きさ */
-  s.setProperty('--pz',q.toFixed(3));s.setProperty('--cl',Math.round(140*q/z)+'px');s.setProperty('--tz',Math.max(0.6,Math.min(1,innerHeight/560)).toFixed(3));s.setProperty('--bz',Math.min(1,innerHeight/620).toFixed(3))}C.style.width=innerWidth+'px';C.style.height=innerHeight+'px';const w=miniBig?Math.min(420,innerWidth-40):170;const mh=Math.round(w*150/145);MC.lw=w;MC.lh=mh;MC.width=Math.round(w*PXR);MC.height=Math.round(mh*PXR);MC.style.width=w+'px';MC.style.height=mh+'px';mg.setTransform(MC.width/w,0,0,MC.height/mh,0,0);document.getElementById('pos').style.top=(mh+18)+'px';
-  document.documentElement.style.setProperty('--hz',(document.body.classList.contains('touch')?Math.max(0.6,Math.min(1,innerWidth/1100,innerHeight/520)):Math.max(0.55,Math.min(1,innerWidth/1280,innerHeight/700))).toFixed(3));   /* 小さい 画面では 表示を 縮める */
+function fit(){pxFit();const vh=innerHeight-topGap();tabFit();OV.width=Math.round(innerWidth*PXR);OV.height=Math.round(innerHeight*PXR);OV.style.width=innerWidth+'px';OV.style.height=innerHeight+'px';g.setTransform(OV.width/innerWidth,0,0,OV.height/innerHeight,0,0);C.width=Math.round(innerWidth*RSCALE*PXR);C.height=Math.round(innerHeight*RSCALE*PXR);{const s=document.documentElement.style,z=Math.max(0.6,Math.min(1,innerWidth/1100,vh/520)),q=Math.max(0.75,Math.min(1.35,innerWidth/844,vh/390));   /* スマホの ボタンの 大きさ */
+  s.setProperty('--pz',q.toFixed(3));s.setProperty('--cl',Math.round(140*q/z)+'px');s.setProperty('--tz',Math.max(0.42,Math.min(1,vh/560)).toFixed(3));s.setProperty('--bz',Math.min(1,vh/620).toFixed(3))}C.style.width=innerWidth+'px';C.style.height=innerHeight+'px';const w=miniBig?Math.min(420,innerWidth-40):170;const mh=Math.round(w*150/145);MC.lw=w;MC.lh=mh;MC.width=Math.round(w*PXR);MC.height=Math.round(mh*PXR);MC.style.width=w+'px';MC.style.height=mh+'px';mg.setTransform(MC.width/w,0,0,MC.height/mh,0,0);document.getElementById('pos').style.top=(mh+18)+'px';
+  document.documentElement.style.setProperty('--hz',(document.body.classList.contains('touch')?Math.max(0.6,Math.min(1,innerWidth/1100,vh/520)):Math.max(0.55,Math.min(1,innerWidth/1280,vh/700))).toFixed(3));   /* 小さい 画面では 表示を 縮める */
   uiEl('uiRight').style.top=(MC.lh+56)+'px';const T=uiEl('hudTop');for(const id of['areaBox','jailBox','uiSabBar','lootMsg']){const e=uiEl(id);if(e.parentNode!==T)T.appendChild(e)}
   {const e=uiEl('hint'),q=document.body.classList.contains('touch')?T:document.body;if(e.parentNode!==q)q.appendChild(e)}}   /* スマホの 知らせは 上に ならべる */
 fit();addEventListener('resize',fit);
+if(PXDEV){vvTop();addEventListener('scroll',vvTop);addEventListener('resize',vvTop);if(window.visualViewport)for(const k of['resize','scroll'])visualViewport.addEventListener(k,vvTop);if(window.ResizeObserver)new ResizeObserver(()=>fit()).observe(stPx)}
 
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -5519,7 +5539,7 @@ function tabOpen(snd){TAB.on=true;TAB.rt=0;TAB.selF=[];TAB.page=tabSabOk()?'home
       '<div id="tabPage" style="position:absolute;inset:0;background:#0f1622;display:none;padding:18px;box-sizing:border-box;overflow:auto"></div></div>';
     document.body.appendChild(d);for(const ev of['mousedown','pointerdown','click','mouseup'])d.addEventListener(ev,e=>{if(e.button!==2)e.stopPropagation()});
     d.querySelector('#tabHome').onclick=()=>tabGo('home')}
-  d.style.display='flex';const pg=d.querySelector('#tabPage');pg.dataset.v='';tabList();tabPageRender()}
+  d.style.display='flex';const pg=d.querySelector('#tabPage');pg.dataset.v='';tabList();tabPageRender();tabFit()}
 function tabClose(keep,snd){if(!TAB.on)return;TAB.on=false;const d=document.getElementById('tabBox');if(d)d.style.display='none';sePerk(snd||'uiBack');
   if(!keep&&!P.jailed&&!lockFailed&&C.requestPointerLock){try{const q=C.requestPointerLock();if(q&&q.catch)q.catch(()=>{})}catch(err){}}}
 // 2026-12-13「右クリックでタブレット開きをほかキーにあてて右クリを技にあてる」: タブレット = Tab キー。右クリック = キーパーの もう 1つの 技(キャラの 技)
@@ -5536,7 +5556,7 @@ const tabSabOk=()=>SAB_ON()&&ISONI()&&!P.out&&sabOniOk(ONIS[0]);
 function tabBack(){if(!TAB.on&&tabAllowed()&&tabSabOk())tabOpen()}
 function tabGo(p){if(p==='cam'){tabClose();SCAM.fromTab=true;camOpen();return}
   if(p==='pc'){tabClose(true);mgOpen('pw',null,{pk:'oni',remote:true});return}   /* 2026-12-14「警報は階層選ぶんじゃなくて 前の電気室の画面と同じね ミニゲームも消えてるし」: パスワード → 前の 電気室の 画面 */
-  TAB.page=p;TAB.selF=[];sePerk('uiOk');if(p==='feed')tabList();tabPageRender()}
+  TAB.page=p;TAB.selF=[];sePerk('uiOk');if(p==='feed')tabList();tabPageRender();tabFit()}
 function tabPageRender(){const pg=document.getElementById('tabPage');if(!pg)return;const feed=TAB.page==='feed',sb=sabOf(ONIS[0]);
   pg.style.display=feed?'none':'block';const tl=document.getElementById('tabList');if(tl)tl.style.display=feed?'block':'none';
   const hb=document.getElementById('tabHome');if(hb)hb.style.display=tabSabOk()&&TAB.page!=='home'?'block':'none';
