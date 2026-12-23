@@ -719,10 +719,12 @@ const MC=document.getElementById('mini'),mg=MC.getContext('2d');
 let miniBig=false;
 // 3Dの 絵は RSCALE(0.7〜1)の 細かさで 描いて 画面いっぱいに のばす(おそい 時は 自動で 下げる)。字と 地図の 板は いつも くっきり
 let RSCALE=1;
-function fit(){OV.width=innerWidth;OV.height=innerHeight;C.width=Math.round(innerWidth*RSCALE);C.height=Math.round(innerHeight*RSCALE);{const s=document.documentElement.style,z=Math.max(0.6,Math.min(1,innerWidth/1100,innerHeight/520)),q=Math.max(0.75,Math.min(1.35,innerWidth/844,innerHeight/390));   /* スマホの ボタンの 大きさ */
-  s.setProperty('--pz',q.toFixed(3));s.setProperty('--cl',Math.round(140*q/z)+'px');s.setProperty('--tz',Math.max(0.6,Math.min(1,innerHeight/560)).toFixed(3));s.setProperty('--bz',Math.min(1,innerHeight/620).toFixed(3))}C.style.width=innerWidth+'px';C.style.height=innerHeight+'px';const w=miniBig?Math.min(420,innerWidth-40):170;MC.width=w;MC.height=Math.round(w*150/145);document.getElementById('pos').style.top=(MC.height+18)+'px';
+/* 2026-12-23「スマホでやると画質が悪すぎる」: スマホは 画面の 本当の 点の 数に 合わせて 描く(3D は 210万点・2.5倍まで)。パソコンは 1 の まま */
+let PXR=1;const PXDEV=matchMedia('(hover:none) and (pointer:coarse)').matches,pxFit=()=>{PXR=PXDEV?Math.max(1,Math.min(devicePixelRatio||1,2.5,Math.sqrt(2.1e6/(innerWidth*innerHeight)))):1};
+function fit(){pxFit();OV.width=Math.round(innerWidth*PXR);OV.height=Math.round(innerHeight*PXR);OV.style.width=innerWidth+'px';OV.style.height=innerHeight+'px';g.setTransform(OV.width/innerWidth,0,0,OV.height/innerHeight,0,0);C.width=Math.round(innerWidth*RSCALE*PXR);C.height=Math.round(innerHeight*RSCALE*PXR);{const s=document.documentElement.style,z=Math.max(0.6,Math.min(1,innerWidth/1100,innerHeight/520)),q=Math.max(0.75,Math.min(1.35,innerWidth/844,innerHeight/390));   /* スマホの ボタンの 大きさ */
+  s.setProperty('--pz',q.toFixed(3));s.setProperty('--cl',Math.round(140*q/z)+'px');s.setProperty('--tz',Math.max(0.6,Math.min(1,innerHeight/560)).toFixed(3));s.setProperty('--bz',Math.min(1,innerHeight/620).toFixed(3))}C.style.width=innerWidth+'px';C.style.height=innerHeight+'px';const w=miniBig?Math.min(420,innerWidth-40):170;const mh=Math.round(w*150/145);MC.lw=w;MC.lh=mh;MC.width=Math.round(w*PXR);MC.height=Math.round(mh*PXR);MC.style.width=w+'px';MC.style.height=mh+'px';mg.setTransform(MC.width/w,0,0,MC.height/mh,0,0);document.getElementById('pos').style.top=(mh+18)+'px';
   document.documentElement.style.setProperty('--hz',(document.body.classList.contains('touch')?Math.max(0.6,Math.min(1,innerWidth/1100,innerHeight/520)):Math.max(0.55,Math.min(1,innerWidth/1280,innerHeight/700))).toFixed(3));   /* 小さい 画面では 表示を 縮める */
-  uiEl('uiRight').style.top=(MC.height+56)+'px';const T=uiEl('hudTop');for(const id of['areaBox','jailBox','uiSabBar','lootMsg']){const e=uiEl(id);if(e.parentNode!==T)T.appendChild(e)}
+  uiEl('uiRight').style.top=(MC.lh+56)+'px';const T=uiEl('hudTop');for(const id of['areaBox','jailBox','uiSabBar','lootMsg']){const e=uiEl(id);if(e.parentNode!==T)T.appendChild(e)}
   {const e=uiEl('hint'),q=document.body.classList.contains('touch')?T:document.body;if(e.parentNode!==q)q.appendChild(e)}}   /* スマホの 知らせは 上に ならべる */
 fit();addEventListener('resize',fit);
 
@@ -8161,15 +8163,15 @@ function mmkTri(X,Z,W0){if(ISONI()||P.out||P.jailed||!SAB_ON()||(typeof W0!=='nu
   for(const k of['alm','lb','wv','pc']){let b=null,bd=1e9;for(const q of L){if(q.k!==k)continue;const d=Math.hypot(q.x-P.x,q.z-P.z)+Math.abs(Math.max(0,q.f)-Math.max(0,f))*3000;if(d<bd){bd=d;b=q}}if(!b)continue;
     const t=mmkGoal(b,W0);const a=Math.atan2(t.z-P.z,t.x-P.x),n=used.filter(u=>Math.abs(angDiff(u,a))<0.6).length;used.push(a);   /* 同じ 向きに 2つ ある 時は 外がわへ ならべる */
     mg.save();mg.translate(X(P.x/100),Z(P.z/100));mg.rotate(a);mg.fillStyle=MMK_C[k];mg.strokeStyle='#000';mg.lineWidth=1.3;mg.beginPath();const q0=R+n*s*2.7;mg.moveTo(q0+s*1.5,0);mg.lineTo(q0-s*.9,-s*.8);mg.lineTo(q0-s*.4,0);mg.lineTo(q0-s*.9,s*.8);mg.closePath();mg.fill();mg.stroke();mg.restore()}}
-function miniDraw(){const MW=MC.width,MH=MC.height,side=MENU.side==='oni'?'oni':'run',oni=MENU.game==='oni',W0=miniWhere();
+function miniDraw(){const MW=MC.lw,MH=MC.lh,side=MENU.side==='oni'?'oni':'run',oni=MENU.game==='oni',W0=miniWhere();
   // 地図の 変え方: 外 = 全体(k・ox・oz = m → 地図の 点)
   // 外 = 学校 全体。校舎の 中 = 校舎の 地図(「校舎にいるときは校舎のマップ」)。校舎の かべの はしに ぴったり 合わせて 地図 いっぱいに 出す
   let k=MW/SITE_W,ox=0,oz=0;
   const UG=W0==='b1'||W0==='b2';   // 2026-12-12「ミニマップ」: 旧校舎に いる 時は 旧校舎の 地図(いる 階)
   if(W0!=='out'){const b=UG?{x0:OLD.x0-0.6,x1:OLD.x1+0.6,z0:OLD.z0-0.6,z1:OLD.z1+0.6}:{x0:44.6,x1:105.4,z0:W0===0?26.1:34.1,z1:87.4};k=Math.min(MW/(b.x1-b.x0),MH/(b.z1-b.z0));ox=(MW-(b.x1-b.x0)*k)/2-b.x0*k;oz=(MH-(b.z1-b.z0)*k)/2-b.z0*k}
   const X=x=>x*k+ox,Z=z=>z*k+oz;
-  const mkey=MW+'x'+MH+(miniBig?'b':'')+W0+side;
-  if(!MINI_BG||MINI_BG.key!==mkey){const cv=document.createElement('canvas');cv.width=MW;cv.height=MH;const m2=cv.getContext('2d');
+  const mkey=MC.width+'x'+MW+'x'+MH+(miniBig?'b':'')+W0+side;
+  if(!MINI_BG||MINI_BG.key!==mkey){const cv=document.createElement('canvas');cv.width=MC.width;cv.height=MC.height;const m2=cv.getContext('2d');m2.setTransform(cv.width/MW,0,0,cv.height/MH,0,0);
     const rect=(a,fill,line)=>{const x=X(a.x0),z=Z(a.z0),w=(a.x1-a.x0)*k,d=(a.z1-a.z0)*k;if(fill){m2.fillStyle=fill;m2.fillRect(x,z,w,d)}if(line){m2.strokeStyle=line;m2.lineWidth=1;m2.strokeRect(x+0.5,z+0.5,w-1,d-1)}};
     if(W0==='out'){
       m2.fillStyle='#8fae78';m2.fillRect(0,0,MW,MH);
@@ -8197,7 +8199,7 @@ function miniDraw(){const MW=MC.width,MH=MC.height,side=MENU.side==='oni'?'oni':
     for(const [hx,hz,hy,hf] of HEAL_SPOTS.filter((q,i)=>!(WATER.off&&WATER_SPOTS.includes(i))))if(hf==='out'?(W0==='out'||(W0===0&&hx>MINI_B.x0&&hx<MINI_B.x1&&hz>MINI_B.z0&&hz<MINI_B.z1)):W0===hf){const x=X(hx),z=Z(hz),r=Math.max(3.5,HEAL_R*k);
       m2.fillStyle='#2fbf5c';m2.strokeStyle='#fff';m2.lineWidth=1;m2.beginPath();m2.arc(x,z,r,0,Math.PI*2);m2.fill();m2.stroke();m2.fillStyle='#fff';m2.fillRect(x-r*0.55,z-0.8,r*1.1,1.6);m2.fillRect(x-0.8,z-r*0.55,1.6,r*1.1)}
     MINI_BG={key:mkey,cv}}
-  mg.drawImage(MINI_BG.cv,0,0);
+  mg.drawImage(MINI_BG.cv,0,0,MW,MH);
   {const a=P.area;if(a&&!MENU.on&&ISONI()){mg.fillStyle='rgba(255,40,30,0.28)';mg.strokeStyle='rgba(255,40,30,0.75)';mg.lineWidth=1.5;mg.fillRect(X(a.x0),Z(a.z0),(a.x1-a.x0)*k,(a.z1-a.z0)*k);mg.strokeRect(X(a.x0)+0.5,Z(a.z0)+0.5,(a.x1-a.x0)*k-1,(a.z1-a.z0)*k-1)}}   // 2026-12-09「自分のいるエリアにはミニマップで薄く赤く塗って」(鬼の エリアカウントの 話 → 鬼で 遊ぶ 時だけ。逃げる 時は ぬらない)
   if(oni&&KD()){const jm=ISONI()&&ONIS[0].role==='jammer'&&!BOMB.used;if(KD()&&(W0==='out'||W0===0)){const x=X(SKA.x/100),z=Z(SKA.z/100),r=W0===0?5:3.5;mg.fillStyle='#ffc829';mg.strokeStyle='#000';mg.lineWidth=1.2;mg.beginPath();mg.arc(x,z,r,0,6.2832);mg.fill();mg.stroke();mg.fillStyle='#000';mg.fillRect(x-r*0.55,z-0.7,r*1.1,1.4);mg.fillRect(x-0.7,z-r*0.55,1.4,r*1.1)}   /* スキルエリア */
   for(const q of BOMB_S){const live=BOMB.on&&BOMB.s===q;if(!live&&!(jm&&bombOk(q)))continue;const inC=W0==='out'||(W0===0&&q.n==='中庭');if(!inC)continue;const x=X(q.x/100),z=Z(q.z/100),r=live?5.5+1.5*Math.sin(performance.now()/120):4;mg.fillStyle=live?'#ff2a1a':'#ffb02e';mg.strokeStyle='#000';mg.lineWidth=1.5;mg.beginPath();mg.arc(x,z,r,0,6.2832);mg.fill();mg.stroke()}}   /* 正義の爆弾・置ける 所(ジャマーだけ) */
@@ -8258,9 +8260,9 @@ function drawGL(cam,r,u,f,fov,inst){
   // 2) 空
   const TW=TRAIN.on&&!MENU.on;   // 訓練場: まわりは 白・学校は 描かない
   if(TW)gl.clearColor(0.97,0.975,0.98,1);else gl.clearColor(0.66,0.8,0.91,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.disable(gl.DEPTH_TEST);gl.disable(gl.POLYGON_OFFSET_FILL);if(!TW){gl.useProgram(R3.skyP);skySet(gl,matMul(projMat(fov,OV.width,OV.height,8,120000),viewMat(cam,r,u,f)),cam);gl.bindVertexArray(R3.skyV);gl.drawArrays(gl.TRIANGLES,0,3)}
+  gl.disable(gl.DEPTH_TEST);gl.disable(gl.POLYGON_OFFSET_FILL);if(!TW){gl.useProgram(R3.skyP);skySet(gl,matMul(projMat(fov,innerWidth,innerHeight,8,120000),viewMat(cam,r,u,f)),cam);gl.bindVertexArray(R3.skyV);gl.drawArrays(gl.TRIANGLES,0,3)}
   // 共通の値
-  const VP=matMul(projMat(fov,OV.width,OV.height,8,120000),viewMat(cam,r,u,f));   // fov は 画面の 大きさで 決めた 数
+  const VP=matMul(projMat(fov,innerWidth,innerHeight,8,120000),viewMat(cam,r,u,f));   // fov は 画面の 大きさで 決めた 数
   // 映る ます目を えらぶ(ます目の 箱の 8つの 角が ぜんぶ 画面の 同じ 外がわなら 描かない)
   const visCalc=VP=>{const T=R3.tiles,m=VP;for(let t=0;t<T.box.length;t++){const B=T.box[t];if(B[0]>B[3]){T.vis[t]=0;continue}
     let o0=0,o1=0,o2=0,o3=0,o4=0,o5=0;
@@ -8378,7 +8380,7 @@ function render(){
   const f=norm(sub(look,cam)),r=norm(cross(f,[0,1,0])),u=cross(r,f);
   // fov = 画面の まん中から はしまでの 「近さ」(大きいほど せまく見える)
   // 新しいカメラ: たての見える角度を 60度 にそろえる(+走ると7度・ダッシュで14度 広がる)
-  const W=OV.width,H=OV.height,cx=W/2,cy=H/2,NEAR=5;
+  const W=innerWidth,H=innerHeight,cx=W/2,cy=H/2,NEAR=5;
   const vf0=CAM_NEW.vfov+(P.fovAdd||0)+(NEWCAM?14*(P.dashFx||0):0),vf=vf0+(AIM.fov-vf0)*aimK();
   // (たて長の窓では よこが せまくなりすぎないよう、よこも 55度以上は 見えるようにする)
   const fov=NEWCAM?Math.min((H/2)/Math.tan(vf/2*Math.PI/180),(W/2)/Math.tan((vf-5)/2*Math.PI/180)):Math.min(W,H)*0.95;
@@ -9032,12 +9034,16 @@ function wtAsk(){let d=document.getElementById('wtAsk');if(!d){d=document.create
   d.innerHTML='<div class="bx"><h3>ケイドロを 観戦する</h3>'+sg('t','泥棒')+sg('p','警察')+'<div class="q"><b>技・アイテム</b><button data-q="s:0" class="'+(WT.num.s?'':'on')+'">あり</button><button data-q="s:1" class="'+(WT.num.s?'on':'')+'">なし</button></div>'+'<p>NPC だけで 13分 勝負。「育った NPC」は ふだんの ケイドロの NPCと 同じ</p><div class="q"><button data-q="go" class="go">見る</button><button data-q="no">もどる</button></div></div>';d.style.display='flex'}
 document.getElementById('rWatch').onclick=()=>{audioOn();wtAsk()};
 let last=RNOW(),fps=0,fpsAcc=0,fpsN=0,BIG=null,RS_OK=0;
+const RS_PH={f0:0,lock:false,up:0,top:1};
+function rsPhone(){const set=v=>{RSCALE=Math.round(v*10)/10;fit()};if(RS_PH.lock||SET.quality!=='auto')return;
+  if(fps<45){RS_PH.up=0;if(RSCALE>=RS_PH.top&&!RS_PH.f0)RS_PH.f0=fps||1;if(RSCALE>0.61){if(RS_PH.up1){RS_PH.top=RSCALE-0.1;RS_PH.up1=false}set(RSCALE-0.1)}else if(fps<RS_PH.f0*1.2){RS_PH.lock=true;set(1)}}
+  else{RS_PH.f0=0;if(fps>=55&&RSCALE<RS_PH.top-0.05){if(++RS_PH.up>=6){RS_PH.up=0;RS_PH.up1=true;set(RSCALE+0.1)}}else{RS_PH.up=0;if(RSCALE>=RS_PH.top-0.05)RS_PH.up1=false}}}
 function frame(now){
   // 描くのが遅れても 人の速さは変わらないように、時間を小分けにして進める
   let dt=Math.min(0.25,(now-last)/1000);last=now;
   fpsAcc+=dt;fpsN++;if(fpsAcc>0.5){fps=Math.round(fpsN/fpsAcc);fpsAcc=0;fpsN=0;
     // 自動の 細かさ: 1秒に 52回より 少ないと 1割 下げる(0.7 まで)。58回 以上が 3秒 つづけば 1割 上げる
-    if(!MENU.on&&!document.hidden){if(fps<52&&RSCALE>0.71){RSCALE=Math.round((RSCALE-0.1)*10)/10;fit();RS_OK=0}
+    if(!MENU.on&&!document.hidden){if(PXDEV)rsPhone();else if(fps<52&&RSCALE>0.71){RSCALE=Math.round((RSCALE-0.1)*10)/10;fit();RS_OK=0}
       else if(fps>=58&&RSCALE<1){if(++RS_OK>=6){RSCALE=Math.min(1,Math.round((RSCALE+0.1)*10)/10);fit();RS_OK=0}}else RS_OK=0}}
   if(MENU.on)dt=0;                    // タイトルの間は 止める
   const wdt=dt;if(WT.on&&!MENU.on){const q=WT.pause?0:WT.sp;WT.off+=dt*(q-1)*1000;dt*=q}   // 観戦: 早送り・一時停止
