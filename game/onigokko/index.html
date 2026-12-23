@@ -330,6 +330,33 @@ body.touch #mini,body.touch #pos,body.touch #uiRight,body.touch #wtMapBox,body.t
 body.touch #tpKeys{translate:calc(var(--sr)/var(--pz,1)*-1) 0}
 body.touch #title .tLeft,body.touch #title .tFoot{translate:calc(var(--s2)/var(--tz,1)) 0}
 body.touch #title .sheet{left:calc(430px + var(--s2)/var(--tz,1));right:calc(36px + var(--sr)/var(--tz,1))}
+/* 2026-12-23「ミニマップの下の黒帯はいらない / 視点は 右画面半分を スライド / ボタンでかすぎ / 後ろカメラ場所取りすぎ / 余計な情報とか説明多くてみづらすぎ」: 上 = 1行・左右の はしだけ 使い まん中は あける */
+body.touch #pos,body.touch #perkLab,body.touch #subLab,body.touch #rearBox span,body.touch #uiCatch .s,body.touch #uiStamp .s:last-child,body.touch .uiToast small,body.touch #rsMap #rsList,body.touch #rsMap .rsEx{display:none!important}
+#tpad #tpLook{right:0;top:0;bottom:0;width:calc(50vw/var(--pz,1));z-index:3}
+#tpad #tpMove{left:22px;bottom:16px;width:104px;height:104px;background:rgba(16,21,31,.25);border:2px solid rgba(255,255,255,.4)}#tpad #tpMove i{width:44px;height:44px;margin:-22px;border-width:2px;background:rgba(255,255,255,.65)}
+#tpad #tpJump{right:22px;bottom:20px;width:56px;height:56px;border-width:2px;outline-width:2px;font-size:11px;line-height:13px;background:rgba(27,36,51,.72);box-shadow:none}#tpad #tpJump small{font-size:9px;line-height:10px}#tpad #tpJump.act{background:var(--y,#ffd23f)}
+body.touch #shiftKey{right:28px;bottom:88px;width:44px;height:44px;border-width:2px;outline-width:2px;box-shadow:none;opacity:.85}body.touch #shiftKey .sub{font:900 9px/40px sans-serif}body.touch #shiftKey #shiftNum{font-size:15px}
+body.touch #perkIcon{right:90px;bottom:24px;width:76px!important;height:76px!important;transform:scale(.64);transform-origin:100% 100%}
+body.touch #subIcon{right:92px;bottom:86px;transform:scale(.69);transform-origin:100% 100%}
+#tpad #tpBomb{right:92px;bottom:86px;width:44px;height:44px;border-width:2px;font-size:0;line-height:0;box-shadow:none}#tpad #tpBomb svg{width:30px;height:30px}
+#tpad #tpTab,#tpad #tpMenu{height:42px;font-size:15px;padding:0 10px;border-width:2px;box-shadow:none;background:rgba(27,36,51,.8)}#tpad #tpTab{right:158px}#tpad #tpMenu{left:166px;min-width:42px}
+body.touch #perkBox,body.touch #itemBar{z-index:7}
+body.touch #rearBox{width:142px;height:84px;border-width:2px;box-shadow:none}
+body.touch #zoneBox{translate:none;left:50%;top:10px;transform:translateX(-50%);min-width:0;padding:4px 14px 6px;border:0;box-shadow:none;background:rgba(16,21,31,.62);text-align:center;white-space:nowrap}
+body.touch #zoneBox .zn{gap:16px;margin:0;font-size:15px;line-height:24px;justify-content:center}body.touch #zoneBox .zn b{font-size:19px}body.touch #zoneBox .zg{height:5px;margin:2px 0 0;border:0}body.touch #zoneBox .zg span{display:none}body.touch #zoneBox .zw{margin:2px 0 0}
+body.touch #hudTop{top:62px;gap:6px}body.touch #hudTop #uiSabBar{zoom:.74}body.touch #hudTop #lootMsg{font-size:17px!important;-webkit-text-stroke-width:4px;text-shadow:none!important}
+body.touch #hudTop #areaBox{padding:2px 18px 5px!important;min-width:110px!important;font-size:15px!important}body.touch #hudTop #areaBox #areaBar{height:5px!important;margin-top:2px!important}body.touch #hudTop #jailBox{font-size:17px!important;padding:3px 22px!important}
+body.touch #hudTop #hint{bottom:auto!important;font-size:15px!important;padding:3px 18px!important;max-width:460px;border-width:2px}body.touch #hudTop #hint::before{border-width:2px;box-shadow:none}
+body.touch #mini{zoom:calc(var(--hz,1)*.78);translate:calc(var(--sr)/var(--hz,1)/.78*-1) 0;box-shadow:none!important}
+body.touch #uiRight{zoom:calc(var(--hz,1)*.85);translate:calc(var(--sr)/var(--hz,1)/.85*-1) 0;top:182px!important;width:auto;max-height:58px;gap:4px}body.touch .uiToast{font-size:14px;min-width:0;padding:4px 14px 4px 12px;gap:6px}body.touch .uiToast .ic,body.touch .uiToast .ic svg{width:20px;height:20px}
+body.touch #hpBox{bottom:14px!important;font-size:12px!important}body.touch #hpBox>div:nth-child(2){width:150px!important;height:11px!important;box-sizing:border-box;border-width:2px!important;box-shadow:none}
+body.touch #footBox{left:calc(var(--cl,185px) + 172px)!important;bottom:14px!important;font-size:12px!important}body.touch #footBox>div:nth-child(1),body.touch #footBox>div:nth-child(3){display:none!important}body.touch #footBox>div:nth-child(2)::before{content:"足音";line-height:11px;margin-right:5px}body.touch #footBox .fseg{width:24px!important;height:11px!important;box-sizing:border-box;border-width:2px!important;box-shadow:none}
+body.touch #itemBar{bottom:52px!important}body.touch #itemBar .itS{width:54px!important;height:54px!important}
+body.touch #goalBox{left:calc(var(--cl,185px) + 190px)!important;bottom:58px!important}body.touch #goalBox svg{width:30px;height:30px}
+body.touch #stBar{left:calc(var(--cl,185px)/.8);bottom:146px;zoom:calc(var(--hz,1)/var(--pz,1)*.8)}
+body.touch.asOni #stBar{bottom:74px}
+body.touch #gachaBox{top:30%!important;zoom:calc(var(--hz,1)*.62)}body.touch #stMsg{top:34%!important;zoom:calc(var(--hz,1)*.68)}body.touch #cutIn{zoom:calc(var(--hz,1)*.7)}body.touch #uiCatch,body.touch #uiStamp{zoom:calc(var(--hz,1)*.7)}body.touch #caught{font-size:26px!important;padding:6px 30px!important;-webkit-text-stroke-width:5px;top:34%!important}
+body.touch #rsMap{transform:translate(-50%,-50%) scale(calc(var(--bz,1)*1.04))!important}
 /* ===== オープニング ===== */
 #opTop,#opBot{background:#000}
 #opTop{box-shadow:0 6px 0 var(--y),0 9px 0 #000}#opBot{box-shadow:0 -6px 0 var(--y),0 -9px 0 #000}
@@ -693,9 +720,10 @@ let miniBig=false;
 // 3Dの 絵は RSCALE(0.7〜1)の 細かさで 描いて 画面いっぱいに のばす(おそい 時は 自動で 下げる)。字と 地図の 板は いつも くっきり
 let RSCALE=1;
 function fit(){OV.width=innerWidth;OV.height=innerHeight;C.width=Math.round(innerWidth*RSCALE);C.height=Math.round(innerHeight*RSCALE);{const s=document.documentElement.style,z=Math.max(0.6,Math.min(1,innerWidth/1100,innerHeight/520)),q=Math.max(0.75,Math.min(1.35,innerWidth/844,innerHeight/390));   /* スマホの ボタンの 大きさ */
-  s.setProperty('--pz',q.toFixed(3));s.setProperty('--cl',Math.round(162*q/z)+'px');s.setProperty('--tz',Math.max(0.6,Math.min(1,innerHeight/560)).toFixed(3));s.setProperty('--bz',Math.min(1,innerHeight/620).toFixed(3))}C.style.width=innerWidth+'px';C.style.height=innerHeight+'px';const w=miniBig?Math.min(420,innerWidth-40):170;MC.width=w;MC.height=Math.round(w*150/145);document.getElementById('pos').style.top=(MC.height+18)+'px';
+  s.setProperty('--pz',q.toFixed(3));s.setProperty('--cl',Math.round(140*q/z)+'px');s.setProperty('--tz',Math.max(0.6,Math.min(1,innerHeight/560)).toFixed(3));s.setProperty('--bz',Math.min(1,innerHeight/620).toFixed(3))}C.style.width=innerWidth+'px';C.style.height=innerHeight+'px';const w=miniBig?Math.min(420,innerWidth-40):170;MC.width=w;MC.height=Math.round(w*150/145);document.getElementById('pos').style.top=(MC.height+18)+'px';
   document.documentElement.style.setProperty('--hz',(document.body.classList.contains('touch')?Math.max(0.6,Math.min(1,innerWidth/1100,innerHeight/520)):Math.max(0.55,Math.min(1,innerWidth/1280,innerHeight/700))).toFixed(3));   /* 小さい 画面では 表示を 縮める */
-  uiEl('uiRight').style.top=(MC.height+56)+'px';const T=uiEl('hudTop');for(const id of['areaBox','jailBox','uiSabBar','lootMsg']){const e=uiEl(id);if(e.parentNode!==T)T.appendChild(e)}}
+  uiEl('uiRight').style.top=(MC.height+56)+'px';const T=uiEl('hudTop');for(const id of['areaBox','jailBox','uiSabBar','lootMsg']){const e=uiEl(id);if(e.parentNode!==T)T.appendChild(e)}
+  {const e=uiEl('hint'),q=document.body.classList.contains('touch')?T:document.body;if(e.parentNode!==q)q.appendChild(e)}}   /* スマホの 知らせは 上に ならべる */
 fit();addEventListener('resize',fit);
 
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
@@ -3242,6 +3270,7 @@ function zoneHud(){const el=document.getElementById('zoneBox');if(!el)return;
     if(ZONE.pend<0)h+='<div class="zs">'+ZONE_N[ZONE.stage]+' … +100 で 閉まる'+'</div>'}
   if(ZONE.pend>=0)h+='<div class="zw">'+(ZONE.kdAll?'のこりの 校舎':ZONE_N[ZONE.stage])+'が 閉まるまで '+Math.ceil(ZONE.pend)+'秒</div>';
   h='<div class="zn"><span>のこり <b>'+runners().length+'</b>人</span>'+(kd?'<span>体育館 <b'+(gymCnt()?' class="in"':'')+'>'+gymCnt()+'</b> / '+GYM_MAX+'人</span>':'')+'</div>'+h;
+  if(TPAD.on)h='<div class="zn"><span>のこり <b>'+runners().length+'</b></span>'+(kd?'<span>体育館 <b'+(gymCnt()?' class="in"':'')+'>'+gymCnt()+'</b>/'+GYM_MAX+'</span>':'')+'<span>'+(kd&&t>=ZONE_PH*3?'乱戦 '+mm(KD_TIME-t):mm(left>0?left:t))+'</span></div>'+(ZONE.pend>=0?'<div class="zw">'+(ZONE.kdAll?'のこりの 校舎':ZONE_N[ZONE.stage])+' 閉まる '+Math.ceil(ZONE.pend)+'秒</div>':ZONE.stage<3?'<div class="zg"><i style="'+(ZONE.g>=0?'left:50%':'left:'+(50+ZONE.g/2).toFixed(1)+'%')+';width:'+(Math.abs(ZONE.g)/2).toFixed(1)+'%;background:'+(ZONE.g>=0?'#e0302a':'#2ec4f1')+'"></i><b class="zc"></b></div>':'');   /* スマホは 1行 */
   if(el.dataset.v!==h){el.dataset.v=h;el.innerHTML=h;el.style.display='block'}}
 // ---- ミニマップ: 閉まる 所(赤く 点めつ)・閉まった 所(暗く) ----
 function zoneMini(mg,X,Z,k,W0){if(!ZONE.on)return;const bl=0.25+0.2*Math.sin(performance.now()/1000*6);
@@ -3553,14 +3582,11 @@ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 /* ===== スマホの 操作(2026-12-23「左下に移動スティック右に視点スティック / ジャンプダッシュも右側 / 技アイテムはアイコン表示でタップで発動 / 漁りとかに使うスペースはそのままジャンプボタンと同じに近づくとジャンプから文言が変わる」) =====
    ジャンプ・ダッシュ・アイテムは キーボードの キーを 押したのと 同じ 知らせを 出す(前からの しくみを そのまま 使う) */
-const TPAD={on:false,mx:0,my:0,lx:0,ly:0,L:'',LT:0,ask:0,ob:null};
+const TPAD={on:false,mx:0,my:0,L:'',LT:0,ask:0,ob:null};
 function tpadKey(k,down,code){dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{key:k,code:code||'',bubbles:true,cancelable:true}))}
 function tpadTurn(dx,dy){if(PCUI.on||RSP.on||TAB.on||OP.on||MG.on||SCAM.on)return;P.rot-=dx;if(!P.out)yaw-=dx;if(!P.crawl)P.pitch=Math.max(PITCH_MIN,Math.min(PITCH_MAX,(P.pitch||0)+dy))}
 function tpadBusy(){return MG.on||TAB.on||PCUI.on||RSP.on||(WT.on&&!MENU.on)||(MENU.game==='oni'&&GAME.over)}
-/* 視点スティック: たおした 分だけ 速く 回る。照準の 間は ゆっくり */
-function tpadStep(dt){if(!TPAD.on)return;
-  if(SCAM.on){keys['a']=TPAD.mx<-0.5;keys['d']=TPAD.mx>0.5}
-  const m=Math.hypot(TPAD.lx,TPAD.ly);if(m>0){const k=Math.pow(m,0.7)*MOUSE_SENS/0.0035*(1-0.335*aimK())*dt;tpadTurn(TPAD.lx*k*3.1,TPAD.ly*k*1.7)}}
+function tpadStep(){if(TPAD.on&&SCAM.on){keys['a']=TPAD.mx<-0.5;keys['d']=TPAD.mx>0.5}}
 /* ジャンプの ボタンの 字: スペースで できる ことが ある 所では その 名前(update の 順番と 同じ) */
 function tpadAct(){if(MENU.on||P.out||P.vault||P.rope||P.downT>0)return'';const run=!ISONI(),oni=MENU.game==='oni';
   if(oni&&run&&turNear(P))return'こわす';if(SCAM.on)return'もどる';if(run&&(P.jh||kdCanHold(P)))return'牢屋を 開ける|長押し';if(P.jailed)return'';
@@ -3572,16 +3598,17 @@ function tpadAct(){if(MENU.on||P.out||P.vault||P.rope||P.downT>0)return'';const 
   if(P.crawl)return upCheck()?'上がる':'';if(downCheck())return'天井裏へ';if(hatchCheck())return'天井裏へ';
   return !P.injured&&(vaultCheck(true)||parkourCheck(TPAD.my>0.38,true))?'パルクール':''}
 /* まん中の 知らせ: ボタンに 出る 物は 出さない */
-function tpadHint(t){return !TPAD.on?t:t.startsWith('右クリック 正義の爆弾')?'ここに 正義の爆弾を 置ける(試合で 1回だけ)':P.gacha||t==='パルクール'||t.startsWith('スペース ')||t.startsWith('ミニゲーム中')?'':t}
+const tpadShort=t=>TPAD.on?t.replace(/[(][^()]*[)]/g,'').trim():t;   /* スマホは かっこの 説明を 出さない */
+function tpadHint(t){return !TPAD.on?t:P.gacha||t==='パルクール'||/^(右クリック 正義の爆弾|スペース |ミニゲーム中|毒 |光っている|不死身|透明|疾風)/.test(t)?'':tpadShort(t)}
 function tpadHud(){if(!TPAD.on)return;const $=id=>document.getElementById(id),T=$('tpad');if(!T)return;
-  const busy=tpadBusy();T.classList.toggle('off',busy);document.body.classList.toggle('tpBusy',busy);if(busy&&(TPAD.mx||TPAD.my||TPAD.lx||TPAD.ly))tpadZero();
+  const busy=tpadBusy();T.classList.toggle('off',busy);document.body.classList.toggle('tpBusy',busy);if(busy&&(TPAD.mx||TPAD.my))tpadZero();
   const now=performance.now();if(now-TPAD.LT>100){TPAD.LT=now;const a=busy||OP.on?'':tpadAct();if(a!==TPAD.L){TPAD.L=a;const [t,s]=(a||'ジャンプ').split('|');$('tpJump').innerHTML=t+(s?'<small>'+s+'</small>':'');$('tpJump').classList.toggle('act',!!a)}}
   const set=(e,v)=>{if(e.style.display!==v)e.style.display=v},tab=!WT.on&&(tabAllowed()||(KD()&&!ISONI()&&P.jailed)),tt=P.jailed&&!ISONI()?'観戦':'タブレット';
   set($('tpTab'),tab?'block':'none');if($('tpTab').textContent!==tt)$('tpTab').textContent=tt;
   set($('tpBomb'),KD()&&ISONI()&&ONIS[0].role==='jammer'&&!BOMB.used&&!P.out?'block':'none');
   set($('tpX'),MG.on||TAB.on||PCUI.on?'block':'none');document.body.classList.toggle('tpPw',MG.on&&MG.k==='pw');
   if(TPAD.ask&&now-TPAD.ask>3000){TPAD.ask=0;$('tpMenu').className='';$('tpMenu').textContent='≡'}}
-function tpadZero(){Object.assign(TPAD,{mx:0,my:0,lx:0,ly:0});P.lmb=false;P.rmb=false;for(const e of document.querySelectorAll('#tpad .stk i'))e.style.transform=''}
+function tpadZero(){Object.assign(TPAD,{mx:0,my:0});P.lmb=false;P.rmb=false;for(const e of document.querySelectorAll('#tpad .stk i'))e.style.transform=''}
 /* スマホで 読む 字: キーの 名前を ボタンの 名前に */
 const TPAD_TX=[[/マウス・キーボードで 遊ぶ ・ T で いつでも ここへ もどる/,'横向きで 遊ぶ ・ 左上の ≡ で いつでも ここへ もどる'],[/右クリック長押しで照準、左クリックで(投げる|撃つ)/,'アイコン長押しで照準、離すと$1'],
   [/ ?[/] ?(スペース・)?W A S D(・Esc)? で やめる/,''],[/W A S D(・Esc)? で やめる/,'「とじる」で やめる'],[/・スペース [/] Tab で タブレットへ/,'・「もどる」で タブレットへ'],[/スペース [/] (Tab|Esc) で/,'「とじる」で'],[/A・D で カメラ/,'移動スティックで カメラ'],
@@ -3590,24 +3617,25 @@ const TPAD_TX=[[/マウス・キーボードで 遊ぶ ・ T で いつでも �
 function tpadTx(n){if(n.nodeType===3){const a=n.nodeValue;if(!/クリック|スペース|Tab|E で|T で|T =|W A S D|キーボード/.test(a))return;let b=a;for(const [r,s] of TPAD_TX)b=b.replace(r,s);if(b!==a)n.nodeValue=b}
   else if(n.nodeType===1&&n.tagName!=='SCRIPT'&&n.tagName!=='STYLE'&&n.tagName!=='SVG')for(const c of n.childNodes)tpadTx(c)}
 function tpadBuild(){if(document.getElementById('tpad'))return;const d=document.createElement('div');d.id='tpad';
-  d.innerHTML='<div class="stk" id="tpMove"><i></i><span>移動</span></div><div class="stk" id="tpLook"><i></i><span>視点</span></div><button id="tpJump">ジャンプ</button><button id="tpBomb">'+UI_IC.bomb+'正義の爆弾</button><button id="tpTab">タブレット</button><button id="tpMenu">≡</button><button id="tpX">とじる</button>';
+  d.innerHTML='<div id="tpLook"></div><div class="stk" id="tpMove"><i></i></div><button id="tpJump">ジャンプ</button><button id="tpBomb">'+UI_IC.bomb+'正義の爆弾</button><button id="tpTab">タブレット</button><button id="tpMenu">≡</button><button id="tpX">とじる</button>';
   document.body.appendChild(d);const $=id=>document.getElementById(id);
   const kp=document.createElement('div');kp.id='tpKeys';kp.innerHTML=[1,2,3,4,5,6,7,8,9,0].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');document.body.appendChild(kp);
   kp.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)tpadKey(b.dataset.n,true)});
   const tn=document.createElement('div');tn.id='tpTurn';tn.textContent='スマホを 横向きに する';document.body.appendChild(tn);
   /* スティック */
   const stick=(el,x,y)=>{let id=null;const kn=el.querySelector('i'),mv=e=>{const r=el.getBoundingClientRect(),R=r.width/2-8;let a=(e.clientX-r.left-r.width/2)/R,b=(e.clientY-r.top-r.height/2)/R;const m=Math.hypot(a,b);if(m>1){a/=m;b/=m}
-      kn.style.transform='translate('+(a*44).toFixed(1)+'px,'+(b*44).toFixed(1)+'px)';const q=Math.min(1,m),k=q<0.18?0:(q-0.18)/0.82/(q||1),u=m>1?1:1;TPAD[x]=a*k*u;TPAD[y]=b*k*u};
+      kn.style.transform='translate('+(a*38).toFixed(1)+'px,'+(b*38).toFixed(1)+'px)';const q=Math.min(1,m),k=q<0.18?0:(q-0.18)/0.82/(q||1),u=m>1?1:1;TPAD[x]=a*k*u;TPAD[y]=b*k*u};
     el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audioOn();if(id!==null)return;id=e.pointerId;try{el.setPointerCapture(id)}catch(q){}mv(e)});
     el.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
     const up=e=>{if(e.pointerId!==id)return;id=null;TPAD[x]=0;TPAD[y]=0;kn.style.transform=''};for(const t of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(t,up)};
-  stick($('tpMove'),'mx','my');stick($('tpLook'),'lx','ly');
+  stick($('tpMove'),'mx','my');
   /* 押して いる 間 だけの ボタン(look = 押した まま 動かすと 視点も 動く) */
   const hold=(el,dn,up,look)=>{let id=null,X=0,Y=0;el.addEventListener('pointerdown',e=>{if(!TPAD.on)return;e.preventDefault();e.stopPropagation();audioOn();if(id!==null)return;const t=dn(e);if(t===false)return;id=e.pointerId;X=e.clientX;Y=e.clientY;el.classList.add('dn')});
-    addEventListener('pointermove',e=>{if(id===null||e.pointerId!==id||!look)return;const k=MOUSE_SENS*1.6*(1-0.335*aimK());tpadTurn((e.clientX-X)*k,(e.clientY-Y)*k);X=e.clientX;Y=e.clientY},true);
+    addEventListener('pointermove',e=>{if(id===null||e.pointerId!==id||!look)return;const k=MOUSE_SENS*2*(1-0.335*aimK());tpadTurn((e.clientX-X)*k,(e.clientY-Y)*k);X=e.clientX;Y=e.clientY},true);
     const f=e=>{if(id===null||e.pointerId!==id)return;id=null;el.classList.remove('dn');up&&up(e)};addEventListener('pointerup',f,true);addEventListener('pointercancel',f,true)};
-  hold($('tpJump'),()=>tpadKey(' ',true,'Space'),()=>tpadKey(' ',false,'Space'));
-  hold($('shiftKey'),()=>tpadKey('Shift',true),()=>setTimeout(()=>tpadKey('Shift',false),130));   /* 短い タップでも 1コマは 押した ことに する */
+  hold($('tpLook'),()=>{},null,true);   /* 右半分を なぞると 視点が 動く */
+  hold($('tpJump'),()=>tpadKey(' ',true,'Space'),()=>tpadKey(' ',false,'Space'),true);
+  hold($('shiftKey'),()=>tpadKey('Shift',true),()=>setTimeout(()=>tpadKey('Shift',false),130),true);   /* 短い タップでも 1コマは 押した ことに する */
   const aim=()=>ISONI()&&(ONIS[0].act==='taser'||ONIS[0].act==='lasso')&&!isKeeperP();
   hold($('perkIcon'),()=>{if(aim())P.rmb=true;else{P.lmb=true;P.wantPerk=true}},()=>{if(P.rmb){P.wantPerk=true;setTimeout(()=>{P.rmb=false},130)}P.lmb=false},true);   /* 投げ縄・テーザー: 押して いる 間 照準 → はなすと 出る */
   hold($('subBox'),()=>{if(isKeeperP())P.wantPerk2=true});
@@ -4999,7 +5027,7 @@ function uiCatch(r,by){if(!by){let bd=1e9;for(const o of ONIS){const d=Math.hypo
     h.classList.remove('go');void h.offsetWidth;h.classList.add('go');
     const c=uiEl('uiCatch');c.innerHTML='<div class="t">つかまえた！</div><div class="s">'+uiName(r)+' … '+Math.max(1,by.catches||0)+'人目'+(kd?'(牢屋へ)':lv?'(残機で べつの 場所へ)':'')+'・のこり '+Math.max(0,runners().length-(lv?0:1))+'人</div>';
     c.classList.remove('go');void c.offsetWidth;c.classList.add('go');uiShakeGo()}
-  else if(!ISONI()&&!WT.on)uiToast('catch','仲間が つかまった',uiName(r)+(kd?' … 牢屋へ':lv?' … 残機で べつの 場所へ':'')+'・のこり '+Math.max(0,runners().length-(lv?0:1))+'人',false)}
+  else if(!ISONI()&&!WT.on&&!TPAD.on)uiToast('catch','仲間が つかまった',uiName(r)+(kd?' … 牢屋へ':lv?' … 残機で べつの 場所へ':'')+'・のこり '+Math.max(0,runners().length-(lv?0:1))+'人',false)}
 /* ゲームセットの 画面 */
 function uiResHtml(){if(WT.on&&!WT.me)return wtRes();const kd=KD(),me=ISONI(),fr=runners().length,escN=NPCS.filter(n=>n.esc).length+(P.esc?1:0),tw=kd?fr>0&&!GAME.bombed:escN>0,win=me?!tw:tw,
     fm=t=>Math.floor((t||0)/60)+'分'+String(Math.floor((t||0)%60)).padStart(2,'0')+'秒',rows=[];
@@ -5033,7 +5061,7 @@ function runnerCaught(r,by){uiCatch(r,by);if(r===P)sePerk('caughtMe');else sePer
 function rsOpen(){RSP.on=true;RSP.spots=rsSpots();RSP.tab=0;if(document.exitPointerLock)document.exitPointerLock();
   let d=document.getElementById('rsMap');
   if(!d){d=document.createElement('div');d.id='rsMap';d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:61;background:#141b26;border:3px solid #000;box-shadow:6px 6px 0 #000;padding:12px 14px;color:#fff;font-weight:900;font-family:inherit;user-select:none';
-    d.innerHTML='<div style="font-size:18px;margin-bottom:8px">つかまった！ 転送先を えらぶ <span style="color:#9fdcff">… えらぶと 透明(15秒)で 送られる・のこり 残機 0</span></div><div id="rsTabs" style="display:flex;gap:6px;margin-bottom:8px"></div><canvas id="rsCv" width="720" height="470" style="display:block;cursor:pointer"></canvas><div id="rsList" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-width:720px"></div>';
+    d.innerHTML='<div style="font-size:18px;margin-bottom:8px">つかまった！ 転送先を えらぶ <span class="rsEx" style="color:#9fdcff">… えらぶと 透明(15秒)で 送られる・のこり 残機 0</span></div><div id="rsTabs" style="display:flex;gap:6px;margin-bottom:8px"></div><canvas id="rsCv" width="720" height="470" style="display:block;cursor:pointer"></canvas><div id="rsList" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-width:720px"></div>';
     document.body.appendChild(d);for(const ev of['mousedown','pointerdown','click','mouseup'])d.addEventListener(ev,e=>e.stopPropagation());
     d.querySelector('#rsCv').addEventListener('click',rsClick)}
   d.style.display='block';rsRender()}
@@ -5052,7 +5080,7 @@ function rsRender(){const d=document.getElementById('rsMap');if(!d||!RSP.on)retu
   const Ls=d.querySelector('#rsList');Ls.innerHTML=RSP.spots.map((s,i)=>{const c=rsOniNear(s);return '<button data-i="'+i+'" style="font:inherit;font-weight:900;font-size:13px;padding:4px 10px;border:2px solid #000;background:#2a3446;color:#fff;cursor:pointer">'+(i+1)+' '+s.n+' <span style="color:'+col(c)+'">鬼 '+c+'</span></button>'}).join('');
   Ls.querySelectorAll('button').forEach(b=>b.onclick=()=>rsPick(+b.dataset.i))}
 function rsClick(e){const cv=e.currentTarget,r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*cv.width/r.width,mz=(e.clientY-r.top)*cv.height/r.height,V=pcView(cv.width,cv.height,RSP.tab);
-  let bi=-1,bd=20;RSP.spots.forEach((s,i)=>{if(!rsOnTab(s,RSP.tab))return;const dd=Math.hypot(V.X(s.x/100)-mx,V.Z(s.z/100)-mz);if(dd<bd){bd=dd;bi=i}});if(bi>=0)rsPick(bi)}
+  let bi=-1,bd=TPAD.on?48:20;RSP.spots.forEach((s,i)=>{if(!rsOnTab(s,RSP.tab))return;const dd=Math.hypot(V.X(s.x/100)-mx,V.Z(s.z/100)-mz);if(dd<bd){bd=dd;bi=i}});if(bi>=0)rsPick(bi)}
 function rsPick(i){const s=RSP.spots[i];if(!s||!P.rsWait)return;rsClose();rsTeleport(P,s);GAME.outT=0;lootMsg('転送した(透明 15秒)・残機 0');
   if(!lockFailed&&C.requestPointerLock){try{const q=C.requestPointerLock();if(q&&q.catch)q.catch(()=>{})}catch(err){}}}
 addEventListener('keydown',e=>{if(RSP.on&&(e.key===' '||e.code==='Space'||e.key==='Escape')){e.preventDefault();e.stopImmediatePropagation()}},true);   // えらぶまで 閉じない
@@ -5709,7 +5737,7 @@ function stHud(){const oni=ISONI(),E=oni?ONIS[0]:P,act=[],now=performance.now();
     if(at>ta&&now-at<60000){lv=E.stLv[k];ta=at}else if(!tr||t>tr.prev+0.05)lv=stLvR(ST_DEF[k].inv(t));
     const mx=!tr||t>tr.prev+0.05?t:Math.max(tr.mx||t,t);ST_TR[k]={lv,at:ta,prev:t,mx};act.push({k,t,lv,mx})}
   const el=document.getElementById('stBar'),key=act.map(a=>a.k+a.lv+'_'+a.t.toFixed(1)).join('|');
-  if(el.dataset.v!==key){el.dataset.v=key;el.innerHTML=act.map(a=>`<div class="stc" style="--sc:${ST_DEF[a.k].col}"><div class="stH"><span class="stLv">Lv${stLvTx(a.lv)}</span><span class="stT">${a.k==='poison'&&!oni?'ヒールで なおす':a.t.toFixed(1)+'<small>秒</small>'}</span></div>${stIcon(a.k,56)}<div class="stD"><i style="width:${Math.round(Math.min(1,a.t/(a.mx||a.t))*100)}%"></i></div></div>`).join('')}
+  if(el.dataset.v!==key){el.dataset.v=key;el.innerHTML=act.map(a=>`<div class="stc" style="--sc:${ST_DEF[a.k].col}"><div class="stH"><span class="stLv">Lv${stLvTx(a.lv)}</span><span class="stT">${a.k==='poison'&&!oni?(TPAD.on?'':'ヒールで なおす'):a.t.toFixed(1)+'<small>秒</small>'}</span></div>${stIcon(a.k,56)}<div class="stD"><i style="width:${Math.round(Math.min(1,a.t/(a.mx||a.t))*100)}%"></i></div></div>`).join('')}
   const lb=document.getElementById('lootBox');if(lb){const b=(act.length?250:176)+(isKeeperP()?92:0);if(lb.dataset.b!==String(b)){lb.dataset.b=b;lb.style.bottom=b+'px'}}}
 // まん中の 知らせ: かかった =「アイコン スタン [Lv1]」・返した =「効果低減」+「アイコン スタン [Lv1] ▶ [Lv0.5]」(「くらった」は 出さない)
 function stMsgShow(r){let el=document.getElementById('stMsg');if(!el){el=document.createElement('div');el.id='stMsg';document.body.appendChild(el)}
@@ -8529,7 +8557,7 @@ function render(){
    if(b.dataset.v!==key){b.dataset.v=key;b.classList.toggle('cd',cd>0);document.getElementById('shiftFill').style.height=(k*100)+'%';document.getElementById('shiftNum').textContent=cd>0?cd.toFixed(1):'';b.classList.toggle('go',P.shiftFlash>0)}}
   stHud();
   {const hp=Math.round(P.hp),hf=document.getElementById('hpFill');if(hf.dataset.v!==String(hp)){hf.dataset.v=hp;hf.style.width=hp+'%';hf.style.background=hp>60?'#4cc36a':hp>30?'#e8b53a':'#e0463a';document.getElementById('hpNum').textContent=hp}
-  {const lt=document.getElementById('livesTx'),v=KD()&&ISONI()?'ロール '+KD_ROLE[ONIS[0].role]+'':KD()&&P.jailed?'Tab 観戦':MENU.game==='oni'&&!ISONI()&&!TRAIN.on&&!KD()?'残機 '+(P.lives||0):'';if(lt.textContent!==v)lt.textContent=v}   // 2026-12-12「鬼ごっこルールのときは残機が１」
+  {const lt=document.getElementById('livesTx'),v=TPAD.on&&KD()?'':KD()&&ISONI()?'ロール '+KD_ROLE[ONIS[0].role]+'':KD()&&P.jailed?'Tab 観戦':MENU.game==='oni'&&!ISONI()&&!TRAIN.on&&!KD()?'残機 '+(P.lives||0):'';if(lt.textContent!==v)lt.textContent=v}   // 2026-12-12「鬼ごっこルールのときは残機が１」
    document.getElementById('dmgFlash').style.opacity=P.dmgFlash.toFixed(2);
    {const ib=document.getElementById('injBadge'),v=P.injured?'inline-block':'none';if(ib.style.display!==v)ib.style.display=v}
    const dt_=document.getElementById('dmgText'),tx=P.lastDmg?(typeof P.lastDmg.n==='number'?'−'+P.lastDmg.n:P.lastDmg.n)+'(落ちた高さ '+P.lastDmg.m.toFixed(1)+'m)':'';if(dt_.dataset.v!==tx){dt_.dataset.v=tx;dt_.textContent=tx;dt_.style.display=tx?'block':'none'}}
@@ -8538,6 +8566,7 @@ function render(){
    if(ISONI()&&a){const o=ONIS[0],AO=oniHas(o,'stub')?90:AREA_ONI;   // 2026-12-09「鬼にはエリアカウントね」: 同じ エリアに 60秒 いると 10秒 動けない
      if(o.penT>0){sub='同じ エリアに 長く いすぎた … あと '+Math.ceil(o.penT)+' 秒 動けない';w=o.penT/AREA_PEN}else if(JAIL.t<=0){sub='エリア カウント … あと '+Math.ceil(o.areaT)+' 秒(0 で '+AREA_PEN+'秒 動けない)';w=1-o.areaT/AO}}
    else if(a&&a.hard&&oni&&!ISONI()){if(!itemPool().length)sub='ガチャ エリア(アイテム いっぱい)';else if(P.gacha)sub='ガチャ エリア';else{sub='ガチャ エリア … あと '+Math.ceil(P.areaT)+' 秒で アイテム ガチャ '+AREA_PULL+'回';w=1-P.areaT/AREA_RUN}}
+   if(TPAD.on){const o=ONIS[0];nm=!sub?'':ISONI()?(o.penT>0?'動けない '+Math.ceil(o.penT)+'秒':o.areaT<=20?'エリア あと '+Math.ceil(o.areaT)+'秒':''):w>=0?'ガチャ '+Math.ceil(P.areaT)+'秒':'';sub=''}   /* スマホ: 場所の 名前は 出さない・いる 時だけ */
    const key=nm+'|'+sub+'|'+(w<0?-1:Math.round(w*200));
    const ab=document.getElementById('areaBox');if(ab.dataset.v!==key){ab.dataset.v=key;ab.style.display=nm?'block':'none';
      document.getElementById('areaName').textContent=nm;document.getElementById('areaSub').textContent=sub;
@@ -8545,7 +8574,7 @@ function render(){
      const bar=document.getElementById('areaBar');bar.style.display=w>=0?'block':'none';document.getElementById('areaFill').style.width=Math.max(0,w*100)+'%';
      ab.style.borderColor=ISONI()&&a?(ONIS[0].penT>0||ONIS[0].areaT<15?'#ff5a4a':'#ffd24a'):a&&a.hard&&oni&&!ISONI()?'#ff9a3a':'rgba(255,255,255,.5)'}}
   // はじめの 30秒: 鬼は 牢屋の 中
-  {const jb=document.getElementById('jailBox'),v=KD()&&P.jailed&&!OP.on?'牢屋の中 … 仲間の助けを待つ('+kdJailed().length+'人)':MENU.game==='oni'&&JAIL.t>0&&!OP.on?(ISONI()?(KD()?'動けるまで あと ':'牢屋の 扉が 開くまで あと '):KD()?'警察が 動きだすまで あと ':'鬼の 解放まで あと ')+Math.ceil(JAIL.t)+' 秒':'';
+  {const jb=document.getElementById('jailBox'),v=TPAD.on&&P.jailed?'':KD()&&P.jailed&&!OP.on?'牢屋の中 … 仲間の助けを待つ('+kdJailed().length+'人)':MENU.game==='oni'&&JAIL.t>0&&!OP.on?(ISONI()?(KD()?'動けるまで あと ':'牢屋の 扉が 開くまで あと '):KD()?'警察が 動きだすまで あと ':'鬼の 解放まで あと ')+Math.ceil(JAIL.t)+' 秒':'';
    if(jb.dataset.v!==v){jb.dataset.v=v;jb.innerHTML=v;jb.style.display=v?'block':'none'}}
   document.getElementById('pos').textContent=MENU.game==='oni'?(ISONI()?`${KD()?'泥棒':'逃げる人'}まで ${runners().length?(Math.min(...runners().map(o=>Math.hypot(o.x-P.x,o.z-P.z)))/100).toFixed(0):'—'}m`:`${KD()?'警察':'鬼'}まで ${(Math.min(...ONIS.map(o=>Math.hypot(o.x-P.x,o.z-P.z)))/100).toFixed(0)}m`)+`・描画 ${fps}回/秒`:`いる所 東へ${(P.x/100).toFixed(0)}m・南へ${(P.z/100).toFixed(0)}m・速さ ${RUN/100}m/秒・描画 ${fps}回/秒`;
   {const ib=document.getElementById('itemBar'),on=MENU.game==='oni'&&!P.out&&P.inv;let v='';
@@ -8566,7 +8595,7 @@ function render(){
      {const kd=KD(),j=P.jkey,J=document.querySelector('#goalJail');document.querySelector('#goalKey').style.display=kd?'none':'';document.querySelector('#goalCry').style.display=kd?'none':'';J.style.display=kd?'':'none';J.querySelector('g').setAttribute('fill',j?'#ff8a3a':'#5a5f66');J.style.opacity=j?1:0.75}}}   // ケイドロ: 水晶の かわりに 牢屋の 鍵
   {const lb=document.getElementById('lootBox'),v='';   // 文字の 水晶の 数は やめた(アイコンへ)
    if(lb.dataset.v!==v){lb.dataset.v=v;lb.innerHTML=v;lb.style.display=v?'block':'none'}
-   const lm=document.getElementById('lootMsg'),w=GAME.lootMsgT>0?GAME.lootMsg:'';if(lm.dataset.v!==w){lm.dataset.v=w;lm.textContent=w;lm.style.display=w?'block':'none'}}
+   const lm=document.getElementById('lootMsg'),w=GAME.lootMsgT>0?tpadShort(GAME.lootMsg):'';if(lm.dataset.v!==w){lm.dataset.v=w;lm.textContent=w;lm.style.display=w?'block':'none'}}
   // つかまった 知らせ・脱落して 見ている 時・全員 つかまった 時
   {const ce=document.getElementById('caught'),oni=MENU.game==='oni',tm=Math.floor(GAME.t/60)+'分'+String(Math.floor(GAME.t%60)).padStart(2,'0')+'秒';
    let v='';
@@ -8576,6 +8605,7 @@ function render(){
    else if(oni&&GAME.outT>0&&GAME.outName==='上がり')v='上がり！'+ptx;
    else if(oni&&GAME.outT>0&&!ISONI()&&!GAME.outName.startsWith('仲間'))v=(GAME.outName==='自分'?'つかまった！ 脱落':GAME.outName==='自分残機'?'つかまった！ 残機 0':GAME.outName==='自分牢屋'?'つかまった！ 牢屋へ':'つかまった！')+'<div style="font-size:20px;margin-top:6px">'+(GAME.caughtBy?GAME.caughtBy+' に つかまった・':'')+'にげた 時間 '+tm+'・のこり '+runners().length+'人</div>';
    else if(oni&&P.out)v='<div style="font-size:20px">'+(P.esc?'上がり':'脱落')+' … 仲間を 見ている(左クリックで かえる)・のこり '+runners().length+'人・入手 '+gp.sum+' ポイント(T で タイトルへ)</div>';
+   if(TPAD.on&&v)v=GAME.outName==='上がり'&&GAME.outT>0?'上がり！':P.out&&GAME.outT<=0?'':'つかまった！';
    if(OP.goT>0)v='';if(ce.dataset.v!==v){ce.dataset.v=v;ce.innerHTML=v;ce.style.display=v?'block':'none';ce.style.top=(oni&&P.out&&!GAME.over&&GAME.outT<=0)?'24%':'32%';
      ce.style.fontSize=GAME.outName.startsWith('仲間')&&!GAME.over?'34px':'54px'}}
   // 足音メーター(鬼の 足音だけ): 聞こえた 大きさまで マスが 光る。1歩ごとに 少し 明るくなる。1.2秒 聞こえないと 消える
