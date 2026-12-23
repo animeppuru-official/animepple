@@ -368,6 +368,13 @@ body.touch #wtList{max-height:calc((100vh - 95px - var(--st))/var(--hz,1))}
 body.touch #title .tLeft{top:calc(var(--st)/var(--tz,1))}
 body.touch #title .sheet{top:calc(40px + var(--st)/var(--tz,1))}
 body.touch #mgBox,body.touch #pcMap,body.touch #rsMap{translate:0 calc(var(--st)/2)}
+/* 2026-12-23「移動左画面のどこでもにして / ジャンプボタンとダッシュボタンの位置が押しにくすぎる」: 左半分の さわった 所が スティックの まん中。右は 親指の とどく 所に 大きく */
+#tpad #tpMvZ{left:0;top:0;bottom:0;width:calc(50vw/var(--pz,1));z-index:3}#tpad #tpMove{pointer-events:none;opacity:.55}#tpad #tpMove.on{opacity:1}
+#tpad #tpJump{right:calc(44px + var(--sr)/var(--pz,1));bottom:56px;width:78px;height:78px;padding:0 8px;font-size:14px;line-height:16px}#tpad #tpJump small{font-size:10px;line-height:12px}
+body.touch #shiftKey{right:calc(136px + var(--sr)/var(--pz,1));bottom:28px;width:66px;height:66px}body.touch #shiftKey .sub{font:900 13px/62px sans-serif}body.touch #shiftKey #shiftNum{font-size:21px}
+body.touch #perkIcon{right:calc(146px + var(--sr)/var(--pz,1));bottom:112px}
+body.touch #subIcon{right:calc(78px + var(--sr)/var(--pz,1));bottom:154px}
+#tpad #tpBomb{right:calc(78px + var(--sr)/var(--pz,1));bottom:154px}
 /* 2026-12-23「全然サイズに合ってない」: スマホの メニュー = 説明なし・開いたら 画面 いっぱい・1画面に おさめる。字の はばが 広い iPhoneでも 折れない */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body.touch #title .logo .l1,body.touch #title .logo .l2,body.touch #title .mb,body.touch #title .steps span,body.touch #title .rName,body.touch #title .rBadge,body.touch #title .card,body.touch #title .back,body.touch #title .go{white-space:nowrap}
@@ -391,7 +398,7 @@ body.touch #title .rOni .rFront{left:36%}
 body.touch #title .sheet>.go,body.touch #title #btnGo{position:absolute;right:30px;bottom:16px;padding:9px 30px;min-width:250px}
 body.touch #sh-train h3,body.touch #sh-train .card small{display:none}body.touch #sh-train .panel{gap:26px;padding:30px 14px 0 0}body.touch #sh-train .card{flex:1;text-align:center;font-size:34px;padding:60px 10px}
 body.touch #title .row2{padding:9px 0;font-size:21px}body.touch #title .row2 .k{width:270px}body.touch #title .row2 .v{width:90px}body.touch #title .row2 input[type=range]{width:460px;height:34px}body.touch #title .seg button{white-space:nowrap;font-size:20px;padding:7px 20px;margin-right:12px}
-body.touch #shiftKey .sub{letter-spacing:-1.5px;text-indent:-1.5px}body.touch #shiftKey .sub.w2{white-space:pre;line-height:12px;padding-top:8px}
+body.touch #shiftKey .sub{letter-spacing:-1.5px;text-indent:-1.5px}body.touch #shiftKey .sub.w2{white-space:pre;line-height:15px;padding-top:16px}
 body.touch #gachaBox{translate:0 calc(var(--st)*.6/var(--hz,1)/.62)}
 body.touch #tabBox{zoom:var(--tbz,1);translate:0 calc(var(--st)/2/var(--tbz,1))}
 /* ===== オープニング ===== */
@@ -756,16 +763,16 @@ const MC=document.getElementById('mini'),mg=MC.getContext('2d');
 let miniBig=false;
 // 3Dの 絵は RSCALE(0.7〜1)の 細かさで 描いて 画面いっぱいに のばす(おそい 時は 自動で 下げる)。字と 地図の 板は いつも くっきり
 let RSCALE=1;
-/* 2026-12-23「スマホでやると画質が悪すぎる」: スマホは 画面の 本当の 点の 数に 合わせて 描く(3D は 250万点・3倍まで)。パソコンは 1 の まま */
+/* 2026-12-23「スマホでやると画質が悪すぎる」: スマホは 画面の 本当の 点の 数に 合わせて 描く(3D は 200万点・3倍まで)。パソコンは 1 の まま */
 /* 上で かくれる 長さ(サファリの バー・ページの ずれ)。変わったら 画面を 合わせなおす */
 const stPx=document.createElement('div');stPx.id='stPx';document.body.appendChild(stPx);
 const topGap=()=>Math.min(innerHeight*0.3,stPx.getBoundingClientRect().height);
 /* タブレットを のこりの 高さに おさめる(スマホ) */
 function tabFit(){const d=document.getElementById('tabBox');if(!PXDEV||!d||d.style.display==='none')return;const s=document.documentElement.style;s.setProperty('--tbz','1');s.setProperty('--tbz',Math.min(1,(innerHeight-topGap()-12)/d.offsetHeight).toFixed(3))}
 function vvTop(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName))return;if(scrollX||scrollY)scrollTo(0,0);const v=visualViewport;document.documentElement.style.setProperty('--vt',(v&&v.scale<1.01?Math.max(0,Math.round(v.offsetTop)):0)+'px')}
-let PXR=1;const PXDEV=matchMedia('(hover:none) and (pointer:coarse)').matches,pxFit=()=>{PXR=PXDEV?Math.max(1,Math.min(devicePixelRatio||1,3,Math.sqrt(2.5e6/(innerWidth*innerHeight)))):1};
-function fit(){pxFit();const vh=innerHeight-topGap();tabFit();OV.width=Math.round(innerWidth*PXR);OV.height=Math.round(innerHeight*PXR);OV.style.width=innerWidth+'px';OV.style.height=innerHeight+'px';g.setTransform(OV.width/innerWidth,0,0,OV.height/innerHeight,0,0);C.width=Math.round(innerWidth*RSCALE*PXR);C.height=Math.round(innerHeight*RSCALE*PXR);{const s=document.documentElement.style,z=Math.max(0.6,Math.min(1,innerWidth/1100,vh/520)),q=Math.max(0.75,Math.min(1.35,innerWidth/844,vh/390));   /* スマホの ボタンの 大きさ */
-  s.setProperty('--pz',q.toFixed(3));s.setProperty('--cl',Math.round(140*q/z)+'px');s.setProperty('--tz',Math.max(0.42,Math.min(1,vh/560)).toFixed(3));s.setProperty('--bz',Math.min(1,vh/620).toFixed(3))}C.style.width=innerWidth+'px';C.style.height=innerHeight+'px';const w=miniBig?Math.min(420,innerWidth-40):170;const mh=Math.round(w*150/145);MC.lw=w;MC.lh=mh;MC.width=Math.round(w*PXR);MC.height=Math.round(mh*PXR);MC.style.width=w+'px';MC.style.height=mh+'px';mg.setTransform(MC.width/w,0,0,MC.height/mh,0,0);document.getElementById('pos').style.top=(mh+18)+'px';
+let PXR=1;const PXDEV=matchMedia('(hover:none) and (pointer:coarse)').matches,pxFit=()=>{PXR=PXDEV?Math.max(1,Math.min(devicePixelRatio||1,3,Math.sqrt(2e6/(innerWidth*innerHeight)))):1};
+function fit(){pxFit();const vh=innerHeight-topGap();tabFit();OV.width=Math.round(innerWidth*Math.min(2,PXR));OV.height=Math.round(innerHeight*Math.min(2,PXR));OV.style.width=innerWidth+'px';OV.style.height=innerHeight+'px';g.setTransform(OV.width/innerWidth,0,0,OV.height/innerHeight,0,0);C.width=Math.round(innerWidth*RSCALE*PXR);C.height=Math.round(innerHeight*RSCALE*PXR);{const s=document.documentElement.style,z=Math.max(0.6,Math.min(1,innerWidth/1100,vh/520)),q=Math.max(0.75,Math.min(1.35,innerWidth/844,vh/390));   /* スマホの ボタンの 大きさ */
+  s.setProperty('--pz',q.toFixed(3));if(PXDEV||document.body.classList.contains('touch'))fit.z=q;s.setProperty('--cl',Math.round(140*q/z)+'px');s.setProperty('--tz',Math.max(0.42,Math.min(1,vh/560)).toFixed(3));s.setProperty('--bz',Math.min(1,vh/620).toFixed(3))}C.style.width=innerWidth+'px';C.style.height=innerHeight+'px';const w=miniBig?Math.min(420,innerWidth-40):170;const mh=Math.round(w*150/145);MC.lw=w;MC.lh=mh;MC.width=Math.round(w*PXR);MC.height=Math.round(mh*PXR);MC.style.width=w+'px';MC.style.height=mh+'px';mg.setTransform(MC.width/w,0,0,MC.height/mh,0,0);document.getElementById('pos').style.top=(mh+18)+'px';
   document.documentElement.style.setProperty('--hz',(document.body.classList.contains('touch')?Math.max(0.6,Math.min(1,innerWidth/1100,vh/520)):Math.max(0.55,Math.min(1,innerWidth/1280,vh/700))).toFixed(3));   /* 小さい 画面では 表示を 縮める */
   uiEl('uiRight').style.top=(MC.lh+56)+'px';const T=uiEl('hudTop');for(const id of['areaBox','jailBox','uiSabBar','lootMsg']){const e=uiEl(id);if(e.parentNode!==T)T.appendChild(e)}
   {const e=uiEl('hint'),q=document.body.classList.contains('touch')?T:document.body;if(e.parentNode!==q)q.appendChild(e)}}   /* スマホの 知らせは 上に ならべる */
@@ -3628,7 +3635,7 @@ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 /* ===== スマホの 操作(2026-12-23「左下に移動スティック右に視点スティック / ジャンプダッシュも右側 / 技アイテムはアイコン表示でタップで発動 / 漁りとかに使うスペースはそのままジャンプボタンと同じに近づくとジャンプから文言が変わる」) =====
    ジャンプ・ダッシュ・アイテムは キーボードの キーを 押したのと 同じ 知らせを 出す(前からの しくみを そのまま 使う) */
-const TPAD={on:false,mx:0,my:0,L:'',LT:0,ask:0,ob:null};
+const TPAD={z:1,on:false,mx:0,my:0,L:'',LT:0,ask:0,ob:null};
 function tpadKey(k,down,code){dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{key:k,code:code||'',bubbles:true,cancelable:true}))}
 function tpadTurn(dx,dy){if(PCUI.on||RSP.on||TAB.on||OP.on||MG.on||SCAM.on)return;P.rot-=dx;if(!P.out)yaw-=dx;if(!P.crawl)P.pitch=Math.max(PITCH_MIN,Math.min(PITCH_MAX,(P.pitch||0)+dy))}
 function tpadBusy(){return MG.on||TAB.on||PCUI.on||RSP.on||(WT.on&&!MENU.on)||(MENU.game==='oni'&&GAME.over)}
@@ -3663,18 +3670,20 @@ const TPAD_TX=[[/マウス・キーボードで 遊ぶ ・ T で いつでも �
 function tpadTx(n){if(n.nodeType===3){const a=n.nodeValue;if(!/クリック|スペース|Tab|E で|T で|T =|W A S D|キーボード/.test(a))return;let b=a;for(const [r,s] of TPAD_TX)b=b.replace(r,s);if(b!==a)n.nodeValue=b}
   else if(n.nodeType===1&&n.tagName!=='SCRIPT'&&n.tagName!=='STYLE'&&n.tagName!=='SVG')for(const c of n.childNodes)tpadTx(c)}
 function tpadBuild(){if(document.getElementById('tpad'))return;const d=document.createElement('div');d.id='tpad';
-  d.innerHTML='<div id="tpLook"></div><div class="stk" id="tpMove"><i></i></div><button id="tpJump">ジャンプ</button><button id="tpBomb">'+UI_IC.bomb+'正義の爆弾</button><button id="tpTab">タブレット</button><button id="tpMenu">≡</button><button id="tpX">とじる</button>';
+  d.innerHTML='<div id="tpLook"></div><div id="tpMvZ"></div><div class="stk" id="tpMove"><i></i></div><button id="tpJump">ジャンプ</button><button id="tpBomb">'+UI_IC.bomb+'正義の爆弾</button><button id="tpTab">タブレット</button><button id="tpMenu">≡</button><button id="tpX">とじる</button>';
   document.body.appendChild(d);const $=id=>document.getElementById(id);
   const kp=document.createElement('div');kp.id='tpKeys';kp.innerHTML=[1,2,3,4,5,6,7,8,9,0].map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');document.body.appendChild(kp);
   kp.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)tpadKey(b.dataset.n,true)});
   const tn=document.createElement('div');tn.id='tpTurn';tn.textContent='スマホを 横向きに する';document.body.appendChild(tn);
   /* スティック */
-  const stick=(el,x,y)=>{let id=null;const kn=el.querySelector('i'),mv=e=>{const r=el.getBoundingClientRect(),R=r.width/2-8;let a=(e.clientX-r.left-r.width/2)/R,b=(e.clientY-r.top-r.height/2)/R;const m=Math.hypot(a,b);if(m>1){a/=m;b/=m}
-      kn.style.transform='translate('+(a*38).toFixed(1)+'px,'+(b*38).toFixed(1)+'px)';const q=Math.min(1,m),k=q<0.18?0:(q-0.18)/0.82/(q||1),u=m>1?1:1;TPAD[x]=a*k*u;TPAD[y]=b*k*u};
-    el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audioOn();if(id!==null)return;id=e.pointerId;try{el.setPointerCapture(id)}catch(q){}mv(e)});
+  /* さわった 所が まん中。はしより 遠くへ 動かしたら まん中も ついて 来る */
+  {const el=$('tpMvZ'),bs=$('tpMove'),kn=bs.querySelector('i');let id=null,X=0,Y=0;
+    const at=()=>{const z=TPAD.z=fit.z||1;Object.assign(bs.style,{left:(X/z-52).toFixed(1)+'px',top:(Y/z-52).toFixed(1)+'px',bottom:'auto'})},
+    mv=e=>{const R=44*(fit.z||1);let a=e.clientX-X,b=e.clientY-Y,m=Math.hypot(a,b);if(m>R*1.25){const k=1-R*1.25/m;X+=a*k;Y+=b*k;at();a=e.clientX-X;b=e.clientY-Y;m=Math.hypot(a,b)}
+      const q=Math.min(1,m/R),k=q<0.18?0:(q-0.18)/0.82;a/=m||1;b/=m||1;kn.style.transform='translate('+(a*q*38).toFixed(1)+'px,'+(b*q*38).toFixed(1)+'px)';TPAD.mx=a*k;TPAD.my=b*k};
+    el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audioOn();if(id!==null)return;id=e.pointerId;try{el.setPointerCapture(id)}catch(q){}X=e.clientX;Y=e.clientY;at();bs.classList.add('on');mv(e)});
     el.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
-    const up=e=>{if(e.pointerId!==id)return;id=null;TPAD[x]=0;TPAD[y]=0;kn.style.transform=''};for(const t of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(t,up)};
-  stick($('tpMove'),'mx','my');
+    const up=e=>{if(e.pointerId!==id)return;id=null;TPAD.mx=0;TPAD.my=0;kn.style.transform='';bs.classList.remove('on');Object.assign(bs.style,{left:'',top:'',bottom:''})};for(const t of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(t,up)}
   /* 押して いる 間 だけの ボタン(look = 押した まま 動かすと 視点も 動く) */
   const hold=(el,dn,up,look)=>{let id=null,X=0,Y=0;el.addEventListener('pointerdown',e=>{if(!TPAD.on)return;e.preventDefault();e.stopPropagation();audioOn();if(id!==null)return;const t=dn(e);if(t===false)return;id=e.pointerId;X=e.clientX;Y=e.clientY;el.classList.add('dn')});
     addEventListener('pointermove',e=>{if(id===null||e.pointerId!==id||!look)return;const k=MOUSE_SENS*2*(1-0.335*aimK());tpadTurn((e.clientX-X)*k,(e.clientY-Y)*k);X=e.clientX;Y=e.clientY},true);
@@ -7859,15 +7868,16 @@ function orthoMat(E,n,fa){const m=new Float32Array(16);m[0]=1/E;m[5]=1/E;m[10]=-
 
 const VS=`#version 300 es
 layout(location=0) in vec3 aPos;layout(location=1) in vec3 aNor;layout(location=2) in vec3 aCol;layout(location=3) in float aSid;layout(location=4) in float aAlpha;
-uniform mat4 uVP;uniform mat4 uLight;uniform highp sampler2D uFade;
+uniform mat4 uVP;uniform mat4 uLight;uniform highp sampler2D uFade;uniform highp int uMode;
 out vec3 vW;out vec3 vN;out vec3 vC;out float vFade;out float vA;out vec4 vL;
 void main(){vW=aPos;vN=aNor;vC=aCol;vA=aAlpha;
   int s=int(aSid+0.5);vFade=1.0;if(aSid>=-0.5){vFade=texelFetch(uFade,ivec2(s%1024,s/1024),0).r;}
-  vL=uLight*vec4(aPos,1.0);gl_Position=uVP*vec4(aPos,1.0);}`;
+  vL=uLight*vec4(aPos,1.0);gl_Position=uVP*vec4(aPos,1.0);
+  bool th=aAlpha>0.0||vFade<0.99;if(((uMode==0||uMode==3)&&th)||(uMode==1&&(aAlpha>0.0?aAlpha:1.0)*vFade>=0.99))gl_Position=vec4(2.0,2.0,2.0,1.0);}`;   /* 描かない 面は ここで 画面の 外へ */
 const FS=`#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 vW;in vec3 vN;in vec3 vC;in float vFade;in float vA;in vec4 vL;
-uniform int uMode;uniform vec3 uCam;uniform vec3 uSun;uniform vec3 uSky;uniform sampler2DShadow uShadow;uniform float uTexel;uniform vec4 uClip;uniform float uNoFog;uniform vec3 uDk;
+uniform highp int uMode;uniform vec3 uCam;uniform vec3 uSun;uniform vec3 uSky;uniform sampler2DShadow uShadow;uniform float uTexel;uniform vec4 uClip;uniform float uNoFog;uniform vec3 uDk;
 out vec4 o;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
@@ -7886,12 +7896,18 @@ float shadowAt(vec3 n){vec3 p=vL.xyz/vL.w*0.5+0.5;if(p.x<0.0||p.x>1.0||p.y<0.0||
   for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)s+=texture(uShadow,vec3(p.xy+vec2(i,j)*uTexel,p.z-b));
   return s/9.0;}
 void main(){
+#ifndef OPQ
   if(dot(vW,uClip.xyz)+uClip.w<0.0)discard;   // カメラと 人の 間の かべより カメラがわは 描かない
+#endif
   vec3 n=normalize(vN);bool back=dot(n,uCam-vW)<0.0;
+#ifndef OPQ
   if(uMode==0){if(vA>0.0||vFade<0.99)discard;}
+#endif
   float a=1.0;
+#ifndef OPQ
   if(uMode==1){if(back&&vA==0.0)discard;a=(vA>0.0?vA:1.0)*vFade;if(a>=0.99)discard;}
   if(uMode==3){if(vA>0.0||vFade<0.99)discard;}
+#endif
   if(back)n=-n;
   float ndl=max(0.0,dot(n,uSun));float sh=ndl>0.0?shadowAt(n):1.0;
   float amb=0.5+0.07*n.y*(1.0-0.3*in2(vW));float k=amb+0.6*ndl*sh;if(back&&uMode!=2)k=0.5;   /* 上向きは 明るく 下向きは 暗く */
@@ -7972,7 +7988,7 @@ function mkVAO(data,dynamic){const gl=GLX;const vao=gl.createVertexArray();gl.bi
   gl.bindVertexArray(null);return{vao,buf,count:data.length/STRIDE}}
 function initGL(){
   const gl=GLX;
-  R3.main=mkProg(VS,FS);R3.shadow=mkProg(SVS,SFS);R3.skyP=mkProg(SKYVS,SKYFS);R3.skyU={};for(const k of['uIVP','uCamS','uSunS','uT'])R3.skyU[k]=gl.getUniformLocation(R3.skyP,k);
+  R3.main=mkProg(VS,FS);R3.op=mkProg(VS,FS.replace('#version 300 es\n','#version 300 es\n#define OPQ\n'));R3.shadow=mkProg(SVS,SFS);R3.skyP=mkProg(SKYVS,SKYFS);R3.skyU={};for(const k of['uIVP','uCamS','uSunS','uT'])R3.skyU[k]=gl.getUniformLocation(R3.skyP,k);
   R3.glowP=mkProg(GVS,GFS);R3.gu={};for(const k of['uVP','uCam','uW','uC'])R3.gu[k]=gl.getUniformLocation(R3.glowP,k);R3.glowR=[];
   // 動かない物
   // 「まだ かくかく」: 学校を 15m の ます目に 分けて ならべ、カメラに 映る ます目だけ 描く(後ろや 横の 物は 描かない)
@@ -7985,22 +8001,22 @@ function initGL(){
     for(const p of fc.pts){if(p[0]<a0)a0=p[0];if(p[0]>a1)a1=p[0];if(p[1]<b0)b0=p[1];if(p[1]>b1)b1=p[1];if(p[2]<c0)c0=p[2];if(p[2]>c1)c1=p[2]}
     fc.sid=-(10+VIS.length);VIS.push([a0-1,b0-1,c0-1,a1+1,b1+1,c1+1])}
   FGRID=null;FBIG.length=0;SOLN=solids.length;
-  {const mk=()=>new Uint32Array(NT+1),cV=mk(),cS=mk(),cL=mk(),cT=mk(),cF=mk(),N=faces.length,ft=new Uint16Array(N),fk=new Uint8Array(N);let nSh=0;
+  {const mk=()=>new Uint32Array(NT+1),cV=mk(),cS=mk(),cL=mk(),cT=mk(),cF=mk(),cA=mk(),N=faces.length,ft=new Uint16Array(N),fk=new Uint8Array(N);let nSh=0;
    for(let q=0;q<N;q++){const fc=faces[q];if(fc.g!==0)continue;const t=tileOf(fc),B=box[t],n=fc.pts.length,tr=(n-2)*3,al=fc.alpha||0;ft[q]=t;
      for(const p of fc.pts){if(p[0]<B[0])B[0]=p[0];if(p[1]<B[1])B[1]=p[1];if(p[2]<B[2])B[2]=p[2];if(p[0]>B[3])B[3]=p[0];if(p[1]>B[4])B[4]=p[1];if(p[2]>B[5])B[5]=p[2]}
-     const sid=fc.sid>=0?fc.sid:fc.sid<=-10?SOLN+(-fc.sid-10):-1,k=1|(al>0||(sid>=0&&sid<SOLN)?2:sid>=0?4:0)|(!al&&fc.col!==ALU?8:0)|(fc.line&&!fc.alpha?16:0);fk[q]=k;
-     cV[t+1]+=n;cS[t+1]+=tr;if(k&2)cT[t+1]+=tr;if(k&4)cF[t+1]+=tr;if(k&8)nSh+=tr;if(k&16)cL[t+1]+=n*2}
-   const rgs=c=>{const r=[];for(let t=0;t<NT;t++){r.push([c[t],c[t+1]]);c[t+1]+=c[t]}return r},rV=rgs(cV),rS=rgs(cS),rL=rgs(cL),rT=rgs(cT),rF=rgs(cF);
-   const nV=cV[NT],ab=new ArrayBuffer(nV*28),f32=new Float32Array(ab),i16=new Int16Array(ab),u8=new Uint8Array(ab),iS=new Uint32Array(cS[NT]),iL=new Uint32Array(cL[NT]),iT=new Uint32Array(cT[NT]),iF=new Uint32Array(cF[NT]),iH=new Uint32Array(nSh);let oH=0;
+     const sid=fc.sid>=0?fc.sid:fc.sid<=-10?SOLN+(-fc.sid-10):-1,k=1|(al>0||(sid>=0&&sid<SOLN)?2:sid>=0?4:0)|(!al&&fc.col!==ALU?8:0)|(fc.line&&!fc.alpha?16:0)|(al>0?32:0);fk[q]=k;
+     cV[t+1]+=n;if(k&32)cA[t+1]+=tr;else cS[t+1]+=tr;if(k&2)cT[t+1]+=tr;if(k&4)cF[t+1]+=tr;if(k&8)nSh+=tr;if(k&16)cL[t+1]+=n*2}
+   const rgs=c=>{const r=[];for(let t=0;t<NT;t++){r.push([c[t],c[t+1]]);c[t+1]+=c[t]}return r},rV=rgs(cV),rS=rgs(cS),rL=rgs(cL),rT=rgs(cT),rF=rgs(cF),rA=rgs(cA);
+   const nV=cV[NT],ab=new ArrayBuffer(nV*28),f32=new Float32Array(ab),i16=new Int16Array(ab),u8=new Uint8Array(ab),iS=new Uint32Array(cS[NT]),iL=new Uint32Array(cL[NT]),iT=new Uint32Array(cT[NT]),iF=new Uint32Array(cF[NT]),iA=new Uint32Array(cA[NT]),iH=new Uint32Array(nSh);let oH=0;
    for(let q=0;q<N;q++){const k=fk[q];if(!k)continue;const fc=faces[q],t=ft[q],n=fc.pts.length,b=cV[t];cV[t]+=n;
      const h=parseInt(fc.col.slice(1),16),sid=fc.sid>=0?fc.sid:fc.sid<=-10?SOLN+(-fc.sid-10):-1,al=fc.alpha?Math.max(1,Math.min(255,Math.round(fc.alpha*255))):0,nx=Math.round(fc.n[0]*32767),ny=Math.round(fc.n[1]*32767),nz=Math.round(fc.n[2]*32767);
      for(let i=0;i<n;i++){const p=fc.pts[i],v=b+i,a=v*7,c=v*14+6,e=v*28+20;f32[a]=p[0];f32[a+1]=p[1];f32[a+2]=p[2];i16[c]=nx;i16[c+1]=ny;i16[c+2]=nz;u8[e]=h>>16&255;u8[e+1]=h>>8&255;u8[e+2]=h&255;u8[e+3]=al;f32[a+6]=sid}
-     for(let i=1;i<n-1;i++){const x=b+i,y=b+i+1;let o=cS[t];cS[t]+=3;iS[o]=b;iS[o+1]=x;iS[o+2]=y;
+     for(let i=1;i<n-1;i++){const x=b+i,y=b+i+1;const al2=k&32,I=al2?iA:iS;let o;if(al2){o=cA[t];cA[t]+=3}else{o=cS[t];cS[t]+=3}I[o]=b;I[o+1]=x;I[o+2]=y;
        if(k&2){o=cT[t];cT[t]+=3;iT[o]=b;iT[o+1]=x;iT[o+2]=y}if(k&4){o=cF[t];cF[t]+=3;iF[o]=b;iF[o+1]=x;iF[o+2]=y}if(k&8){iH[oH++]=b;iH[oH++]=x;iH[oH++]=y}}
      if(k&16)for(let i=0;i<n;i++){const o=cL[t];cL[t]+=2;iL[o]=b+i;iL[o+1]=b+(i+1)%n}}
    const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,ab,gl.STATIC_DRAW);
-   R3.st=mkIVAO(vb,iS);R3.ln=mkIVAO(vb,iL);R3.tr=mkIVAO(vb,iT);R3.fd=mkIVAO(vb,iF);R3.sh=mkIVAO(vb,iH);
-   R3.tiles={box,st:rS,ln:rL,tr:rT,fd:rF,vis:new Uint8Array(NT),fdv:new Uint8Array(NT),TS,TN,TOFF}}
+   R3.st=mkIVAO(vb,iS);R3.ln=mkIVAO(vb,iL);R3.tr=mkIVAO(vb,iT);R3.ta=mkIVAO(vb,iA);R3.fd=mkIVAO(vb,iF);R3.sh=mkIVAO(vb,iH);
+   R3.tiles={box,st:rS,ln:rL,tr:rT,ta:rA,fd:rF,vis:new Uint8Array(NT),fdv:new Uint8Array(NT),TS,TN,TOFF}}
   // 地面(書いた順に重ねる)
   const gr=[];const S=60000;pushPoly(gr,[[-S,-2,-S],[S,-2,-S],[S,-2,S],[-S,-2,S]],[0,1,0],hexRGB('#8fae78'),-1,0);
   for(const L of layers)pushPoly(gr,L.pts.map(p=>[p[0]*100,0,p[1]*100]),[0,1,0],hexRGB(L.col),-1,0);
@@ -8035,7 +8051,7 @@ function initGL(){
   // 太陽の向き(行列は 毎回 人のまわりで作る)
   R3.Lf=[-LIGHT[0],-LIGHT[1],-LIGHT[2]];R3.lr=norm(cross(R3.Lf,[0,1,0]));R3.lu=cross(R3.lr,R3.Lf);
   R3.E=4500;   // 人のまわり 半径45m に かげを落とす(1点 約4.4cm)
-  const p=R3.main;R3.u={};for(const k of['uVP','uLight','uFade','uMode','uCam','uSun','uSky','uShadow','uTexel','uClip','uNoFog','uDk'])R3.u[k]=gl.getUniformLocation(p,k);
+  const p=R3.main;R3.u={};for(const k of['uVP','uLight','uFade','uMode','uCam','uSun','uSky','uShadow','uTexel','uClip','uNoFog','uDk'])R3.u[k]=gl.getUniformLocation(p,k);R3.uo={};for(const k in R3.u)R3.uo[k]=gl.getUniformLocation(R3.op,k);
   R3.su=gl.getUniformLocation(R3.shadow,'uLight');
   // 室名札: 字の絵を1枚にまとめて はる
   if(SIGN_QUADS.length){
@@ -8278,8 +8294,11 @@ function smokeGL(VP,cam){if(MENU.game!=='oni'||MENU.on||MINI.on)return;const L=E
   gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(R3.main)}
 function drawGL(cam,r,u,f,fov,inst){
   const gl=GLX;if(!R3.ready)initGL();else if(!FTRIM&&NAV.ok)facesTrim();
-  const W=C.width,H=C.height;
-  buildChar(inst);gl.bindBuffer(gl.ARRAY_BUFFER,R3.ch.buf);gl.bufferSubData(gl.ARRAY_BUFFER,0,R3.chArr,0,R3.chUse*STRIDE);
+  const W=C.width,H=C.height,rrQ=rearRect(),rrN=rrQ&&!(TRAIN.on&&!MENU.on)&&(!R3.rear||R3.rear.n%3===0);   /* rrN = この コマで 後ろの 小窓を 描く */
+  if(!tabRect()&&!MINI.req){const see=(p,e,r,u,f,tx,ty)=>{const d=sub(p,e),z=dot(d,f);return z>-330&&Math.abs(dot(d,r))<Math.max(0,z)*tx+330*Math.hypot(1,tx)&&Math.abs(dot(d,u))<Math.max(0,z)*ty+330*Math.hypot(1,ty)};
+    const fh=norm([f[0],0,f[2]]),bf=norm([-fh[0],-0.08,-fh[2]]),br=norm(cross(bf,[0,1,0])),bu=cross(br,bf),be=[P.x,P.y+150,P.z],t3=Math.tan(Math.PI/6);
+    inst=inst.filter(q=>{if(!q[0])return true;const p=q[1]([0,90,0],q[0]===1?1:11);return see(p,cam,r,u,f,innerWidth/2/fov,innerHeight/2/fov)||(rrN&&see(p,be,br,bu,bf,t3*rrQ.w/rrQ.h,t3))})}
+  buildChar(inst);gl.bindBuffer(gl.ARRAY_BUFFER,R3.ch.buf);if(PXDEV)gl.bufferData(gl.ARRAY_BUFFER,R3.chArr,gl.DYNAMIC_DRAW,0,Math.min(R3.chArr.length,Math.ceil(R3.chUse*STRIDE/262144)*262144));else gl.bufferSubData(gl.ARRAY_BUFFER,0,R3.chArr,0,R3.chUse*STRIDE);   /* スマホ: 使う 分だけの 大きさで 送る */
   let fy0=R3.fadeUp?1e9:0,fy1=R3.fadeUp?-1:R3.fadeH-1;R3.fadeUp=1;for(const i of FDIRTY){const v=fade[i]===undefined?1:fade[i],y=i>>10;R3.fadeArr[i]=v;if(y<fy0)fy0=y;if(y>fy1)fy1=y}FDIRTY.clear();
   gl.bindTexture(gl.TEXTURE_2D,R3.fadeT);if(fy1>=fy0)gl.texSubImage2D(gl.TEXTURE_2D,0,0,fy0,1024,fy1-fy0+1,gl.RED,gl.FLOAT,R3.fadeArr,fy0*1024);
   // 1) かげの地図(人のまわり。1点の大きさに合わせて ずらすと ちらつかない)
@@ -8293,13 +8312,13 @@ function drawGL(cam,r,u,f,fov,inst){
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.depthMask(true);gl.disable(gl.BLEND);
   gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);
   gl.useProgram(R3.shadow);gl.uniformMatrix4fv(R3.su,false,R3.light);
-  if(smKey!==R3.smKey){R3.smKey=smKey;   // 建物の かげ(動いた時だけ)
+  const shN=!PXDEV||smKey!==R3.smKey||rrN||(R3.shC=(R3.shC||0)+1)%2===0;if(smKey!==R3.smKey){R3.smKey=smKey;   // 建物の かげ(動いた時だけ)
     gl.bindFramebuffer(gl.FRAMEBUFFER,R3.smSF);gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.bindVertexArray(R3.sh.vao);gl.drawElements(gl.TRIANGLES,R3.sh.count,gl.UNSIGNED_INT,0)}
-  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,R3.smSF);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,R3.smF);   // とっておいた かげを 写す
+  if(shN){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,R3.smSF);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,R3.smF);   // とっておいた かげを 写す
   gl.blitFramebuffer(0,0,R3.SM,R3.SM,0,0,R3.SM,R3.SM,gl.DEPTH_BUFFER_BIT,gl.NEAREST);
   gl.bindFramebuffer(gl.FRAMEBUFFER,R3.smF);
-  gl.bindVertexArray(R3.ch.vao);gl.drawArrays(gl.TRIANGLES,0,R3.chUse);                       // 人・鬼の かげ(毎回)
+  gl.bindVertexArray(R3.ch.vao);gl.drawArrays(gl.TRIANGLES,0,R3.chUse)}                       // 人・鬼の かげ
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);
   // 2) 空
   const TW=TRAIN.on&&!MENU.on;   // 訓練場: まわりは 白・学校は 描かない
@@ -8320,30 +8339,31 @@ function drawGL(cam,r,u,f,fov,inst){
     if(s>=0)gl.drawElements(mode,n,gl.UNSIGNED_INT,s*4)};
   const U=R3.u;
   const scene=(VP,cam)=>{   // 3)〜6) 景色と 人(ふつうの 画面と 後ろの 小窓で 使う)
-  gl.useProgram(R3.main);
+  const OQ=!P.clip,mo=OQ?R3.uo:R3.u;   /* OQ = 「捨てる」の ない 描き方(速い)。かべを 切る 時だけ 前の 描き方 */
+  for(const U of OQ?[R3.u,R3.uo]:[R3.u]){gl.useProgram(U===R3.u?R3.main:R3.op);
   gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniformMatrix4fv(U.uLight,false,R3.light);
   {const c=P.clip;if(c)gl.uniform4f(U.uClip,c[0],c[1],c[2],c[3]);else gl.uniform4f(U.uClip,0,0,0,1)}
   gl.uniform1f(U.uNoFog,MINI.on||(WT.on&&WT.m==='bd')?1:0);{const d=[0,1,2].map(f=>{const b=LB.find(q=>q.f===f);return b&&SAB_ON()&&!MENU.on?(b.dk||0):0});gl.uniform3f(U.uDk,d[0],d[1],d[2])}gl.uniform3fv(U.uCam,cam);gl.uniform3fv(U.uSun,LIGHT);if(TW)gl.uniform3f(U.uSky,0.97,0.975,0.98);else gl.uniform3f(U.uSky,SKY[0]/255,SKY[1]/255,SKY[2]/255);gl.uniform1f(U.uTexel,1/R3.SM);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R3.fadeT);gl.uniform1i(U.uFade,0);
-  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R3.smT);gl.uniform1i(U.uShadow,1);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R3.smT);gl.uniform1i(U.uShadow,1);}
   // 3) 地面(奥行きを使わず 書いた順に重ねる)
-  if(!TW){gl.uniform1i(U.uMode,2);gl.bindVertexArray(R3.gr.vao);const g0=MINI.on?6:0;gl.drawArrays(gl.TRIANGLES,g0,R3.gr.count-g0)}   /* ミニチュアでは まわりの 草地(最初の 板)を 描かない */
+  if(!TW){gl.uniform1i(mo.uMode,2);gl.bindVertexArray(R3.gr.vao);const g0=MINI.on?6:0;gl.drawArrays(gl.TRIANGLES,g0,R3.gr.count-g0)}   /* ミニチュアでは まわりの 草地(最初の 板)を 描かない */
   if(!TW&&R3.oldCap&&cam[1]>-10){gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.ALWAYS);gl.depthMask(true);gl.colorMask(false,false,false,false);gl.bindVertexArray(R3.oldCap.vao);gl.drawArrays(gl.TRIANGLES,0,R3.oldCap.count);gl.colorMask(true,true,true,true)}   // 地上から 見る 時: 旧校舎の 上に 奥行きだけの ふた
   // 4) ふつうの物と人(奥行きを比べる)
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,2);
-  gl.uniform1i(U.uMode,0);if(!TW){gl.bindVertexArray(R3.st.vao);drawTiles(gl.TRIANGLES,R3.tiles.st)}else if(TRAIN.lobby&&LBY.vao){gl.enable(gl.CULL_FACE);gl.bindVertexArray(LBY.vao.vao);gl.drawArrays(gl.TRIANGLES,0,LBY.vao.count);gl.disable(gl.CULL_FACE)}
+  gl.uniform1i(mo.uMode,0);if(!TW){gl.bindVertexArray(R3.st.vao);drawTiles(gl.TRIANGLES,R3.tiles.st)}else if(TRAIN.lobby&&LBY.vao){gl.enable(gl.CULL_FACE);gl.bindVertexArray(LBY.vao.vao);gl.drawArrays(gl.TRIANGLES,0,LBY.vao.count);gl.disable(gl.CULL_FACE)}
   gl.bindVertexArray(R3.ch.vao);gl.drawArrays(gl.TRIANGLES,0,R3.chUse);
   gl.disable(gl.POLYGON_OFFSET_FILL);
   // 4b) 室名札の字
   if(R3.sgV&&!TW){gl.useProgram(R3.tex);const T=R3.tu;
     gl.uniformMatrix4fv(T.uVP,false,VP);gl.uniform1f(T.uNoFog,MINI.on?1:0);gl.uniform3fv(T.uCam,cam);gl.uniform3fv(T.uSun,LIGHT);gl.uniform3f(T.uSky,SKY[0]/255,SKY[1]/255,SKY[2]/255);
     gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,R3.sgT);gl.uniform1i(T.uTex,2);
-    gl.bindVertexArray(R3.sgV);gl.drawArrays(gl.TRIANGLES,0,R3.sgN);gl.useProgram(R3.main);}
+    gl.bindVertexArray(R3.sgV);gl.drawArrays(gl.TRIANGLES,0,R3.sgN);gl.useProgram(OQ?R3.op:R3.main);}
   // 5) パネルの線
-  gl.depthMask(false);gl.uniform1i(U.uMode,3);if(!TW){gl.bindVertexArray(R3.ln.vao);drawTiles(gl.LINES,R3.tiles.ln)}
+  gl.depthMask(false);gl.uniform1i(mo.uMode,3);if(!TW){gl.bindVertexArray(R3.ln.vao);drawTiles(gl.LINES,R3.tiles.ln)}
   // 6) すける物(金網・透かした壁)
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-  gl.uniform1i(U.uMode,1);if(!TW){gl.bindVertexArray(R3.tr.vao);drawTiles(gl.TRIANGLES,R3.tiles.tr)}
+  gl.useProgram(R3.main);gl.uniform1i(U.uMode,1);if(!TW){let sf=false;for(const i of FA)if(i<SOLN){sf=true;break}gl.bindVertexArray(sf?R3.tr.vao:R3.ta.vao);drawTiles(gl.TRIANGLES,sf?R3.tiles.tr:R3.tiles.ta)}   /* かべが すけて いない 時は ガラスや 金網だけ */
   // 見えるだけの 物の すけ: 今 すけている 物が ある ます目だけ 描く
   {const T=R3.tiles,m=T.fdv;m.fill(0);let any=false;const ti=v=>Math.max(0,Math.min(T.TN-1,Math.floor((v-T.TOFF)/T.TS)));
    for(const i of FADED){if(i<SOLN)continue;const s=VIS[i-SOLN];for(let a=ti(s[0]);a<=ti(s[3]);a++)for(let b=ti(s[2]);b<=ti(s[5]);b++){m[b*T.TN+a]=1;any=true}}
