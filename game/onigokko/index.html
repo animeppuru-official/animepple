@@ -6823,7 +6823,7 @@ function stepSlices(b,len,whole){const sr=b.sampleRate,d0=b.getChannelData(0),W=
     for(let i=0;i<n;i++)o[i]*=0.9/(pk||1);out.push(nb)}
   return out}
 function stepLoad(){for(const k in STEP_FILES){const [n,len,whole]=STEP_FILES[k];
-  fetch(SE_DIR+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>AC.decodeAudioData(a)).then(b=>{const L=stepSlices(b,len,whole);if(L.length&&AU)AU.bank[k]=L}).catch(()=>{})}}
+  fetch(SE_DIR+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>sndDec(a)).then(b=>{const L=stepSlices(b,len,whole);if(L.length&&AU)AU.bank[k]=L}).catch(()=>{})}}
 // つづく 間の 音 = [ファイル名, 目安 dB](くりかえし)
 const SELOOP={zap:['magic-electron2',-30],dash:['wind1',-40],timestop:['clock-hand1',-35],alarm:['_bell',-34]};   // 警報 = 学校の 非常ベル(ジリリリ)。2026-12-13「警報のSE変えて」: 合う 録音が ないので プログラムで 作る(bellBuf)
 // 非常ベル: 1秒に 24回 鐘を たたく 電気ベル。鐘の 音は 金属らしい ずれた 高さの 音を 重ねる。2秒で ぴったり くりかえす
@@ -6836,12 +6836,16 @@ function bellBuf(){if(SEB._bell)return SEB._bell;const sr=AC.sampleRate,N=Math.f
   let pk=0;for(let i=0;i<N;i++)pk=Math.max(pk,Math.abs(d[i]));for(let i=0;i<N;i++)d[i]*=0.9/pk;
   return SEB._bell=Object.assign({b,on:0},seMeasure(b))}
 const SEB={};let SE_LOADING=false;
+const SMALLDEV=matchMedia('(hover:none) and (pointer:coarse)').matches;let SNDQ=Promise.resolve();
+/* スマホは 1つずつ・24kHzで ほどく(BGMは 1チャンネルに まとめる) */
+function sndDec(ab,mono){if(!SMALLDEV)return AC.decodeAudioData(ab);
+  const r=SNDQ.then(()=>new OfflineAudioContext(1,1,24000).decodeAudioData(ab)).then(b=>{if(!mono||b.numberOfChannels<2)return b;const m=AC.createBuffer(1,b.length,b.sampleRate),o=m.getChannelData(0),x=b.getChannelData(0),y=b.getChannelData(1);for(let i=0;i<o.length;i++)o[i]=(x[i]+y[i])/2;return m});SNDQ=r.catch(()=>{});return r}
 function seOnset(b){const d=b.getChannelData(0);let pk=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>pk)pk=v}const th=pk*0.2;for(let i=0;i<d.length;i++)if(Math.abs(d[i])>th)return Math.max(0,i/b.sampleRate-0.003);return 0}   /* 音の 立ち上がり(合図を ぴったり 合わせる) */
 function seMeasure(b){let pk=0,e=0,k=0;const W=Math.floor(b.sampleRate/100);
   for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i+W<d.length;i+=W){let q=0;for(let j=0;j<W;j++){const v=d[i+j];q+=v*v;if(Math.abs(v)>pk)pk=Math.abs(v)}q=Math.sqrt(q/W);if(q>0.01){e+=q*q;k++}}}
   return{pk:pk||1,rms:20*Math.log10(Math.sqrt(e/Math.max(1,k))||1e-4)}}
 function seLoad(){if(SE_LOADING||!AC)return;SE_LOADING=true;const ns=new Set();for(const k in SEMAP)for(const e of SEMAP[k])ns.add(e[0]);for(const k in SELOOP)if(SELOOP[k][0][0]!=='_')ns.add(SELOOP[k][0]);   /* _ で はじまる 音は プログラムで 作る */
-  for(const n of ns)fetch(SE_DIR+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>AC.decodeAudioData(a)).then(b=>{SEB[n]=Object.assign({b,on:seOnset(b)},seMeasure(b))}).catch(()=>{SEB[n]={el:true}})}   // ファイルを 直接 開いた 時は <audio> で 鳴らす
+  for(const n of ns)fetch(SE_DIR+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>sndDec(a)).then(b=>{SEB[n]=Object.assign({b,on:seOnset(b)},seMeasure(b))}).catch(()=>{SEB[n]={el:true}})}   // ファイルを 直接 開いた 時は <audio> で 鳴らす
 const seGain=(s,db)=>Math.min(Math.pow(10,(db-s.rms)/20),0.5/s.pk);
 // 1つの ファイルを 鳴らす。もどり値 = 止める 物
 function seFile(e,o,t0){const [n,dl,db,max,off]=e,s=SEB[n];if(!s)return null;
@@ -7383,7 +7387,7 @@ const BGM={ok:true,loading:false,T:{},cur:null,gn:null,el:null};
 function bgmRms(b){const d=b.getChannelData(0);let q=0,n=0;for(let i=0;i<d.length;i+=64){q+=d[i]*d[i];n++}return Math.sqrt(q/n)||1}
 function bgmLoad(){BGM.loading=true;BGM.gn=AC.createGain();BGM.gn.connect(AU.master);
   for(const k in BGM_TRACKS){const t=BGM.T[k]={buf:null,g:null,src:null,v:0,el:null,norm:1};
-    fetch(encodeURI(BGM_TRACKS[k])).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>AC.decodeAudioData(ab)).then(b=>{t.buf=b;t.rms=bgmRms(b);t.g=AC.createGain();t.g.gain.value=0;t.g.connect(BGM.gn)})
+    fetch(encodeURI(BGM_TRACKS[k])).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>sndDec(ab,true)).then(b=>{t.buf=b;t.rms=bgmRms(b);t.g=AC.createGain();t.g.gain.value=0;t.g.connect(BGM.gn)})
       .catch(()=>{const el=new Audio(BGM_TRACKS[k]);el.loop=true;el.volume=0;el.addEventListener('error',()=>{t.bad=true});t.el=el})}}
 function bgmWant(){if(document.hidden)return null;if(MENU.on)return'title';if(MENU.game==='oni'&&GAME.over)return null;if(OP.on)return'op';return'game'}// デバッグ: 画面の 右下に 音の 大きさを 出す(「デバッグで画面上に音量だせばいいだろBGMもSEも」)。BGM・SE・全体を 実際に はかる(いちばん 大きい 所 = ピーク。dB と 0〜1)
 const AUD_DBG={el:null,an:{},hold:{},t:0};
@@ -7734,6 +7738,14 @@ function segHitsBox(a,b,s,m){
 const GLX=C.getContext('webgl2',{antialias:true,stencil:true});   // stencil = 光る ふちを 体の 外がわだけに 描く ため
 if(!GLX){document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#222;color:#fff;font-size:18px">このブラウザでは 立体の描く機能(WebGL2)が使えません</div>')}
 const R3={};   // 描く仕組みの入れ物
+/* 2026-12-23「問題が繰り返いして起きてひらかない」: スマホの ブラウザは メモリを 使いすぎると ページを 落とす → 学校の 形は 1回だけ 持つ・スマホは 音と 看板の 絵を 小さく */
+let FTRIM=false;
+/* 動かない 面は 送り終わったら いらない(上向きの 面だけ のこす = floorFaces 用) */
+function facesTrim(){FTRIM=true;if(!FLOORF)FLOORF=faces.filter(f=>f.g===0&&f.n[1]>=0.9&&!f.alpha);const k=faces.filter(f=>f.g!==0);faces.length=0;for(const f of k)faces.push(f)}
+/* 点の 表(1点 28バイト: 位置 f32×3・向き i16×3・色と すけ u8×4・壁番号 f32)を 番号で 使い回す */
+function mkIVAO(vb,idx){const gl=GLX,vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb);
+  for(const [i,n,t,q,o] of[[0,3,gl.FLOAT,false,0],[1,3,gl.SHORT,true,12],[2,3,gl.UNSIGNED_BYTE,true,20],[4,1,gl.UNSIGNED_BYTE,true,23],[3,1,gl.FLOAT,false,24]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,t,q,28,o)}
+  const buf=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);gl.bindVertexArray(null);return{vao,buf,count:idx.length}}
 function hexRGB(h){const n=parseInt(h.slice(1),16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
 // 4×4の行列(列ごとに並べる)
 function matMul(a,b){const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o}
@@ -7847,8 +7859,8 @@ void main(){if(dot(vN,uCam-vW)<0.0)discard;   // 裏がわの面は 描かない
 const SIGN_COLS=4;
 function mkSignAtlas(){
   const names=[...new Set(SIGN_QUADS.map(q=>q.t))],C=SIGN_COLS,rows=Math.max(1,Math.ceil(names.length/C));
-  const RW=512,RH=246,cv=document.createElement('canvas');cv.width=RW*C;cv.height=RH*rows;
-  const x=cv.getContext('2d');
+  const RW=512,RH=246,ZS=SMALLDEV?0.5:1,cv=document.createElement('canvas');cv.width=RW*C*ZS;cv.height=RH*rows*ZS;
+  const x=cv.getContext('2d');x.scale(ZS,ZS);
   names.forEach((t,i)=>{const y=Math.floor(i/C)*RH;x.save();x.translate((i%C)*RW,0);
     x.fillStyle='#fdfdfb';x.fillRect(0,y,RW,RH);
     x.strokeStyle='#3a3530';x.lineWidth=10;x.strokeRect(9,y+9,RW-18,RH-18);
@@ -7876,21 +7888,29 @@ function initGL(){
   // 「まだ かくかく」: 学校を 15m の ます目に 分けて ならべ、カメラに 映る ます目だけ 描く(後ろや 横の 物は 描かない)
   const TS=1500,TN=20,TOFF=-3000,tileOf=fc=>{let x=0,z=0;for(const p of fc.pts){x+=p[0];z+=p[2]}x/=fc.pts.length;z/=fc.pts.length;
     const i=Math.max(0,Math.min(TN-1,Math.floor((x-TOFF)/TS))),j=Math.max(0,Math.min(TN-1,Math.floor((z-TOFF)/TS)));return j*TN+i};
-  const NT=TN*TN,stT=Array.from({length:NT},()=>[]),lnT=Array.from({length:NT},()=>[]),trT=Array.from({length:NT},()=>[]),fdT=Array.from({length:NT},()=>[]),sh=[];   // fd = 見えるだけの 物(すけた 時だけ 描く・軽く)   // tr = すける物と 透かせる壁だけ / sh = かげを落とす物(ガラスと 窓わくは 入れない)
+  const NT=TN*TN;   // fd = 見えるだけの 物(すけた 時だけ 描く・軽く)   // tr = すける物と 透かせる壁だけ / sh = かげを落とす物(ガラスと 窓わくは 入れない)
   const box=Array.from({length:NT},()=>[1e9,1e9,1e9,-1e9,-1e9,-1e9]);
   // 2026-12-09「階段の壁がまったくできてない」: 箱で なく 面だけで 描いた 物(階段の 中の かべ・腰壁・段・手すり・黒板・はり紙 など)も 1面ずつ すかせる
   for(const fc of faces){if(fc.g!==0||fc.sid!==-1)continue;let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9,c0=1e9,c1=-1e9;
     for(const p of fc.pts){if(p[0]<a0)a0=p[0];if(p[0]>a1)a1=p[0];if(p[1]<b0)b0=p[1];if(p[1]>b1)b1=p[1];if(p[2]<c0)c0=p[2];if(p[2]>c1)c1=p[2]}
     fc.sid=-(10+VIS.length);VIS.push([a0-1,b0-1,c0-1,a1+1,b1+1,c1+1])}
-  FGRID=null;FBIG.length=0;SOLN=solids.length;  for(const fc of faces){if(fc.g!==0)continue;const col=hexRGB(fc.col),sid=fc.sid>=0?fc.sid:fc.sid<=-10?SOLN+(-fc.sid-10):-1,al=fc.alpha||0,t=tileOf(fc),B=box[t];
-    for(const p of fc.pts){if(p[0]<B[0])B[0]=p[0];if(p[1]<B[1])B[1]=p[1];if(p[2]<B[2])B[2]=p[2];if(p[0]>B[3])B[3]=p[0];if(p[1]>B[4])B[4]=p[1];if(p[2]>B[5])B[5]=p[2]}
-    pushPoly(stT[t],fc.pts,fc.n,col,sid,al);if(al>0||(sid>=0&&sid<SOLN))pushPoly(trT[t],fc.pts,fc.n,col,sid,al);else if(sid>=0)pushPoly(fdT[t],fc.pts,fc.n,col,sid,al);
-    if(!al&&fc.col!==ALU)pushPoly(sh,fc.pts,fc.n,col,sid,al);
-    if(fc.line&&!fc.alpha)for(let i=0;i<fc.pts.length;i++){const a=fc.pts[i],b=fc.pts[(i+1)%fc.pts.length];lnT[t].push(a[0],a[1],a[2],fc.n[0],fc.n[1],fc.n[2],col[0],col[1],col[2],sid,0,b[0],b[1],b[2],fc.n[0],fc.n[1],fc.n[2],col[0],col[1],col[2],sid,0)}}
-  const pack=T=>{let n=0;for(const a of T)n+=a.length;const out=new Float32Array(n),rg=[];let o=0;for(const a of T){out.set(a,o);rg.push([o/STRIDE,a.length/STRIDE]);o+=a.length}return{out,rg}};
-  const pS=pack(stT),pL=pack(lnT),pT=pack(trT),pF=pack(fdT);R3.fd=mkVAO(pF.out);
-  R3.st=mkVAO(pS.out);R3.ln=mkVAO(pL.out);R3.tr=mkVAO(pT.out);R3.sh=mkVAO(new Float32Array(sh));
-  R3.tiles={box,st:pS.rg,ln:pL.rg,tr:pT.rg,fd:pF.rg,vis:new Uint8Array(NT),fdv:new Uint8Array(NT),TS,TN,TOFF};
+  FGRID=null;FBIG.length=0;SOLN=solids.length;
+  {const mk=()=>new Uint32Array(NT+1),cV=mk(),cS=mk(),cL=mk(),cT=mk(),cF=mk(),N=faces.length,ft=new Uint16Array(N),fk=new Uint8Array(N);let nSh=0;
+   for(let q=0;q<N;q++){const fc=faces[q];if(fc.g!==0)continue;const t=tileOf(fc),B=box[t],n=fc.pts.length,tr=(n-2)*3,al=fc.alpha||0;ft[q]=t;
+     for(const p of fc.pts){if(p[0]<B[0])B[0]=p[0];if(p[1]<B[1])B[1]=p[1];if(p[2]<B[2])B[2]=p[2];if(p[0]>B[3])B[3]=p[0];if(p[1]>B[4])B[4]=p[1];if(p[2]>B[5])B[5]=p[2]}
+     const sid=fc.sid>=0?fc.sid:fc.sid<=-10?SOLN+(-fc.sid-10):-1,k=1|(al>0||(sid>=0&&sid<SOLN)?2:sid>=0?4:0)|(!al&&fc.col!==ALU?8:0)|(fc.line&&!fc.alpha?16:0);fk[q]=k;
+     cV[t+1]+=n;cS[t+1]+=tr;if(k&2)cT[t+1]+=tr;if(k&4)cF[t+1]+=tr;if(k&8)nSh+=tr;if(k&16)cL[t+1]+=n*2}
+   const rgs=c=>{const r=[];for(let t=0;t<NT;t++){r.push([c[t],c[t+1]]);c[t+1]+=c[t]}return r},rV=rgs(cV),rS=rgs(cS),rL=rgs(cL),rT=rgs(cT),rF=rgs(cF);
+   const nV=cV[NT],ab=new ArrayBuffer(nV*28),f32=new Float32Array(ab),i16=new Int16Array(ab),u8=new Uint8Array(ab),iS=new Uint32Array(cS[NT]),iL=new Uint32Array(cL[NT]),iT=new Uint32Array(cT[NT]),iF=new Uint32Array(cF[NT]),iH=new Uint32Array(nSh);let oH=0;
+   for(let q=0;q<N;q++){const k=fk[q];if(!k)continue;const fc=faces[q],t=ft[q],n=fc.pts.length,b=cV[t];cV[t]+=n;
+     const h=parseInt(fc.col.slice(1),16),sid=fc.sid>=0?fc.sid:fc.sid<=-10?SOLN+(-fc.sid-10):-1,al=fc.alpha?Math.max(1,Math.min(255,Math.round(fc.alpha*255))):0,nx=Math.round(fc.n[0]*32767),ny=Math.round(fc.n[1]*32767),nz=Math.round(fc.n[2]*32767);
+     for(let i=0;i<n;i++){const p=fc.pts[i],v=b+i,a=v*7,c=v*14+6,e=v*28+20;f32[a]=p[0];f32[a+1]=p[1];f32[a+2]=p[2];i16[c]=nx;i16[c+1]=ny;i16[c+2]=nz;u8[e]=h>>16&255;u8[e+1]=h>>8&255;u8[e+2]=h&255;u8[e+3]=al;f32[a+6]=sid}
+     for(let i=1;i<n-1;i++){const x=b+i,y=b+i+1;let o=cS[t];cS[t]+=3;iS[o]=b;iS[o+1]=x;iS[o+2]=y;
+       if(k&2){o=cT[t];cT[t]+=3;iT[o]=b;iT[o+1]=x;iT[o+2]=y}if(k&4){o=cF[t];cF[t]+=3;iF[o]=b;iF[o+1]=x;iF[o+2]=y}if(k&8){iH[oH++]=b;iH[oH++]=x;iH[oH++]=y}}
+     if(k&16)for(let i=0;i<n;i++){const o=cL[t];cL[t]+=2;iL[o]=b+i;iL[o+1]=b+(i+1)%n}}
+   const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,ab,gl.STATIC_DRAW);
+   R3.st=mkIVAO(vb,iS);R3.ln=mkIVAO(vb,iL);R3.tr=mkIVAO(vb,iT);R3.fd=mkIVAO(vb,iF);R3.sh=mkIVAO(vb,iH);
+   R3.tiles={box,st:rS,ln:rL,tr:rT,fd:rF,vis:new Uint8Array(NT),fdv:new Uint8Array(NT),TS,TN,TOFF}}
   // 地面(書いた順に重ねる)
   const gr=[];const S=60000;pushPoly(gr,[[-S,-2,-S],[S,-2,-S],[S,-2,S],[-S,-2,S]],[0,1,0],hexRGB('#8fae78'),-1,0);
   for(const L of layers)pushPoly(gr,L.pts.map(p=>[p[0]*100,0,p[1]*100]),[0,1,0],hexRGB(L.col),-1,0);
@@ -7938,7 +7958,7 @@ function initGL(){
     for(const [i,n,o] of[[0,3,0],[1,3,3],[2,2,6]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,32,o*4)}
     gl.bindVertexArray(null);R3.sgN=d.length/8;
     R3.sgT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,R3.sgT);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,A.cv);gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,A.cv);gl.generateMipmap(gl.TEXTURE_2D);A.cv.width=A.cv.height=0;
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     const af=gl.getExtension('EXT_texture_filter_anisotropic');if(af)gl.texParameterf(gl.TEXTURE_2D,af.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(af.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
@@ -8167,7 +8187,7 @@ function smokeGL(VP,cam){if(MENU.game!=='oni'||MENU.on||MINI.on)return;const L=E
   for(const q of Q){if(q[5]<20)continue;gl.uniform3f(G.uC,q[0],q[1],q[2]);gl.uniform1f(G.uR,q[3]);gl.uniform1f(G.uA,q[4]*Math.min(1,q[5]/200));gl.drawArrays(gl.TRIANGLES,0,6)}
   gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(R3.main)}
 function drawGL(cam,r,u,f,fov,inst){
-  const gl=GLX;if(!R3.ready)initGL();
+  const gl=GLX;if(!R3.ready)initGL();else if(!FTRIM&&NAV.ok)facesTrim();
   const W=C.width,H=C.height;
   buildChar(inst);gl.bindBuffer(gl.ARRAY_BUFFER,R3.ch.buf);gl.bufferSubData(gl.ARRAY_BUFFER,0,R3.chArr,0,R3.chUse*STRIDE);
   let fy0=R3.fadeUp?1e9:0,fy1=R3.fadeUp?-1:R3.fadeH-1;R3.fadeUp=1;for(const i of FDIRTY){const v=fade[i]===undefined?1:fade[i],y=i>>10;R3.fadeArr[i]=v;if(y<fy0)fy0=y;if(y>fy1)fy1=y}FDIRTY.clear();
@@ -8185,7 +8205,7 @@ function drawGL(cam,r,u,f,fov,inst){
   gl.useProgram(R3.shadow);gl.uniformMatrix4fv(R3.su,false,R3.light);
   if(smKey!==R3.smKey){R3.smKey=smKey;   // 建物の かげ(動いた時だけ)
     gl.bindFramebuffer(gl.FRAMEBUFFER,R3.smSF);gl.clear(gl.DEPTH_BUFFER_BIT);
-    gl.bindVertexArray(R3.sh.vao);gl.drawArrays(gl.TRIANGLES,0,R3.sh.count)}
+    gl.bindVertexArray(R3.sh.vao);gl.drawElements(gl.TRIANGLES,R3.sh.count,gl.UNSIGNED_INT,0)}
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER,R3.smSF);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,R3.smF);   // とっておいた かげを 写す
   gl.blitFramebuffer(0,0,R3.SM,R3.SM,0,0,R3.SM,R3.SM,gl.DEPTH_BUFFER_BIT,gl.NEAREST);
   gl.bindFramebuffer(gl.FRAMEBUFFER,R3.smF);
@@ -8206,8 +8226,8 @@ function drawGL(cam,r,u,f,fov,inst){
     T.vis[t]=(o0===8||o1===8||o2===8||o3===8||o4===8||o5===8)?0:1}};
   visCalc(VP);
   const drawTiles=(mode,rg)=>{const T=R3.tiles;let s=-1,n=0;   // となりあう 映る ます目は まとめて 1回で 描く
-    for(let t=0;t<rg.length;t++){const [a,c]=rg[t];if(T.vis[t]&&c){if(s<0){s=a;n=c}else if(s+n===a)n+=c;else{gl.drawArrays(mode,s,n);s=a;n=c}}}
-    if(s>=0)gl.drawArrays(mode,s,n)};
+    for(let t=0;t<rg.length;t++){const [a,c]=rg[t];if(T.vis[t]&&c){if(s<0){s=a;n=c}else if(s+n===a)n+=c;else{gl.drawElements(mode,n,gl.UNSIGNED_INT,s*4);s=a;n=c}}}
+    if(s>=0)gl.drawElements(mode,n,gl.UNSIGNED_INT,s*4)};
   const U=R3.u;
   const scene=(VP,cam)=>{   // 3)〜6) 景色と 人(ふつうの 画面と 後ろの 小窓で 使う)
   gl.useProgram(R3.main);
