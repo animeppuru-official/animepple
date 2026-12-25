@@ -420,6 +420,13 @@ body.touch #tabBox{zoom:var(--tbz,1);translate:0 calc(var(--st)/2/var(--tbz,1))}
 #title .logo .l1{display:inline-block;font-weight:900!important;font-size:22px!important;letter-spacing:6px!important;opacity:1!important;color:#000;background:var(--y);padding:2px 16px;transform:skewX(-12deg);box-shadow:4px 4px 0 var(--red)}
 #title .logo .l2{font-weight:900!important;font-size:86px!important;color:var(--y)!important;-webkit-text-stroke:10px #000;paint-order:stroke fill;text-shadow:7px 7px 0 var(--red),7px 7px 0 #000!important;transform:rotate(-4deg);transform-origin:left;margin:10px 0 4px -4px;letter-spacing:2px!important;font-style:italic}
 #title .logo .sub{opacity:1!important;font-weight:700;color:var(--paper)}
+#tStart{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;cursor:pointer;background:rgba(22,19,31,.55);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#title:has(#tStart) .tLeft,#title:has(#tStart) .tFoot,#title:has(#tStart) .shade{display:none}
+#title #tStart .logo{text-align:center}#title #tStart .logo .l2{transform-origin:center;white-space:nowrap}
+#tStart .st{font-weight:900;font-size:26px;letter-spacing:3px;color:#fff;-webkit-text-stroke:6px #000;paint-order:stroke fill;white-space:nowrap;animation:tStartBk 1.4s ease-in-out infinite}
+body:not(.touch) #tStart .logo{zoom:1.6}
+#tStart .tp{display:none}body.touch #tStart .tp{display:inline}body.touch #tStart .ck{display:none}@media (hover:none) and (pointer:coarse){#tStart .tp{display:inline}#tStart .ck{display:none}}
+@keyframes tStartBk{0%,100%{opacity:1}50%{opacity:.35}}
 #title .mb{position:relative;isolation:isolate;background:none!important;border:0!important;border-radius:0!important;padding:12px 18px 12px 22px!important;font-weight:900!important}
 #title .mb::before{content:'';position:absolute;inset:0;z-index:-1;transform:skewX(-10deg);background:var(--ink2);border:3px solid #000;border-left:10px solid var(--ink3);box-shadow:4px 4px 0 #000;transition:background .12s,box-shadow .12s}
 #title .mb:hover,#title .mb.on{transform:translateX(12px)!important;color:#000!important}
@@ -575,6 +582,8 @@ body.plainOni #perkBox{display:none!important}
 <canvas id="mini"></canvas>
 <div id="pos"></div>
 <div id="title">
+  <!-- 2026-12-25「じゃあ最初スタート画面だけ作る？」: 1回 押すと 音が 出せる ように なり、メニューに 進む(ページを 開いた 時だけ) -->
+  <div id="tStart" role="button" tabindex="0"><div class="logo"><div class="l1">にげきれ！</div><div class="l2">鬼ごっこ</div></div><div class="st"><span class="ck">クリックして スタート</span><span class="tp">タップして スタート</span></div></div>
   <div class="shade"></div>
   <div class="tLeft">
     <div class="logo"><div class="l1">にげきれ！</div><div class="l2">鬼ごっこ</div><div class="sub">鬼から 逃げて、水晶を あつめて 脱出しよう</div></div>
@@ -8839,7 +8848,7 @@ function openTitle(){wtEnd();
   MENU.on=true;document.getElementById('title').style.display='block';document.body.classList.add('onTitle');
   if(document.exitPointerLock)document.exitPointerLock();
   P.clip=null;for(const i of FA){fade[i]=1;FDIRTY.add(i)}FA.clear();FADED.length=0;   // すかした かべを もどす(上から 見るので)
-  if(OP.on)opEnd();OP.goT=0;TCAM.t0=performance.now();menuShow();titleSheet(null)}function startGame(){trainRestore();if(!WT.on)numSet(MENU.game==='oni'&&MENU.kd&&!TRAIN.on?WT_NUM:NUM_W);
+  if(OP.on)opEnd();OP.goT=0;TCAM.t0=performance.now();menuShow();titleSheet(null)}function startGame(){const ts=document.getElementById('tStart');if(ts)ts.remove();trainRestore();if(!WT.on)numSet(MENU.game==='oni'&&MENU.kd&&!TRAIN.on?WT_NUM:NUM_W);
   MENU.on=false;document.getElementById('title').style.display='none';document.body.classList.remove('onTitle');audioOn();GAME.rec=false;
   for(const b of BOARDS)b.broken=false;Object.assign(FOOT,{lv:0,shown:0});O.heard=null;O.goal=null;
   for(const k in keys)keys[k]=false;P.wantJump=false;P.wantPerk=false;P.lookBack=false;
@@ -8872,6 +8881,10 @@ document.getElementById('title').addEventListener('click',e=>{const b=e.target.c
   const k=b.dataset.pk?'uiPerk':b.classList.contains('back')?'uiBack':'uiOk';Promise.resolve(AC&&AC.resume()).then(()=>sePerk(k))},true);
 addEventListener('pointerdown',()=>audioOn(),{once:true,capture:true});   // 最初に 押した 時に 音の しくみを 起こして 読みこみを はじめる
 document.getElementById('btnGo').addEventListener('click',()=>setTimeout(()=>sePerk('uiOk'),30),true);
+/* 最初の スタート画面: 押すか キー(Enter・スペース)で メニューへ。音は この 1回で 出せる ように なる */
+function tsGo(){const e=document.getElementById('tStart');if(!e)return;e.remove();audioOn();Promise.resolve(AC&&AC.resume()).then(()=>sePerk('uiOk'));if(TPAD.on)fullScr()}
+document.getElementById('tStart').addEventListener('click',tsGo);
+addEventListener('keydown',e=>{if(MENU.on&&!e.repeat&&(e.key==='Enter'||e.key===' ')&&document.getElementById('tStart')){e.preventDefault();e.stopImmediatePropagation();tsGo()}},true);
 // ===== マイページ(名前・記録。この パソコンの ブラウザに のこす) =====
 const LS_REC='gakkouOni_rec',LS_NAME='gakkouOni_name',LS_SET='gakkouOni_set';
 // (ブラウザに のこせない 開き方の 時は、開いている 間だけ おぼえる)
