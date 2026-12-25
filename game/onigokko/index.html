@@ -6922,7 +6922,7 @@ function stepSlices(b,len,whole){const sr=b.sampleRate,d0=b.getChannelData(0),W=
     for(let i=0;i<n;i++)o[i]*=0.9/(pk||1);out.push(nb)}
   return out}
 function stepLoad(){for(const k in STEP_FILES){const [n,len,whole]=STEP_FILES[k];
-  fetch(SE_DIR+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>sndDec(a)).then(b=>{const L=stepSlices(b,len,whole);if(L.length&&AU)AU.bank[k]=L}).catch(()=>{})}}
+  sndBuf(SE_DIR+n+'.mp3').then(b=>{const L=stepSlices(b,len,whole);if(L.length&&AU)AU.bank[k]=L}).catch(()=>{})}}
 // つづく 間の 音 = [ファイル名, 目安 dB](くりかえし)
 const SELOOP={zap:['magic-electron2',-30],dash:['wind1',-40],timestop:['clock-hand1',-35],alarm:['_bell',-34]};   // 警報 = 学校の 非常ベル(ジリリリ)。2026-12-13「警報のSE変えて」: 合う 録音が ないので プログラムで 作る(bellBuf)
 // 非常ベル: 1秒に 24回 鐘を たたく 電気ベル。鐘の 音は 金属らしい ずれた 高さの 音を 重ねる。2秒で ぴったり くりかえす
@@ -6937,14 +6937,26 @@ function bellBuf(){if(SEB._bell)return SEB._bell;const sr=AC.sampleRate,N=Math.f
 const SEB={};let SE_LOADING=false;
 const SMALLDEV=matchMedia('(hover:none) and (pointer:coarse)').matches;let SNDQ=Promise.resolve();
 /* スマホは 1つずつ・24kHzで ほどく(BGMは 1チャンネルに まとめる) */
-function sndDec(ab,mono){if(!SMALLDEV)return AC.decodeAudioData(ab);
-  const r=SNDQ.then(()=>new OfflineAudioContext(1,1,24000).decodeAudioData(ab)).then(b=>{if(!mono||b.numberOfChannels<2)return b;const m=AC.createBuffer(1,b.length,b.sampleRate),o=m.getChannelData(0),x=b.getChannelData(0),y=b.getChannelData(1);for(let i=0;i<o.length;i++)o[i]=(x[i]+y[i])/2;return m});SNDQ=r.catch(()=>{});return r}
+function sndDec(ab,mono){if(!SMALLDEV)return new OfflineAudioContext(1,1,48000).decodeAudioData(ab);
+  const r=SNDQ.then(()=>new OfflineAudioContext(1,1,24000).decodeAudioData(ab)).then(b=>{if(!mono||b.numberOfChannels<2)return b;const m=new AudioBuffer({length:b.length,numberOfChannels:1,sampleRate:b.sampleRate}),o=m.getChannelData(0),x=b.getChannelData(0),y=b.getChannelData(1);for(let i=0;i<o.length;i++)o[i]=(x[i]+y[i])/2;return m});SNDQ=r.catch(()=>{});return r}
+/* 2026-12-25「音が鳴るとか読み込みまで時間かかるの？」「直す」: 画面を 押す 前から 読む。同時に 10こまで・たのまれた 順。同じ ファイルは 1回だけ */
+const SNDF={},SNDW={q:[],n:0};
+function sndBuf(url,mono){if(SNDF[url])return SNDF[url];return SNDF[url]=new Promise((ok,ng)=>{SNDW.q.push(()=>fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>{sndNext(-1);return sndDec(a,mono)},e=>{sndNext(-1);throw e}).then(ok,ng));sndNext(0)})}
+function sndNext(d){SNDW.n+=d;while(SNDW.n<10&&SNDW.q.length){SNDW.n++;SNDW.q.shift()()}}
+/* 先に 読む 音(ボタン・スタート・つかまった・動き)。のこりは そのあと、大きい ファイルは いちばん 後 */
+const SND_TOP=['uiOk','uiBack','uiPerk','count321','whistle','pk','shiftDash','land','caughtMe','caughtMate','jailIn','found','miss','warn3'],SND_LATE=['wind1','bag-plastic1','water-put1','clock-hand1','gas1'];
+function sndPre(){const f=k=>SE_DIR+k+'.mp3',go=k=>sndBuf(k).catch(()=>{});
+  for(const k of SND_TOP)for(const e of SEMAP[k])go(f(e[0]));
+  for(const k in STEP_FILES)go(f(STEP_FILES[k][0]));
+  sndBuf(encodeURI(BGM_TRACKS.title),true).catch(()=>{});seLoad();
+  for(const k of['op','game'])sndBuf(encodeURI(BGM_TRACKS[k]),true).catch(()=>{});for(const n of SND_LATE)seOne(n)}
+function seOne(n){sndBuf(SE_DIR+n+'.mp3').then(b=>{SEB[n]=Object.assign({b,on:seOnset(b)},seMeasure(b))}).catch(()=>{SEB[n]={el:true}})}   // ファイルを 直接 開いた 時は <audio> で 鳴らす
 function seOnset(b){const d=b.getChannelData(0);let pk=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>pk)pk=v}const th=pk*0.2;for(let i=0;i<d.length;i++)if(Math.abs(d[i])>th)return Math.max(0,i/b.sampleRate-0.003);return 0}   /* 音の 立ち上がり(合図を ぴったり 合わせる) */
 function seMeasure(b){let pk=0,e=0,k=0;const W=Math.floor(b.sampleRate/100);
   for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i+W<d.length;i+=W){let q=0;for(let j=0;j<W;j++){const v=d[i+j];q+=v*v;if(Math.abs(v)>pk)pk=Math.abs(v)}q=Math.sqrt(q/W);if(q>0.01){e+=q*q;k++}}}
   return{pk:pk||1,rms:20*Math.log10(Math.sqrt(e/Math.max(1,k))||1e-4)}}
-function seLoad(){if(SE_LOADING||!AC)return;SE_LOADING=true;const ns=new Set();for(const k in SEMAP)for(const e of SEMAP[k])ns.add(e[0]);for(const k in SELOOP)if(SELOOP[k][0][0]!=='_')ns.add(SELOOP[k][0]);   /* _ で はじまる 音は プログラムで 作る */
-  for(const n of ns)fetch(SE_DIR+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>sndDec(a)).then(b=>{SEB[n]=Object.assign({b,on:seOnset(b)},seMeasure(b))}).catch(()=>{SEB[n]={el:true}})}   // ファイルを 直接 開いた 時は <audio> で 鳴らす
+function seLoad(){if(SE_LOADING)return;SE_LOADING=true;const ns=new Set();for(const k in SEMAP)for(const e of SEMAP[k])ns.add(e[0]);for(const k in SELOOP)if(SELOOP[k][0][0]!=='_')ns.add(SELOOP[k][0]);   /* _ で はじまる 音は プログラムで 作る */
+  for(const n of ns)if(!SND_LATE.includes(n))seOne(n)}
 const seGain=(s,db)=>Math.min(Math.pow(10,(db-s.rms)/20),0.5/s.pk);
 // 1つの ファイルを 鳴らす。もどり値 = 止める 物
 function seFile(e,o,t0){const [n,dl,db,max,off]=e,s=SEB[n];if(!s)return null;
@@ -7484,9 +7496,11 @@ const BGM_TRACKS={title:'bgm-title.mp3',op:'bgm-op.mp3',game:BGM_FILE};
 const BGM_TRIM={game:1.8,title:9.2,op:9.3};   // 2026-12-09 音量バランス: 3曲とも 出口で −40dB(はかった 値: game −41.8・title −49.2・op −49.3)
 const BGM={ok:true,loading:false,T:{},cur:null,gn:null,el:null};
 function bgmRms(b){const d=b.getChannelData(0);let q=0,n=0;for(let i=0;i<d.length;i+=64){q+=d[i]*d[i];n++}return Math.sqrt(q/n)||1}
+const BGM_REF=0.114;   /* ゲームの 曲を 読む 前の 大きさの めやす(はかった 値) */
+sndPre();
 function bgmLoad(){BGM.loading=true;BGM.gn=AC.createGain();BGM.gn.connect(AU.master);
   for(const k in BGM_TRACKS){const t=BGM.T[k]={buf:null,g:null,src:null,v:0,el:null,norm:1};
-    fetch(encodeURI(BGM_TRACKS[k])).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>sndDec(ab,true)).then(b=>{t.buf=b;t.rms=bgmRms(b);t.g=AC.createGain();t.g.gain.value=0;t.g.connect(BGM.gn)})
+    sndBuf(encodeURI(BGM_TRACKS[k]),true).then(b=>{t.buf=b;t.rms=bgmRms(b);t.g=AC.createGain();t.g.gain.value=0;t.g.connect(BGM.gn)})
       .catch(()=>{const el=new Audio(BGM_TRACKS[k]);el.loop=true;el.volume=0;el.addEventListener('error',()=>{t.bad=true});t.el=el})}}
 function bgmWant(){if(document.hidden)return null;if(MENU.on)return'title';if(MENU.game==='oni'&&GAME.over)return null;if(OP.on)return'op';return'game'}// デバッグ: 画面の 右下に 音の 大きさを 出す(「デバッグで画面上に音量だせばいいだろBGMもSEも」)。BGM・SE・全体を 実際に はかる(いちばん 大きい 所 = ピーク。dB と 0〜1)
 const AUD_DBG={el:null,an:{},hold:{},t:0};
@@ -7502,7 +7516,7 @@ function audDbg(){if(!AC||!AU){return}
     return `<div>${name} ${db(pk)} (${pk.toFixed(4)}) 最大 ${db(h.v)}${extra||''}</div><div style="height:5px;width:120px;background:#333;margin-bottom:3px"><div style="height:5px;width:${w}px;background:${k==='bgm'?'#5ab0ff':k==='se'?'#7fdc6a':'#ffcc55'}"></div></div>`};
   AUD_DBG.el.innerHTML='<b>音(デバッグ)</b>'+row('bgm','BGM ',` つまみ ${BGM.gn?BGM.gn.gain.value.toFixed(3):'—'}${BGM.el?' (音の部品 volume '+BGM.el.volume.toFixed(3)+')':''}`)+row('se','SE  ')+row('all','全体',` 設定 ${SET.vol} → ${AU.master.gain.value.toFixed(2)}`)}
 function bgmTick(){if(!BGM.ok||!AC||!AU)return;if(!BGM.loading)bgmLoad();
-  const want=bgmWant(),dt=1/60,ref=(BGM.T.game&&BGM.T.game.rms)||0.1;
+  const want=bgmWant(),dt=1/60,ref=(BGM.T.game&&BGM.T.game.rms)||BGM_REF;
   if(want!==BGM.cur){BGM.cur=want;const t=BGM.T[want];if(t&&t.el&&t.el.paused)t.el.currentTime=0}
   for(const k in BGM.T){const t=BGM.T[k],on=k===BGM.cur;if(!t.buf&&!t.el)continue;
     if(on&&!t.src&&t.buf){const s=AC.createBufferSource();s.buffer=t.buf;s.loop=true;s.connect(t.g);s.start();t.src=s}
